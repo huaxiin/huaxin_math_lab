@@ -1,0 +1,112 @@
+Lean 4.34.0-rc2
+[UpperDefs]
+  3.0s
+[Upper]
+  3.5s
+[UpperCheck]
+  3.7s
+[Geometry]
+  4.0s
+[PairGame]
+  2.9s
+[MaskBridge]
+  3.2s
+[Transfer]
+  3.2s
+[Thin]
+'QiziStrip.thinDefense' depends on axioms: [propext, Classical.choice, Quot.sound]
+  2.7s
+[Rectangle]
+  3.9s
+[Upper11]
+'SevenUpper.upper11' depends on axioms: [propext, Quot.sound, upper11._native.native_decide.ax_1_1]
+  109.8s
+[Main]
+'SevenPaper.rectangle_defense' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ upper11._native.native_decide.ax_1_1]
+'SevenPaper.strip_draw' depends on axioms: [propext, Classical.choice, Quot.sound, upper11._native.native_decide.ax_1_1]
+'SevenPaper.weak_defense' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ upper11._native.native_decide.ax_1_1]
+  2.8s
+[PaperData]
+'SevenPaper.example_pairing' depends on axioms: [propext, Quot.sound]
+'SevenPaper.printed_representatives' depends on axioms: [propext, printed_representatives._native.native_decide.ax_1_1]
+  5.8s
+[Upper7]
+'SevenUpper.upper7' depends on axioms: [propext, Quot.sound, upper7._native.native_decide.ax_1_1]
+  2.8s
+[Upper8]
+'SevenUpper.upper8' depends on axioms: [propext, Quot.sound, upper8._native.native_decide.ax_1_1]
+  3.5s
+[Upper9]
+'SevenUpper.upper9' depends on axioms: [propext, Quot.sound, upper9._native.native_decide.ax_1_1]
+  5.2s
+[Upper10]
+'SevenUpper.upper10' depends on axioms: [propext, Quot.sound, upper10._native.native_decide.ax_1_1]
+  24.0s
+[SmallTiles]
+'SevenUpper.smallTilePairing' depends on axioms: [propext, Quot.sound]
+'SevenUpper.smallTileUpper' depends on axioms: [propext, Quot.sound]
+  3.8s
+[LinksLower]
+  8.4s
+[Adverse]
+  3.1s
+[SimpleDefs]
+  2.8s
+[Simple7and10]
+  6.1s
+[Simple11]
+  31.7s
+[HallProbe]
+  2.9s
+[HallReplay]
+  14.0s
+[Depths]
+'SevenDepth.allDepths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ lower10._native.native_decide.ax_1_1,
+ lower11._native.native_decide.ax_1_1,
+ lower7._native.native_decide.ax_1_1,
+ SevenHall.static10._native.native_decide.ax_1_1,
+ SevenHall.static11._native.native_decide.ax_1_1,
+ SevenHall.static7._native.native_decide.ax_1_1,
+ SevenHall.static8._native.native_decide.ax_1_1,
+ SevenHall.static9._native.native_decide.ax_1_1,
+ SevenHallReplay.lower8._native.native_decide.ax_1_1,
+ SevenHallReplay.lower9._native.native_decide.ax_1_1,
+ upper10._native.native_decide.ax_1_1,
+ upper11._native.native_decide.ax_1_1,
+ upper7._native.native_decide.ax_1_1,
+ upper8._native.native_decide.ax_1_1,
+ upper9._native.native_decide.ax_1_1]
+  3.1s
+[Rigidity11]
+'SevenRigidity.empty_count' depends on axioms: [propext]
+'SevenRigidity.one_bound' depends on axioms: [propext, one_bound._native.native_decide.ax_1_1]
+'SevenRigidity.two_bound' depends on axioms: [propext, two_bound._native.native_decide.ax_1_1]
+'SevenRigidity.three_classification' depends on axioms: [propext,
+ Quot.sound,
+ three_classification._native.native_decide.ax_1_1]
+'SevenRigidity.three_cover_rigid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ static11._native.native_decide.ax_1_1,
+ three_classification._native.native_decide.ax_1_1]
+  7.9s
+[StripObstruction]
+'StripObstruction.legal_sevens' does not depend on any axioms
+'StripObstruction.intersections_at_most_one_bit' depends on axioms: [propext]
+  12.1s
+[EarlyLeaves]
+'SevenEarly.earliest7' depends on axioms: [propext, Quot.sound]
+'SevenEarly.earliest8' depends on axioms: [propext, Quot.sound]
+'SevenEarly.earliest9' depends on axioms: [propext, Quot.sound]
+'SevenEarly.earliest10' depends on axioms: [propext, Quot.sound]
+  4.4s
+Verified 28 stages (all).

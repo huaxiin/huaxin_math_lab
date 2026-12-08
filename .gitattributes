@@ -1,0 +1,5 @@
+* text=auto
+/lean/** -text
+/extensions/** -text
+*.pdf binary
+*.gz binary

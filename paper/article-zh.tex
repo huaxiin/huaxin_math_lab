@@ -1,0 +1,285 @@
+% Compile twice with pdflatex.  The affiliation and declarations are editable
+% in author-details.tex. All mathematical tables and diagrams are typeset here.
+\documentclass[UTF8,11pt,a4paper,fontset=windows]{ctexart}
+
+
+\usepackage[margin=27mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,needspace}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={七子棋条带上的配对防守时限},pdfauthor={曹敦行}}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\free}{F}
+\newcommand{\goals}{\mathcal E}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\head}[1]{\par\smallskip\noindent\textbf{#1}\quad}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\parindent}{1.25em}
+\interfootnotelinepenalty=10000
+\raggedbottom
+\ctexset{section={format=\large\bfseries\raggedright}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 七子棋条带上的配对防守时限\par}
+\vspace{10pt}
+{\large 曹敦行（Dunxing Cao）\par}
+\vspace{5pt}
+{\small 东南大学计算机科学与工程学院、软件学院、人工智能学院，南京\par}
+
+\end{center}
+
+\begin{abstract}
+七子棋的防守方何时可以停止逐手选择应对，改按一张固定的配对表落子？我们将横向无限的条带分成四列宽的小块，分别求出两种时限。小块高度从七到十一时，最早能取得保护配对的轮数依次为二、二、三、三、三；面对任意进攻都能保证取得配对的最少轮数依次为二、三、四、四、五。高度十一时，三轮成功要求三枚白子处于同一种布局的四个镜像位置之一。用二分图完美匹配判定可行性，得到恰好 \(38\,708\) 个三轮成功局面。两族方向相反的策略证书经 Lean~4 核验，给出保证时限的上下界。分块策略推出高度至多十一的条带上双方均有不败策略。另一方面，高度至少七时，任意有限棋局之后都不存在一张能保护整条带所有存活七连的配对表。
+\end{abstract}
+\noindent\textbf{关键词}\quad 位置博弈；七子棋；配对策略；无限条带；计算机辅助证明
+
+\section{引言}
+一张保护配对表把防守简化为“对方走一端，我就走另一端”。即使已经知道后手可以守和，仍有一个定量问题：如果空盘时还没有这样的表，先手能把它的出现推迟多久？某盘棋中很早就能配对，与面对任何开局都能及时配对，是两个不同的结论。
+
+设条带为 \(S_h=\ZZ\times\{0,\ldots,h-1\}\)。横、竖或任一斜向的连续七格构成胜形，长连也含有胜形。局部棋盘为 \(T_h=\{0,1,2,3\}\times\{0,\ldots,h-1\}\)。块内目标有三类：每行的四格、跨越四列的连续斜四格、同一列内的连续七格。要求白方阻止黑方占满其中任一目标。这个要求较强，却有一个好处：条带上每条七连都包含某一块内的目标，所以各块可以独立防守。
+
+Czifra 等人以分块和证明数搜索研究平面七子棋~\cite{czifra}。他们的有限辅助棋盘两端均增设目标；对于另一个仅在一端增设目标的半无限棋盘，他们报告，当进攻方限用前十三列时，无法强制获胜~\cite[第 III 节，猜想 III.2 之后]{czifra}。把棋盘转置，本文高度十三的小块中，每条横向或斜向目标跨越四个短轴坐标，每条纵向七格则包含对方模型的普通七格或加强端的缩短目标。若虚拟应手落在许可区域外，可在虚拟盘记录该手，在实盘另占空格。因此，由他们报告的结果及分块定理可以推出高度至十三的定性防守结论。固定配对的取得时限仍需另证。下文对高度至十一给出独立证书。
+
+平面连子棋中固定配对的构造和局限已有研究~\cite{cser,gyorfy}。Uiterwijk 的集合匹配法允许局部应手随进攻方首着变化，并给出八子棋和九子棋的和棋策略~\cite{uiterwijk}。本文事先固定块内目标和停止条件，研究转入配对防守的最早时刻与最坏情形；高度十一时，还能判定哪些黑子位置可与极早配对的白子布局相容。
+
+\section{保护配对与两种时限}\label{sec:defs}
+黑方先走。一轮指黑方在本块一空格落子，随后白方也在本块一空格应手。黑方一旦占满某个目标就立即获胜。设轮到黑方时双方的占格集合为 \(M,B\)，空格为 \(F=T_h\setminus(M\cup B)\)。不含白子的目标称为\emph{存活目标}。选取若干互不相交的空格对；若每个存活目标都完整包含其中一对，就称这些格对为\emph{保护配对}。一轮结束后空格数为 \(4h-2|B|\)，故多余空格可任意两两配齐。此后黑方每次占一端，白方即占同对另一端；各对互不相交，该应手总可执行。
+
+记 \(e(h)\) 为所有合法棋谱中，首次取得保护配对所需的最少完整轮数，黑白双方的走法都可选择。记 \(d(h)\) 为白方有策略保证的最少轮数：无论黑方怎样走，白方都能在该轮数内取得保护配对，且中途始终安全。若不存在有限时限，就将相应值记为 \(+\infty\)。
+
+\begin{theorem}\label{thm:deadlines}
+对上述四列小块及其目标族，两种配对时限如下。
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+高度 \(h\) & \(1\)--\(6\) & 7 & 8 & 9 & 10 & 11\\\midrule
+最早可能 \(e(h)\) & 0 & 2 & 2 & 3 & 3 & 3\\
+最坏保证 \(d(h)\)  & 0 & 2 & 3 & 4 & 4 & 5\\\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+第一行由计数下界和具体棋谱确定；第二行由第~\ref{sec:cert} 节的两族策略证书确定。下文格号为 \(v=4y+x\)，最底行从左至右编号为 \(0,1,2,3\)，行列坐标均从零开始。
+
+\begin{lemma}\label{lem:count}
+设 \(h\ge7\)。若在 \(T_h\) 上走完 \(t\) 轮便取得保护配对，则 \(3t\ge h-2\)。
+\end{lemma}
+\begin{proof}
+选取全部 \(h\) 行、全部 \(2(h-3)\) 条跨列斜线，再从每列任选一段连续七格，共 \(3h-2\) 个目标。任意两个至多共用一格，因此同一对空格不能同时保护其中两个。每枚白子至多封住四个所选目标；而 \(4h-2t\) 个空格至多给出 \(2h-t\) 对。于是
+\[
+     3h-2-4t\ \le\ 2h-t. \qedhere
+\]
+\end{proof}
+
+高度六时，空块上可直接取下列配对：
+\[
+\begin{array}{rrrrrr}
+(0,10)&(1,2)&(3,6)&(4,5)&(7,13)&(8,9)\\
+(11,20)&(12,15)&(14,19)&(16,17)&(18,23)&(21,22).
+\end{array}
+\]
+六行及六条跨列斜线各含表中一对。只保留底部 \(h<6\) 行时，每个仍存在的目标也保留了完整的一对。即使实际条带放不下斜七连，小块中存在的斜四格也均受保护。
+
+对 \(7\le h\le11\)，表~\ref{tab:histories} 的棋谱均达到引理~\ref{lem:count} 的下界。配对端点表随附件提供，高度十一的全部端点也列于下一节。每条棋谱中黑方至多走三手，而最短目标有四格，因此黑方中途不会获胜。
+\begin{table}[htbp]\centering
+\caption{达到最早时限的棋谱。每个 \((p,q)\) 依次表示黑方落在 \(p\)、白方应在 \(q\)。}\label{tab:histories}
+\begin{tabular}{@{}clc@{}}\toprule
+\(h\)& 逐轮棋谱 & 证书中的格对数\\\midrule
+7 & \((0,4),(1,10)\) &12\\
+8 & \((0,10),(1,12)\)&14\\
+9 & \((0,10),(1,12),(4,19)\)&15\\
+10 & \((0,15),(3,16),(4,22)\)&17\\
+11 & \((0,16),(8,23),(1,25)\)&19\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{高度十一时三轮成功局面的分类}\label{sec:rigid}
+\begin{theorem}\label{thm:rigid}
+若 \(T_{11}\) 在三轮结束时已有保护配对，三枚白子必在第 \(4,5,6\) 行。按此行序读取列号，只可能得到
+\[
+       (0,3,1),\qquad(1,3,0),\qquad(2,0,3),\qquad(3,0,2).
+\]
+四种布局均有棋谱实现，且可由上下、左右镜像互相得到。
+\end{theorem}
+\begin{proof}
+在引理~\ref{lem:count} 中，各列的七格段可任意选择。取 \(h=11,t=3\)，不等式化为 \(31-12\le19\)，两边相等。三枚白子必须封住十二个不同目标，即每枚白子在四个方向上各封一个，且白子两两不同行、不同列。如果某枚白子不属于它所在列的某个七格段，选取该段便会破坏等号。因此白子必须在全部五个七格段的交集中，即第 \(4,5,6\) 行。这三行的每一格都处于两种方向的跨列斜线上，所以两枚白子也不能共用一条斜线。
+
+用 \(a,b,c\) 表示按行序读出的三个列号。于是 \(a\ne c\)，且 \(|a-b|,|b-c|\) 均至少为二。若 \(b=1\) 或 \(2\)，外侧两枚白子仅有一个可选列，矛盾。若 \(b=0\)，另外两列必为 \(2,3\)；若 \(b=3\)，则必为 \(0,1\)。两种顺序均可，并且上下两枚白子不会共斜线。
+
+表~\ref{tab:histories} 最后一行实现第一种布局。按下表从左至右逐行读，前八对分别保护八条存活横行，随后十对保护十条存活斜线，最后一对同时保护五条竖向七格段：
+\[
+\begin{array}{rrrrr}
+(2,3)&(5,7)&(9,11)&(13,14)&(28,31)\\
+(32,35)&(37,38)&(41,42)&(10,15)&(6,12)\\
+(4,19)&(17,20)&(22,27)&(21,24)&(29,39)\\
+(30,36)&(33,43)&(34,40)&(18,26)&
+\end{array}
+\]
+将棋谱和配对表一同镜像，即得其余三种布局的实例。
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.49cm,y=.49cm]
+\foreach \off/\aa/\bb/\cc in {0/0/3/1,5.6/1/3/0,11.2/2/0/3,16.8/3/0/2}{
+  \begin{scope}[shift={(\off,0)}]
+    \draw[gray,thin,step=1] (0,0) grid (4,3);
+    \foreach \xx/\yy in {\aa/0,\bb/1,\cc/2}
+      {\fill (\xx+.5,\yy+.5) circle[radius=.20];}
+    \node[below,font=\footnotesize] at (2,-.12) {\((\aa,\bb,\cc)\)};
+  \end{scope}}
+\foreach \yy/\lab in {.5/4,1.5/5,2.5/6}{\node[left,font=\footnotesize] at (-.12,\yy) {\lab};}
+\end{tikzpicture}
+\caption{三轮成功时的四种白子布局。图中仅画第 \(4,5,6\) 行；圆点表示白子，图下三元组按从下到上的次序给出列号。}\label{fig:supports}
+\end{figure}
+
+\begin{proposition}\label{prop:count}
+\(T_{11}\) 上恰有 \(38\,708\) 个三轮局面允许保护配对。一个局面由有颜色区分的占格集合 \((M,B)\) 决定，忽略同色三子的先后顺序。定理~\ref{thm:rigid} 的每种白子布局对应 \(9\,677\) 个成功局面。
+\end{proposition}
+\begin{proof}
+固定图~\ref{fig:supports} 中的一种白子布局。仍存活的横行与跨列斜线共十八条，五个存活的竖向七格段均位于无白子的那一列。十八个横斜目标各需不同的一对，而竖向格对不能保护任何横斜目标。三轮后共有三十八个空格，只容纳十九对，所以必须用同一对保护五个竖向七格段。两个端点只能从该列的第 \(4,5,6\) 行选出。
+
+这给出一个充要判据。在至多三种可用的竖向格对中任选一种，预留其两端。二分图左侧放每个存活横斜目标的两个副本，右侧放剩余三十六个空格，目标副本与其中所有属于该目标的空格连边。完美匹配恰给每个目标分配两个不同端点，各空格只用一次。加上预留的一对便得到保护配对。反过来，任何保护配对必预留这样的竖向格对，剩余端点恰构成上述完美匹配。
+
+对每种白子布局，程序用增广路检验全部 \(\binom{41}{3}=10\,660\) 种黑子集合。有任何一种竖向格对通过检验，就将该黑子集合计数一次。结果如下：
+\[
+\begin{array}{c|rrrr}
+B\text{（白子格号）}&\{16,23,25\}&\{17,23,24\}&\{18,20,27\}&\{19,20,26\}\\\hline
+\text{成功的黑子集合数}&9\,677&9\,677&9\,677&9\,677.
+\end{array}
+\]
+\code{check_three_rounds.py} 分别枚举四种情况。所有黑白互不重叠的三子集合都可达，因为黑方三子尚不足以占满任何目标。
+\end{proof}
+
+以上述实例说明为什么有时可以手算出最后一对。图~\ref{fig:windows} 中，五个竖向七格段共有的格号是 \(18,22,26\)。取第 \(0\) 至 \(3\) 行，并取从格 \(0,4,12\) 出发向右上方延伸的三条斜线和从 \(12,20\) 出发向右下方延伸的两条斜线。这九个目标的空格并集包括底部四行的十三个空格，以及 \(17,19,20,22,27\)，共十八格。九对必须用尽这十八格，故格 \(22\) 必须分给横斜目标，五条竖向七格段只能共用 \(\{18,26\}\)。
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.43cm,y=.43cm,font=\footnotesize]
+\fill[black!8] (2,4) rectangle (3,7);
+\draw[step=1,gray] (0,0) grid (4,11);
+\foreach \y in {0,2,4,6,8,10} \node[left] at (0,\y+.5) {\y};
+\foreach \x in {0,1,2,3} \node[below] at (\x+.5,0) {\x};
+\foreach \x/\y in {0/0,0/2,1/0} \fill (\x+.5,\y+.5) circle[radius=.135cm];
+\foreach \x/\y in {0/4,3/5,1/6} \draw[thick,fill=white] (\x+.5,\y+.5) circle[radius=.135cm];
+\node at (2,12) {第三轮后};
+\begin{scope}[xshift=5.0cm]
+\fill[black!8] (0,4) rectangle (5,7);
+\foreach \i in {0,...,4}{
+\draw[line width=.8pt] (\i+.5,\i+.5) -- (\i+.5,\i+6.5);
+\foreach \j in {0,...,6} \fill (\i+.5,\i+\j+.5) circle[radius=.045cm];
+\node[below] at (\i+.5,0) {\i};}
+\node at (2.5,12) {第 2 列的五个七格段};
+\foreach \y/\v in {4/18,5/22,6/26} \node[right] at (5.15,\y+.5) {格 \v};
+\node[below] at (2.5,-1) {起始行};
+\end{scope}
+\end{tikzpicture}
+\caption{三轮棋谱 \((0,16),(8,23),(1,25)\)。实心为黑子，空心为白子。右图每一线段代表一条竖向七格段，阴影标出五段的公共行。正文证明横斜目标必须用去格 \(22\)，从而确定竖向格对。}\label{fig:windows}
+\end{figure}
+
+\section{最坏情况下的最优时限}\label{sec:cert}
+定理~\ref{thm:rigid} 已能给出一个手算下界。黑方首走 \(23\)，立即排除前两种布局。余下两种均需要白方占 \(20\)。若白方不走 \(20\)，黑方第二手就占它；若白方走 \(20\)，黑方走 \(18\)，只剩 \(\{19,20,26\}\) 这一种可能。白方第二手无法同时占住 \(19\) 和 \(26\)，黑方第三手即可破坏最后一种布局。故 \(d(11)\ge4\)。证明白方连四轮都无法保证，还需要下面的下界证书。
+
+以 \(P(M,B)\) 表示已有保护配对，\(W(M)\) 表示黑方占满某个目标。令 \(D_k(M,B)\) 表示白方能在此后至多 \(k\) 个完整轮次内安全取得配对。记空格集为 \(F\)，逆向归纳给出
+\begin{align}
+ D_0(M,B)&=P(M,B),\nonumber\\
+ D_{k+1}(M,B)&\iff P(M,B)\ \lor\
+ \bigl[\ \forall p\in F,\ \neg W(M\cup\{p\})\ \land \nonumber\\[-2pt]
+ &\hspace{42mm}\exists q\in F\setminus\{p\},\
+ D_k(M\cup\{p\},B\cup\{q\})\ \bigr].\label{eq:rec}
+\end{align}
+此式用于完整轮次结束后的安全局面。如果安全地填满小块，则每个目标都已有白子，空匹配即可见证 \(P\)。
+
+图~\ref{fig:trees} 展示两个方向的核验。左边是“对每一手黑棋找一手白棋”，右边则是“找一手黑棋并检验每一手白棋”。
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\small,>=stealth,
+ panel/.style={draw=black!65,rounded corners=2pt,inner sep=5pt,align=center,text width=5.7cm},
+ top/.style={font=\small\bfseries,align=center},
+ edge/.style={->,thick,draw=black!70}]
+\node[top] (root) at (0,0) {空的 \(4\times11\) 小块};
+\node[panel] (up) at (-3.35,-1.20) {\textbf{五轮足够}\\叶节点核对每个存活目标\\是否含有完整的一对。};
+\node[panel] (lo) at (3.35,-1.20) {\textbf{四轮无法保证}\\先排除当前局面可配对；\\若已走完四轮，核验结束。};
+\node[panel] (us) at (-3.35,-3.46) {在内部节点检查每一手合法黑棋均未立即获胜，并为每手核对一个合法白方应手。};
+\node[panel] (ls) at (3.35,-3.46) {在内部节点指定一手合法黑棋。若立即获胜便结束；否则检验所有合法白方应手。};
+\node[align=center,font=\footnotesize] (ul) at (-3.35,-4.88) {逐个核验子节点};
+\node[align=center,font=\footnotesize] (ll) at (3.35,-4.88) {逐个核验子节点};
+\node[top] (endnode) at (0,-5.92) {最优保证时限 \(d(11)=5\)};
+\draw[edge] (root.west) -| (up.north); \draw[edge] (root.east) -| (lo.north);
+\draw[edge] (up) -- (us); \draw[edge] (lo) -- (ls);
+\draw[edge] (us) -- (ul); \draw[edge] (ls) -- (ll);
+\draw[edge] (ul.south) |- (endnode.west); \draw[edge] (ll.south) |- (endnode.east);
+\end{tikzpicture}
+\caption{高度十一的两棵策略树。上界树允许某些分支提早取得配对；下界树须在每个到达的轮末局面排除提早配对。}\label{fig:trees}
+\end{figure}
+
+\head{上界证书}
+树的内部节点对每手合法黑棋给出一个白方应手。核验器在黑方落子后立即检查 \(W\)，再核对白方应手是否合法并进入子节点。叶节点给出空格上无不动点的对合，即一张互不重叠的完整配对表，并核对每个存活目标是否含有一对。按剩余深度归纳，通过核验的树即见证 \(D_k\)。高度十一时，两个方向的镜像将四十四种首着压缩为十二个代表，核验器在原坐标中重放全部四十四种。代表子树共 \(501\,492\) 个节点，其中深度三、四、五的配对叶节点分别为 \(10\,422\)、\(366\,967\)、\(110\,772\) 个。这里按树中的出现次数统计；命题~\ref{prop:count} 按不同棋面统计。
+
+\head{下界证书}
+为否定 \(D_k\)，先排除当前已能配对的可能。若剩余深度为正，证书指定一手合法黑棋。这一手要么立即获胜，要么使每种合法白方应手都通向已核验的 \(D_{k-1}\) 反例。深度为零时，只需排除当前配对。常用的排除方法是找出 \(r\) 条两两至多交一格的存活目标：若其可用端点都在集合 \(U\) 中而 \(|U|<2r\)，则 \(U\) 容不下所需的 \(r\) 个互不相交的格对。这是子棋盘配对容量界的一种情形~\cite[命题 9]{cser}。
+
+高度七、十、十一的下界核验器统计全部存活横斜目标，并在能找到存活竖段的每列另计一段，同时检查各存活目标是否至少有两个空格。高度八、九可以由证书指定 \(U\)，再数其中包含全部可用端点的代表目标。任何容量条件被违反，都足以排除部分配对。例如在 \(T_{11}\) 上走 \((0,1),(2,3),(4,5),(6,7)\) 后，只余三十六个空格，却有九行和十三条斜线存活，至少需要四十四个端点。此例只排除了这一条分支，其余合法应手由证书逐一覆盖。
+
+对高度七至十一，上界证书分别以 \(2,3,4,4,5\) 轮通过，下界证书分别排除 \(1,2,3,3,4\) 轮。轮数预算越大越容易满足；结合矮块空盘上的配对，定理~\ref{thm:deadlines} 的第二行随之成立。
+
+\begin{proposition}\label{prop:monotone}
+若 \(1\le h\le H\)，则 \(d(h)\le d(H)\)，其中允许时限为 \(+\infty\)。
+\end{proposition}
+\begin{proof}
+只需把较高小块的有限时限转移至其底部 \(h\) 行。在虚拟高盘中照录实际黑棋，并记录虚拟策略指定的白着。若可行，就在实盘照下该手，否则另取一个实盘空格。实盘白子始终包含小块内的虚拟白子，所以实盘合法的黑着在虚拟盘也合法。每轮开始前实盘空格数为偶数，黑方能走时白方便有空格可应。若安全填满，所有目标都已封住。若虚拟盘出现配对，保留两端均在实盘且仍为空格的各对。任何实盘存活目标同样是虚拟盘中的存活目标，它所含的虚拟配对两端都未被实盘黑白棋占据。由此取得实盘配对，所用轮数不增加。
+\end{proof}
+
+\section{从局部防守到整条带}\label{sec:strip}
+\begin{corollary}\label{cor:strip}
+对 \(1\le h\le11\)，在 \(S_h\) 上白方能阻止黑方形成七连。在双方均以先成七连为胜的强规则下，两个座次各有不败策略。
+\end{corollary}
+\begin{proof}
+把各列依次分成 \([4i,4i+3]\)，\(i\in\ZZ\)。非竖向七连占据连续七列 \(a,\ldots,a+6\)。令 \(b\) 为不小于 \(a\) 的最小四的倍数，则 \(b+3\le a+6\)，所以该七连含某一整块宽的横向或斜向目标。竖七连本身就在一个块内。黑方在哪一块落子，白方便依该块自己的历史应手。若黑方在实盘成七，必已占满某一块内目标，与局部防守矛盾。
+
+强规则下，后手可直接采用上述防守。先手则先任下一子，再把对手每一着记为初始空虚拟盘上的进攻着。若虚拟应手在实盘为空，便照下；若该格已有己方多出的子，则记录该虚拟应手，在实盘另取空格。于是对手的实盘棋子恰是虚拟进攻子，己方实盘棋子包含所有虚拟防守子。故对手无法先成七；无限条带在有限步之后总还有空格。双方如皆采用不败策略，即为和棋。
+\end{proof}
+
+同样可防守任一短边至多十一的有限矩形。把矩形按短边嵌入条带，照录对手走法；当虚拟应手在矩形外或已被己方占据，就在实盘另取空格。若对手占去最后一格，先检查该手安全，对局即告结束。
+
+\begin{proposition}\label{prop:global}
+若 \(h\ge7\)，\(S_h\) 上任何有限局面都没有覆盖所有存活七连的单张保护配对表。若 \(1\le h\le6\)，空条带上存在这样的表。
+\end{proposition}
+\begin{proof}
+在已有棋子之外取七行、二十八列的空矩形。选二十八条竖七连、两个斜向各二十二条跨越全部七行的斜七连，再在每行选四条互不相交的横七连。共 \(28+22+22+28=100\) 条，任意两条至多交一格，故各需不同的一对，且两端都要在矩形内。所需二百格超过矩形实有的一百九十六格，矛盾。若 \(h\le6\)，只有横七连能放下，在每行将列 \(2i,2i+1\) 配成一对，每条横七连都含完整的一对。
+\end{proof}
+
+因此对高度七至十一，每个块独自拥有统一的配对时限，但对局下到任何有限步，整条无限条带仍无法合用一张固定配对表。
+
+\section{计算核验及其范围}\label{sec:repro}
+补充材料提供证明源码、两族策略证书和单独的三轮枚举程序。安装指定的 Lean~4.34.0-rc2 和 Python 后，运行 \code{python verify.py} 可在干净的临时目录重建全部二十八个阶段。另行运行 \code{python check_three_rounds.py} 可重算命题~\ref{prop:count} 的完美匹配计数。\(38\,708\) 是该 Python 穷举程序的结果。
+
+\code{SevenDepth.allDepths}  核对完整及部分配对的最坏时限上下界。\par
+\code{SevenRigidity.three_cover_rigid} 核对三轮白子布局的必要条件。\par
+\code{SevenPaper.strip_draw} 证明弱规则下的防守和强规则下的和棋。\par
+\code{SevenPaper.rectangle_defense} 处理有限矩形。短配对表由内核归约验证；大树重放和三子布局枚举使用 \code{native_decide}，信任基础包括 Lean 的原生求值机制。全条带阻碍中的有限格集以位掩码检验；从有限矩形推至空远区的论证，以及示例中 \(\{18,26\}\) 被迫配对的论证，均见正文。
+
+\Needspace{10\baselineskip}
+\section{结论}
+高度七至十一时，容量下界精确给出最早配对轮数。最坏保证时限在高度八首次超过最早轮数，高度十一时两者相差两轮。此时只需先预留一对竖向格，再求一次二分图完美匹配，即可判定这个选择能否完成配对。对于更高小块，哪些高度仍能达到容量下界，尚待确定。条带的胜负结论本身无法给出这两种时限。
+
+\section*{声明}
+\head{材料与代码}
+核验所需数据、源码和证书均收录于随文补充材料。
+\head{伦理}
+本研究只涉及数学博弈，未使用人类参与者、实验动物或个人研究数据。
+\head{作者贡献}曹敦行确定研究的数学方向，制定研究方案，在前期工作中探索候选证明，并亲自对数学论证作了详细核查。
+\head{生成式人工智能的使用}
+OpenAI Codex 协助推导计数论证、编写 Lean 证明和 Python 枚举代码，并核对相关文献。
+
+
+
+
+\begin{thebibliography}{9}
+\bibitem{czifra} Czifra, D., Cs\'oka, E., Zombori, Z., and Makay, G. (2021). Towards solving the 7-in-a-row game. \emph{2021 IEEE Conference on Games}, 1--8. \href{https://doi.org/10.1109/CoG52621.2021.9618991}{doi:10.1109/CoG52621.2021.9618991}.
+\bibitem{cser} Csernenszky, A., Martin, R.~R., and Pluh\'ar, A. (2011). On the complexity of Chooser-Picker positional games. \emph{Integers}, \textbf{11}, G2. \href{https://math.colgate.edu/~integers/lg2/lg2.pdf}{出版社全文}.
+\bibitem{gyorfy} Gy\H{o}rfy, L., Makay, G., and Pluh\'ar, A. (2019). The pairing strategies of the 9-in-a-row game. \emph{Ars Mathematica Contemporanea}, \textbf{16}, 97--109. \href{https://doi.org/10.26493/1855-3974.1350.990}{doi:10.26493/1855-3974.1350.990}.
+\bibitem{uiterwijk} Uiterwijk, J.~W.~H.~M. (2018). Set matching with applications: An enhancement of the Hales--Jewett pairing strategy. \emph{ICGA Journal}, \textbf{40}, 129--148. \href{https://doi.org/10.3233/ICG-180053}{doi:10.3233/ICG-180053}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,170 @@
+{
+  "stages": [
+    {
+      "module": "UpperDefs"
+    },
+    {
+      "module": "Upper"
+    },
+    {
+      "library": "UpperCheck",
+      "modules": [
+        "UpperDefs",
+        "Upper"
+      ]
+    },
+    {
+      "module": "Geometry"
+    },
+    {
+      "module": "PairGame"
+    },
+    {
+      "module": "MaskBridge"
+    },
+    {
+      "module": "Transfer"
+    },
+    {
+      "module": "Thin",
+      "modes": [
+        "main"
+      ]
+    },
+    {
+      "module": "Rectangle",
+      "modes": [
+        "main"
+      ]
+    },
+    {
+      "module": "Upper11",
+      "use": [
+        "UpperCheck"
+      ]
+    },
+    {
+      "module": "Main",
+      "modes": [
+        "main"
+      ]
+    },
+    {
+      "module": "PaperData",
+      "use": [
+        "UpperCheck"
+      ],
+      "modes": [
+        "main"
+      ]
+    },
+    {
+      "module": "Upper7",
+      "use": [
+        "UpperCheck"
+      ],
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "Upper8",
+      "use": [
+        "UpperCheck"
+      ],
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "Upper9",
+      "use": [
+        "UpperCheck"
+      ],
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "Upper10",
+      "use": [
+        "UpperCheck"
+      ],
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "SmallTiles",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "LinksLower",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "Adverse",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "SimpleDefs",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "Simple7and10",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "Simple11",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "HallProbe",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "HallReplay",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "Depths",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "Rigidity11",
+      "modes": [
+        "depths"
+      ]
+    },
+    {
+      "module": "StripObstruction",
+      "modes": [
+        "main"
+      ]
+    },
+    {
+      "module": "EarlyLeaves",
+      "modes": [
+        "depths"
+      ]
+    }
+  ]
+}

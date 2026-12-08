@@ -1,0 +1,5 @@
+Breaker (16, 23, 25): 9677 / 10660 Maker sets
+Breaker (17, 23, 24): 9677 / 10660 Maker sets
+Breaker (18, 20, 27): 9677 / 10660 Maker sets
+Breaker (19, 20, 26): 9677 / 10660 Maker sets
+38708 distinct positions (orders of play ignored)
