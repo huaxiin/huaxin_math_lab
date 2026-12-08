@@ -1,5 +1,5 @@
-% Compile twice with pdflatex.  The affiliation and declarations are editable
-% in author-details.tex. All mathematical tables and diagrams are typeset here.
+% Compile twice with XeLaTeX using the Windows CJK font set.
+% All mathematical tables and diagrams are typeset here.
 \documentclass[UTF8,11pt,a4paper,fontset=windows]{ctexart}
 
 
@@ -42,9 +42,13 @@
 
 设条带为 \(S_h=\ZZ\times\{0,\ldots,h-1\}\)。横、竖或任一斜向的连续七格构成胜形，长连也含有胜形。局部棋盘为 \(T_h=\{0,1,2,3\}\times\{0,\ldots,h-1\}\)。块内目标有三类：每行的四格、跨越四列的连续斜四格、同一列内的连续七格。要求白方阻止黑方占满其中任一目标。这个要求较强，却有一个好处：条带上每条七连都包含某一块内的目标，所以各块可以独立防守。
 
-Czifra 等人以分块和证明数搜索研究平面七子棋~\cite{czifra}。他们的有限辅助棋盘两端均增设目标；对于另一个仅在一端增设目标的半无限棋盘，他们报告，当进攻方限用前十三列时，无法强制获胜~\cite[第 III 节，猜想 III.2 之后]{czifra}。把棋盘转置，本文高度十三的小块中，每条横向或斜向目标跨越四个短轴坐标，每条纵向七格则包含对方模型的普通七格或加强端的缩短目标。若虚拟应手落在许可区域外，可在虚拟盘记录该手，在实盘另占空格。因此，由他们报告的结果及分块定理可以推出高度至十三的定性防守结论。固定配对的取得时限仍需另证。下文对高度至十一给出独立证书。
+Czifra 等人~\cite{czifra}研究了两种辅助博弈。有限棋盘 \((4,n,7^{\mathrm{tr}})\) 的两端均设有截短目标（原文图~2 右图），其搜索证明了 \(n\le14\) 时进攻方必胜（原文第 V 节）。半无限棋盘 \((4,\mathbb N,*)\) 只加强一端。作者在猜想 III.2 之后的一段中称，他们已证明进攻方限用前十三列时无法强制获胜。原文未给出该受限局面的证明树或搜索统计，第 V 节的实验针对双端棋盘。以下将这句话理解为只限制进攻方的落子范围，沿用单端棋盘的目标。
 
-平面连子棋中固定配对的构造和局限已有研究~\cite{cser,gyorfy}。Uiterwijk 的集合匹配法允许局部应手随进攻方首着变化，并给出八子棋和九子棋的和棋策略~\cite{uiterwijk}。本文事先固定块内目标和停止条件，研究转入配对防守的最早时刻与最坏情形；高度十一时，还能判定哪些黑子位置可与极早配对的白子布局相容。
+按此理解，可以从这项报告推出高度至十三的条带防守。将 \(T_h\)（\(h\le13\)）转置到该棋盘的前 \(h\) 列。小块中横跨四列的行和斜线都是对方模型的四格目标。沿长轴的七格段若始于加强端，就包含该端的头四格目标，否则它本身就是七格目标。模拟对方模型的防守时，记录每步虚拟应手，若该格在实盘无法落子，就另占一个空格。这样，小块中的每枚虚拟防守棋子都由实盘防守棋子覆盖。将条带按四列分块，每条非竖直七连线横跨一个完整块的四列，每条竖直七连线则全在一个块中。在进攻方落子的块内应手即可防住整条带（参见原文定理 III.1）。这一高度界是由原文所述限制推出的定性结论。下文独立给出高度至十一的局部配对时限证书。
+
+平面连子棋中固定配对的构造和局限已有研究~\cite{cser,gyorfy}。Uiterwijk 的集合匹配法允许局部应手随进攻方首着变化，并给出八子棋和九子棋的和棋策略~\cite{uiterwijk}。Hsu 等人在有限五连棋盘上搜索防守策略时，一旦找到覆盖所有存活胜线的配对，便可结束该分支的搜索~\cite[第 2.3、6.2 节]{hsu}。Cain、Raymond 和 K\"allersj\"o 用二分图匹配构造配对，证明在 \(7\times7\times7\) 立体棋盘上，防守方至多四轮就能转入配对防守~\cite[第 4 节]{cain}。
+
+在本文的四列小块上，保护配对最早能在哪一轮出现？若黑方尽力拖延，白方最迟能在哪一轮取得配对？当高度为七至十一时，本文给出两个问题的精确答案。例如，高度十一时，有些局面三轮即可配对，但要应对任意黑着，五轮才足够。我们还刻画了达到三轮下界的白子布局，并把黑白占格不同的局面分别计数，得到恰好 \(38\,708\) 个局面。
 
 \section{保护配对与两种时限}\label{sec:defs}
 黑方先走。一轮指黑方在本块一空格落子，随后白方也在本块一空格应手。黑方一旦占满某个目标就立即获胜。设轮到黑方时双方的占格集合为 \(M,B\)，空格为 \(F=T_h\setminus(M\cup B)\)。不含白子的目标称为\emph{存活目标}。选取若干互不相交的空格对；若每个存活目标都完整包含其中一对，就称这些格对为\emph{保护配对}。一轮结束后空格数为 \(4h-2|B|\)，故多余空格可任意两两配齐。此后黑方每次占一端，白方即占同对另一端；各对互不相交，该应手总可执行。
@@ -253,7 +257,7 @@ B\text{（白子格号）}&\{16,23,25\}&\{17,23,24\}&\{18,20,27\}&\{19,20,26\}\\
 因此对高度七至十一，每个块独自拥有统一的配对时限，但对局下到任何有限步，整条无限条带仍无法合用一张固定配对表。
 
 \section{计算核验及其范围}\label{sec:repro}
-补充材料提供证明源码、两族策略证书和单独的三轮枚举程序。安装指定的 Lean~4.34.0-rc2 和 Python 后，运行 \code{python verify.py} 可在干净的临时目录重建全部二十八个阶段。另行运行 \code{python check_three_rounds.py} 可重算命题~\ref{prop:count} 的完美匹配计数。\(38\,708\) 是该 Python 穷举程序的结果。
+\href{https://github.com/huaxiin/huaxin_math_lab/tree/684e787922f7bfd7c98fc79751b8faa1493297e5/lean}{补充材料}提供证明源码、两族策略证书和单独的三轮枚举程序。安装指定的 Lean~4.34.0-rc2 和 Python 后，运行 \code{python verify.py} 可在干净的临时目录重建全部二十八个阶段。另行运行 \code{python check_three_rounds.py} 可重算命题~\ref{prop:count} 的完美匹配计数。\(38\,708\) 是该 Python 穷举程序的结果。
 
 \code{SevenDepth.allDepths}  核对完整及部分配对的最坏时限上下界。\par
 \code{SevenRigidity.three_cover_rigid} 核对三轮白子布局的必要条件。\par
@@ -264,9 +268,10 @@ B\text{（白子格号）}&\{16,23,25\}&\{17,23,24\}&\{18,20,27\}&\{19,20,26\}\\
 \section{结论}
 高度七至十一时，容量下界精确给出最早配对轮数。最坏保证时限在高度八首次超过最早轮数，高度十一时两者相差两轮。此时只需先预留一对竖向格，再求一次二分图完美匹配，即可判定这个选择能否完成配对。对于更高小块，哪些高度仍能达到容量下界，尚待确定。条带的胜负结论本身无法给出这两种时限。
 
+\clearpage
 \section*{声明}
 \head{材料与代码}
-核验所需数据、源码和证书均收录于随文补充材料。
+核验所需数据、源码和证书均收录于\href{https://github.com/huaxiin/huaxin_math_lab/tree/684e787922f7bfd7c98fc79751b8faa1493297e5/lean}{项目仓库的 \texttt{lean/} 目录}，版本为 \texttt{684e787}。
 \head{伦理}
 本研究只涉及数学博弈，未使用人类参与者、实验动物或个人研究数据。
 \head{作者贡献}曹敦行确定研究的数学方向，制定研究方案，在前期工作中探索候选证明，并亲自对数学论证作了详细核查。
@@ -276,10 +281,15 @@ OpenAI Codex 协助推导计数论证、编写 Lean 证明和 Python 枚举代�
 
 
 
+\begingroup
 \begin{thebibliography}{9}
+\raggedright\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
 \bibitem{czifra} Czifra, D., Cs\'oka, E., Zombori, Z., and Makay, G. (2021). Towards solving the 7-in-a-row game. \emph{2021 IEEE Conference on Games}, 1--8. \href{https://doi.org/10.1109/CoG52621.2021.9618991}{doi:10.1109/CoG52621.2021.9618991}.
 \bibitem{cser} Csernenszky, A., Martin, R.~R., and Pluh\'ar, A. (2011). On the complexity of Chooser-Picker positional games. \emph{Integers}, \textbf{11}, G2. \href{https://math.colgate.edu/~integers/lg2/lg2.pdf}{出版社全文}.
 \bibitem{gyorfy} Gy\H{o}rfy, L., Makay, G., and Pluh\'ar, A. (2019). The pairing strategies of the 9-in-a-row game. \emph{Ars Mathematica Contemporanea}, \textbf{16}, 97--109. \href{https://doi.org/10.26493/1855-3974.1350.990}{doi:10.26493/1855-3974.1350.990}.
 \bibitem{uiterwijk} Uiterwijk, J.~W.~H.~M. (2018). Set matching with applications: An enhancement of the Hales--Jewett pairing strategy. \emph{ICGA Journal}, \textbf{40}, 129--148. \href{https://doi.org/10.3233/ICG-180053}{doi:10.3233/ICG-180053}.
+\bibitem{hsu} Hsu, W.-Y., Ko, C.-L., Chen, J.-C., Wei, T.-H., Hsueh, C.-H., and Wu, I.-C. (2020). On solving the 7,7,5-game and the 8,8,5-game. \emph{Theoretical Computer Science}, \textbf{815}, 79--94. \href{https://doi.org/10.1016/j.tcs.2020.02.023}{doi:10.1016/j.tcs.2020.02.023}.
+\bibitem{cain} Cain, J.~W., Raymond, I.~M., and K\"allersj\"o, N.~C. (2025). Cubic tic-tac-toe: A matching-based approach. \href{https://arxiv.org/abs/2509.21494}{arXiv:2509.21494}.
 \end{thebibliography}
+\endgroup
 \end{document}
