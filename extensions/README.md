@@ -1,5 +1,7 @@
 # Height 27 and periodic eight-row defenses
 
+The ordinary four-column boards of heights 12–16 and their Lean and computational certificates are documented in the [finite-strip supplement](finite-strips/README.md).
+
 These follow-up results concern a four-column Maker–Breaker board. Coordinates are zero-based, with the column first. Black moves first and wins by occupying a horizontal four, a four-cell diagonal spanning the columns, or a vertical seven. White wins a finite board by preventing all these targets and defends an infinite board by preventing them indefinitely. The [Chinese proof notes](proof-zh.txt) give the arguments and the complete list of covered second moves.
 
 On the ordinary board of height 27, fix the opening Black (1,13), White (2,13). The first construction covers 52 of the 106 legal second moves by Black. Allowing the division of crossing targets to vary by column and diagonal direction adds 24, for a total of **76 of 106**. The remaining 30 moves are open in this calculation. The proofs use Czifra et al.'s reported result on the first thirteen columns of the single-ended auxiliary board for initially empty end blocks. The replay checks the occupied blocks and the geometry of each decomposition. [New opening certificates](opening/seams/README.md) · [Czifra et al., section III](https://arxiv.org/html/2107.05363v1#S3)

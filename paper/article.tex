@@ -3,7 +3,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=27mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[margin=27mm,top=23mm,bottom=22mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,needspace,microtype}
 \usepackage[hidelinks]{hyperref}
 \urlstyle{same}
@@ -33,7 +33,7 @@
 \end{center}
 
 \begin{abstract}
-In a Maker--Breaker game, a protective pairing lets Breaker answer every subsequent move by taking its mate. How many rounds of adaptive play are needed before such a pairing is available? We study this question on the four-column tiles obtained by decomposing seven-in-a-row on an infinite strip. For heights seven through eleven, the earliest possible pairing occurs after two, two, three, three and three rounds, respectively. The corresponding optimal worst-case deadlines are two, three, four, four and five. At height eleven, equality in a counting bound forces the three Breaker stones into one configuration up to reflection. A bipartite matching criterion then identifies exactly 38,708 three-round positions admitting a pairing, with positions distinguished by their occupied cells. The minimax deadlines are certified by opposing strategy trees checked in Lean~4. The tile strategies give a draw on strips of height at most eleven. On every strip of height at least seven, however, a finite empty rectangle rules out a single protective pairing of all surviving winning lines after any finite history.
+How many rounds of adaptive play does Breaker need before a fixed pairing suffices? We study the four-column tiles obtained by decomposing seven-in-a-row on an infinite strip. For heights seven through eleven, the earliest attainable pairing times are two, two, three, three and three rounds. The optimal worst-case deadlines are two, three, four, four and five, as certified by opposing strategy trees checked in Lean~4. At height eleven a matching criterion identifies exactly 38,708 three-round positions admitting a pairing. For heights twelve through sixteen the earliest times are four, five, six, six and six rounds. Combining strategies on two smaller boards gives upper bounds of 15, 16, 17, 20 and 23 rounds. For each specified strategy the bound is attained on a verified line of play. At height sixteen a Maker strategy excludes pairing within nine rounds against every defence. These local certificates give a draw on strips of height at most sixteen. On every strip of height at least seven, a single pairing of all surviving sevens remains impossible after any finite history.
 \end{abstract}
 \noindent\textbf{Keywords}\quad Maker--Breaker games, positional games, pairing strategies, seven-in-a-row, computer-assisted proof
 
@@ -44,11 +44,13 @@ We examine this distinction for seven-in-a-row on the strip \(S_h=\ZZ\times\{0,\
 
 Czifra, Cs\'oka, Zombori and Makay~\cite{czifra} distinguish two auxiliary games. In the finite \((4,n,7^{\mathrm{tr}})\)-game, both ends carry shortened targets (Fig.~2, right). Their search proves a Maker win for \(n\le14\) (Sect.~V). In the semi-infinite \((4,\mathbb N,*)\)-game only one end is strengthened. In the paragraph following Conjecture~III.2 they report having proved that Maker cannot force a win using the first thirteen columns. The paper gives no proof tree or search statistics for this restriction. The experiments in Sect.~V concern the two-ended game. We read the restriction as limiting Maker's moves while retaining the one-ended targets.
 
-On this reading a strip defence through height thirteen follows as a corollary of their report. Transpose \(T_h\), \(h\le13\), into the first \(h\) columns of their board. Every transverse four is one of their four-cell targets. Each longitudinal seven either starts at the strengthened end and contains its first four cells as a target, or is itself a seven-cell target. Simulate their defence, recording each virtual reply and taking any vacancy if that reply is unavailable on the real tile. The real Breaker stones cover all virtual Breaker stones inside the tile. On the strip, every nonvertical seven spans a complete block of four consecutive columns in the partition, and every vertical seven lies in one block. Replying in the attacked block therefore defends the strip (cf.~\cite[Thm.~III.1]{czifra}). This deduction from the reported restriction gives a qualitative defence. The certificates below independently determine local pairing times through height eleven.
+Their reported one-ended result also has a qualitative consequence beyond height thirteen. Place two restricted thirteen-row boards with their strengthened ends facing, using the target geometry of Sect.~\ref{sec:taller} (cf.~\cite[Figs.~1--2]{czifra}). To play on either cap, record the virtual replies of the reported defence, using any vacant cap cell in place of a reply outside the cap or on an extra friendly stone. Every ordinary target on the resulting \(T_{26}\) contains a target of one cap. These two defences thus imply a defence on \(T_{26}\) and, by restriction and tiling, on strips through height 26. This is our deduction under the stated interpretation of the report. The bounds on adaptive play proved below improve on the general deadline \(2h-2\) that follows from defensibility alone.
+
+Pluh\'ar, reporting joint work with Csernenszky, announced a blocking draw on the entire plane by a different tiling and a computer search~\cite[Thm.~1]{pluhar2007}. Csernenszky's subsequent paper~\cite[Sect.~3]{chooser7} proves a win for Picker under the Chooser--Picker rules and describes the planar Maker--Breaker case as open. Czifra et al.~\cite{czifra} likewise treat the full-plane draw as a conjecture, and Gledel et al.~\cite[Sect.~1.1]{gledel} still list ordinary seven-in-a-row on the grid as open in 2025. Our strip bounds use only the finite certificates constructed for the ordinary tiles studied here.
 
 Static pairings and their limitations have been studied for the planar \(k\)-in-a-row game \cite{cser,gyorfy}. Uiterwijk's set-matching method~\cite{uiterwijk} allows a local response to depend on the attacker's first move and gives draw strategies for eight- and nine-in-a-row. Hsu et al.~\cite[Sects.~2.3 and~6.2]{hsu} used a pairing covering the surviving winning lines as a stopping condition in their search for draws on finite five-in-a-row boards. Cain, Raymond and K\"allersj\"o~\cite[Sect.~4]{cain} showed that on the \(7\times7\times7\) tic-tac-toe board, Breaker can reach a pairing within four rounds. They construct the pairs by bipartite matching.
 
-On our four-column tiles we ask how early a protective pairing can occur and how long Maker can force Breaker to wait. For heights seven through eleven we determine both times exactly. At height eleven, for example, a pairing is attainable in three rounds, whereas five rounds are necessary and sufficient against arbitrary play. We characterize the Breaker configurations attaining the three-round minimum and enumerate all \(38{,}708\) such positions, distinguished by their occupied cells.
+On our four-column tiles we ask how early a protective pairing can occur and how long Maker can force Breaker to wait. For heights seven through eleven we determine both times exactly. At height eleven, for example, a pairing is attainable in three rounds, whereas five rounds are necessary and sufficient against arbitrary play. We characterize the Breaker configurations attaining the three-round minimum and enumerate all \(38{,}708\) such positions, distinguished by their occupied cells. For heights twelve through sixteen we bound the minimax time by combining a persistent pairing guarantee in one half with a bound on the time to hit every target in the other. Maker strategies give independent lower bounds on the ordinary tiles at heights twelve through sixteen.
 
 \section{Protective pairings and deadlines}\label{sec:defs}
 Maker moves first. A round on a tile consists of a Maker move and a Breaker reply, each in a vacant cell. Maker wins immediately upon occupying a target, before any reply. At the start of a Maker turn let \(M,B\) be the sets of cells already claimed and let \(\free=T_h\setminus(M\cup B)\). A target is \emph{live} if it contains no Breaker stone. A \emph{protective pairing} is a matching on \(\free\) such that each live target contains both ends of some matching edge. The matching may leave cells unused. Since \(|\free|=4h-2|B|\) after a complete round, unused cells can be paired arbitrarily. Thereafter, whenever Maker takes one endpoint, its mate is still free. Maker cannot finish a live target on that move.
@@ -235,17 +237,95 @@ If \(1\le h\le H\), then \(d(h)\le d(H)\), with the convention \(d=\infty\) from
 It suffices to transfer a finite deadline from \(T_H\) to its bottom \(h\) rows. Simulate the taller tile with the same Maker stones. Record each prescribed virtual Breaker move. Copy it on the real tile if possible, and otherwise take any real vacancy. The virtual Breaker stones in the smaller tile are contained in the real Breaker set, so any legal real Maker move is legal virtually. The real tile has an even number of vacancies before each round, and therefore has room for a reply whenever Maker can move. If it fills safely, all real targets are blocked. At a virtual pairing leaf keep just the pairs with two vacant real endpoints. Every live real target is also a live virtual target and contains such a pair, since it contains no real Breaker stone. The transfer uses at most the original number of rounds.
 \end{proof}
 
+\Needspace{10\baselineskip}
+\section{Combining two local strategies}\label{sec:taller}
+\begin{theorem}\label{thm:taller}
+For \(12\le h\le16\), the ordinary four-column tiles have the following pairing deadlines.
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Height \(h\) & 12 & 13 & 14 & 15 & 16\\\midrule
+Earliest attainable \(e(h)\) & 4 & 5 & 6 & 6 & 6\\
+Optimal worst case \(d(h)\) & \(7\)--\(15\) & \(7\)--\(16\) & \(8\)--\(17\) & \(8\)--\(20\) & \(10\)--\(23\)\\
+Worst case of the specified strategy & 15 & 16 & 17 & 20 & 23\\\bottomrule
+\end{tabular}
+\end{center}
+The intervals give inclusive lower and upper bounds.
+\[
+  e(h)=\min_{\text{legal histories}}\{\text{first pairing round}\},
+  \qquad d(h)=\min_{\sigma}\max_{\pi}\tau(\sigma,\pi),
+\]
+where \(\tau\) counts completed rounds to the first protective pairing for safe Breaker strategy \(\sigma\) against Maker strategy \(\pi\). The final row gives the maximum for the five specific strategies joining two caps.
+\end{theorem}
+
+\head{Targets at the join}
+Cut the tile between two rows. In either half write \(t=0\) for its row at the cut, with \(t\) increasing away from the cut, and use the same column coordinates \(x=0,1,2,3\) on both sides. Keep all ordinary targets within the half. Add the four vertical sets \(\{(x,t):0\le t<4\}\), one per column, and the three sets
+\[
+ \{(2,0),(1,1),(0,2)\},\quad
+ \{(1,0),(2,1),(3,2)\},\quad
+ \{(1,0),(0,1)\}.
+\]
+We call the resulting half a cap. A vertical seven crossing the cut contains four consecutive cells next to it on one side. For a transverse diagonal split into three cells and one cell, take its three-cell piece. For a two--two split, take the piece containing columns 0 and 1. These are precisely the added diagonal targets, as illustrated in Fig.~\ref{fig:join}. Thus each ordinary target contains a cap target.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=.51cm,y=.36cm]
+\foreach \shift in {0,7,14}{\begin{scope}[xshift=\shift*.51cm]
+\fill[black!8] (0,0) rectangle (4,4);
+\draw[gray,thin,step=1] (0,-3) grid (4,4);
+\draw[thick] (-.15,0)--(4.15,0);\end{scope}}
+\foreach \y in {-2.5,-1.5,-.5,.5,1.5,2.5,3.5}\fill (1.5,\y) circle[radius=1.55pt];
+\foreach \x/\y in {.5/2.5,1.5/1.5,2.5/.5,3.5/-.5}\fill (7+\x,\y) circle[radius=1.55pt];
+\foreach \x/\y in {.5/1.5,1.5/.5,2.5/-.5,3.5/-1.5}\fill (14+\x,\y) circle[radius=1.55pt];
+\end{tikzpicture}
+\caption{Three targets crossing the cut. The cells on the shaded side contain, respectively, a vertical four, a diagonal three and a diagonal pair from the cap family.}\label{fig:join}
+\end{figure}
+
+\head{Two deadlines for one strategy}
+Write \((k,q)\) if the same strategy keeps its cap safe, admits a protective pairing after each local round from round \(k\) onward, and hits every cap target with a Breaker stone by round \(q\). Replaying the complete local trees gives \((5,10)\) for a six-row cap, \((6,11)\) for a seven-row cap and \((9,14)\) for an eight-row cap. The eight-row tree has \(909{,}169\) decision nodes and \(16{,}782{,}013\) checked Maker branches. For each active Maker move the verifiers check the prescribed reply and its child. A target with two free cells private to it may reserve that pair. When Maker takes an endpoint its mate is the reply. At a paired leaf retain an inclusion-minimal set of protective pairs. Each pair then protects some target uniquely, so the number of these pairs is at most the number of live targets. Each subsequent round can hit one outstanding pair, by taking its mate if attacked or one of its cells otherwise. In particular the time until all targets are hit is certified along the same branches as persistent pairability.
+
+For caps with guarantees \((k_1,q_1)\) and \((k_2,q_2)\), the combined deadline is at most
+\begin{equation}
+ \max\{k_1+q_2,\,q_1+k_2\}. \label{eq:capclock}
+\end{equation}
+Advance the cap in which Maker moves while it has an unhit target. If it has already finished, spend that round advancing the other cap by entering a fictitious Maker stone in a virtual vacancy and copying the reply to the real board. If a later real Maker move lands on a fictitious stone, use another virtual vacancy for that move. In every unfinished cap the virtual Maker set contains the real Maker set, and the Breaker sets agree. The copy is therefore legal and every protective pair on the virtual board is free on the real board. As long as a cap is unfinished, each round advances one cap, and neither receives more than its own hitting deadline. At the time in \eqref{eq:capclock} every unfinished cap has consequently reached its pairing deadline. The union of the cap matchings protects the ordinary tile. Using cap heights \((6,6),(6,7),(7,7),(7,8),(8,8)\) gives the five asserted upper bounds.
+
+For comparison, ordinary defensibility alone gives the later deadline \(2h-2\). At a safe, defensible position with four vacancies, every live target has at least two vacant cells. Two distinct two-cell remainders sharing one endpoint would allow Maker to take their common cell and create two threats. These two-cell remainders are therefore disjoint and extend to a pairing of all four vacancies. Every three- or four-cell remainder contains one of its pairs. The new upper bounds at heights fourteen, fifteen and sixteen improve this consequence of defensibility by nine, eight and seven rounds, respectively.
+
+\head{How much can Maker delay pairing?}
+Select the \(h\) rows, the \(2(h-3)\) transverse diagonals and \(\lfloor h/7\rfloor\) disjoint vertical sevens per column. The selected targets intersect pairwise in at most one cell, and a Breaker stone hits at most four. At round \(j\) there are at most \(2h-j\) pairs available, so
+\[
+ 3j\ge h-6+4\lfloor h/7\rfloor .
+\]
+This gives \(e(12)\ge4\) and \(e(h)\ge6\) for \(14\le h\le16\). At height thirteen, four rounds would leave room for 22 pairs. Of the 33 transverse targets and one vertical seven per column, at least 15 must therefore have been hit for every choice of four vertical sevens. If \(c\) columns already have all their sevens hit, choose an unhit seven in each other column. Four Breaker stones meet at most twelve transverse targets, so \(c\ge3\). If \(c=3\), at least two of these columns have a single Breaker stone. Both stones must lie in row~6, the intersection of the seven-cell windows, leaving at most eleven transverse hits and three vertical hits. If \(c=4\), all four stones lie in row~6 and hit at most nine transverse targets and four vertical targets. Both counts are less than 15, giving \(e(13)\ge5\). For each height the supplement gives a legal history and explicit matching attaining the claimed \(e(h)\). For example, on \(T_{13}\) Maker plays \(0,7,27,47,48\) and Breaker replies \(13,19,26,35,37\); the 21 certified pairs cover all 25 remaining live targets.
+
+At heights twelve through fifteen the respective Maker openings \((1,5),(1,6),(1,6),(1,7)\) refute guarantees of six, six, seven and seven rounds. Each check covers all \(4h-1\) possible first Breaker replies. On \(T_{16}\), Maker opens at \((1,7)\). A strategy certificate covers all 63 first replies and refutes a nine-round guarantee. These checks use recurrence \eqref{eq:rec}. The following exact test recognizes its pairing leaves. Give each live transverse target a separate pair. In each column, order the live vertical sevens by their starting rows. The windows containing a given pair form a consecutive subsequence of this order. Any protective matching therefore partitions the live windows into consecutive groups: starting at the first unassigned window, choose a pair covering it and assign all successive windows it also covers. No pair already assigned can recur after its last window. Conversely enumerate such partitions and give each group two distinct free cells in its common intersection. An augmenting-path matching checks whether these assignments and those for the transverse targets can use distinct endpoints throughout. This covers pairs shared by several vertical sevens. The verifier tests for a safe stop after each completed round. Equivalently, an earlier protective matching can be maintained up to the deadline by taking mates. When a counting bound proves that no such continuation is possible, the branch may be closed immediately. This gives the five lower bounds in the table.
+
+To attain the upper bounds against the five specified Breaker strategies, use the same column numbering on both caps, with the smaller cap at the top when their heights differ. The recorded replies and the specified choices among permissible pairs determine each strategy. For heights twelve through fifteen the witnesses play, respectively, \(10+4,\ 10+5,\ 11+5,\ 11+8\) rounds, first on the upper cap, then on the lower cap. At every prefix of each history select all transverse targets and the lowest vertical seven in each column. The live members of this family intersect pairwise in at most one cell. Giving each member two slots and joining them to its vacant cells yields a bipartite graph. At every prefix the maximum matching leaves at least one slot unmatched, so the ordinary board has no protective pairing. The replay checks both the matching obstruction and the individual moves against the certificates. For example, at round 16 on \(T_{14}\) six live transverse targets need twelve distinct endpoints but have only the eleven vacancies \(4,7,8,9,10,11,13,14,17,18,19\) between them. Combined with \eqref{eq:capclock}, this gives the maxima 15, 16, 17 and 20.
+
+At height sixteen use the strategy replayed in \code{trace22-short.json}. Maker can spend fourteen rounds in one cap and eight in the other. The replay excludes a protective matching on the ordinary tile at every prefix through round 22. At round 22 four live targets have the following sets of vacant cells:
+\[
+ \{16,17,18,19\},\quad \{16,21,31\},\quad
+ \{18,21\},\quad \{19,23,31\}.
+\]
+Their pairwise intersections have size at most one. They require four disjoint pairs but their union has only seven cells. Together with \eqref{eq:capclock} this proves that the maximum for the specified strategy is attained at 23. The value \(d(16)\) also minimizes over Breaker's choice of strategy.
+
+\head{A conditional twenty-two-round guarantee}
+The supplement gives twelve first moves in an eight-row cap with the stronger guarantee \((8,13)\). On \(T_{15}\), reflect the tile as needed to put the first Maker move in the eight-row cap at one of those openings. In local numbering from the outer end, the short openings are \(0,1,4,5,8,10,15,21,23,24,28,29\). Taking both left--right images and both ends gives 44 of the 60 possible first moves. For them the deadline is \(\max\{8+11,13+6\}=19\). For each of the other 16 first moves, put it in the nearer seven-row cap. If Maker's second move enters the untouched eight-row cap at a short opening, the same bound applies. This gives at least \(44\cdot58+16\cdot12=2{,}744\) of \(3{,}480\) ordered openings at height fifteen. On \(T_{16}\), reflecting left to right when necessary gives 48 out of 64 first moves with combined deadline \(\max\{8+14,13+9\}=22\). For the other 16 first moves, choose the orientation in which the usual reply is cell~29 of the attacked cap. Here local cell labels are \(4y+x\), with \(y\) measured from the outer end. If the second Maker move enters the opposite cap at one of the twelve short openings, start its short strategy. If it enters the same cap at one of ten short openings with the same first reply 29, reverse the order of the two Maker moves in the simulated history. Both histories have the same position before the second Breaker reply. The choices use only moves already played. They guarantee round 22 for at least
+\[
+ 48\cdot62+16(12+10)=3{,}328
+\]
+of the \(64\cdot62=3{,}968\) legal ordered first two Maker moves under this strategy. The fraction is \(26/31\). The separate replay \code{trace22-online.json} starts in opposite caps at \((1,11)\) and \((3,4)\), takes the usual branches, and excludes every protective matching through round 22. The maximum remains 23 for this opening-dependent strategy.
+
 \section{From a tile to the strip}\label{sec:strip}
 \begin{corollary}\label{cor:strip}
-For \(1\le h\le11\), Breaker can prevent Maker from completing a seven on \(S_h\). In the strong game, in which either player wins by completing a seven first, both seats have a non-losing strategy.
+For \(1\le h\le16\), Breaker can prevent Maker from completing a seven on \(S_h\). In the strong game, in which either player wins by completing a seven first, both seats have a non-losing strategy.
 \end{corollary}
 \begin{proof}
-Partition the columns into blocks \([4i,4i+3]\), \(i\in\ZZ\). A nonvertical seven meets consecutive columns \(a,\ldots,a+6\). The smallest multiple of four \(b\ge a\) satisfies \(b+3\le a+6\), so the seven contains a transverse tile target. A vertical seven is itself a target in a single tile. When Maker moves, Breaker replies in the same tile according to its own local history. A global seven would contain a completed local target, contrary to Theorem~\ref{thm:deadlines}.
+Partition the columns into blocks \([4i,4i+3]\), \(i\in\ZZ\). A nonvertical seven meets consecutive columns \(a,\ldots,a+6\). The smallest multiple of four \(b\ge a\) satisfies \(b+3\le a+6\), so the seven contains a transverse tile target. A vertical seven is itself a target in a single tile. When Maker moves, Breaker replies in the same tile according to its own local history. A global seven would contain a completed local target, which is impossible by Theorem~\ref{thm:taller} at height sixteen and the projection in Proposition~\ref{prop:monotone} at smaller heights.
 
 In the strong game the second player can follow this defence. The first player can open arbitrarily, then treat each opposing move as a Maker move on an initially empty virtual board. Copy a prescribed virtual reply if it is free on the real board. If it already carries an extra friendly stone, record the virtual reply there and make an arbitrary free real move. The real opponent stones are precisely the virtual Maker stones, and the real friendly stones include all virtual Breaker stones. These invariants ensure the opponent cannot win first. A free real cell always exists after finitely many moves.
 \end{proof}
 
-The same projection gives a second-player defence on every positive finite rectangle with a side of length at most eleven. Embed the rectangle in the strip along its shorter side. Copy the opponent's moves and substitute a vacant cell for a virtual reply outside the rectangle or already occupied by a friendly stone. If the opponent takes the last vacancy, safety is checked on that move and play ends.
+The same projection gives a second-player defence on every positive finite rectangle with a side of length at most sixteen. Embed the rectangle in the strip along its shorter side. Copy the opponent's moves and substitute a vacant cell for a virtual reply outside the rectangle or already occupied by a friendly stone. If the opponent takes the last vacancy, safety is checked on that move and play ends.
 
 \begin{proposition}\label{prop:global}
 For every \(h\ge7\), no finite position on \(S_h\) admits a single protective pairing for all live sevens. For \(1\le h\le6\) the empty strip admits such a pairing.
@@ -254,30 +334,36 @@ For every \(h\ge7\), no finite position on \(S_h\) admits a single protective pa
 Beyond the occupied cells choose an empty rectangle of seven rows and 28 columns. Select the 28 vertical sevens and the 22 full-height sevens of each diagonal slope. Also select four disjoint horizontal sevens in each row. There are \(28+22+22+28=100\) lines, any two meeting in at most one cell. Each would need its own pair with both ends in the rectangle, requiring 200 distinct cells where only 196 exist. For \(h\le6\), only horizontal sevens fit. Pair columns \(2i\) and \(2i+1\) independently in every row. Every horizontal seven contains an entire pair.
 \end{proof}
 
-Thus for heights seven through eleven the local deadline and the global stopping time differ even qualitatively. Every tile admits a uniform bound on its own number of rounds. No finite number of moves suffices for a single pairing of the whole strip.
+Thus for heights seven through sixteen the local deadline and the global stopping time differ even qualitatively. Every tile admits a uniform bound on its own number of rounds. No finite number of moves suffices for a single pairing of the whole strip.
 
 \section{Computational verification and scope}\label{sec:repro}
 The \href{https://github.com/huaxiin/huaxin_math_lab/tree/684e787922f7bfd7c98fc79751b8faa1493297e5/lean}{supplementary repository} contains the proof sources, both families of strategy certificates, and the independent three-round enumeration. Starting with Python~3 and the pinned Lean~4.34.0-rc2 toolchain, \code{python verify.py} rebuilds 28 stages in a clean temporary directory. The command \code{python check_three_rounds.py} performs the separate perfect-matching count in Proposition~\ref{prop:count}. The latter count is an exhaustive Python result.
 
-The Lean theorem \code{SevenDepth.allDepths} gives both minimax bounds for complete and partial pairings. \code{SevenRigidity.three_cover_rigid} checks the necessity of the four Breaker supports. \code{SevenPaper.strip_draw} proves the weak defence and the strong draw, and \code{SevenPaper.rectangle_defense} handles finite rectangular boards. The short witness tables are checked by kernel reduction. The large tree replays and the enumerated three-stone support condition use \code{native_decide}, so their trusted base includes Lean's native evaluation mechanism. The finite obstruction in Proposition~\ref{prop:global} is checked as a family of bit masks; the translation to an empty rectangle and the forced choice of \(\{18,26\}\) are the counting arguments given above.
+The Lean theorem \code{SevenDepth.allDepths} gives both minimax bounds through height eleven for complete and partial pairings. \code{SevenRigidity.three_cover_rigid} checks the necessity of the four Breaker supports. \code{SevenPaper.strip_draw} proves the weak defence and the strong draw through height eleven, and \code{SevenPaper.rectangle_defense} handles finite rectangular boards. The short witness tables are checked by kernel reduction. The large tree replays and the enumerated three-stone support condition use \code{native_decide}, so their trusted base includes Lean's native evaluation mechanism. The finite obstruction in Proposition~\ref{prop:global} is checked as a family of bit masks; the translation to an empty rectangle and the forced choice of \(\{18,26\}\) are the counting arguments given above.
+
+For the taller tiles, the directory \code{extensions/finite-strips/} contains the cap and seam checks (\code{verify_12_15.py}, \code{verify16.py}), the ordinary lower-bound checks, the worst-case histories (\code{verify_join_traces.py}, \code{verify_trace22.py}), and the five early matchings (\code{earliest/}). These checks use Python~3.10 or later and a C++17 compiler (\code{g++}). \code{StripBounds.lean} checks the five finite seam coverings and the arithmetic in \eqref{eq:capclock} under its two local-clock hypotheses. At all five heights it also checks a set of live goals with no compatible pairs one round before the stated deadline, including the four-target obstruction at round 22 in the height-sixteen example. The five positive early matchings are checked by kernel reduction in \code{earliest/EarliestBoards.lean}. The cap strategy trees and the opposing height-sixteen strategy are replayed in C++ and Python.
 
 \Needspace{10\baselineskip}
 \section{Conclusions}
-For heights seven through eleven the packing bound in Lemma~\ref{lem:count} gives the exact earliest time. The minimax time first exceeds it at height eight, and the gap reaches two rounds at height eleven. There the earliest positions admit a perfect-matching test after a single vertical pair is reserved. Beyond height eleven it remains to determine when the same packing bound is attained. Even when an ordinary defence is available, its value alone does not determine either pairing deadline.
+The earliest attainable and optimal worst-case pairing times first differ at height eight. The capacity bound is attained again at heights twelve and fourteen through sixteen. At height thirteen, the four-round equality constraints give an additional obstruction. At height sixteen, a first pairing is possible in six rounds, Maker can exclude a nine-round guarantee, and Maker can delay the specified cap strategy until round 23. Determining whether a different Breaker strategy guarantees round 22 on every opening would narrow the minimax interval.
 
 \section*{Declarations}
 \head{Data and code availability}
-All data and code for the reported checks are available at \href{https://github.com/huaxiin/huaxin_math_lab/tree/684e787922f7bfd7c98fc79751b8faa1493297e5/lean}{\texttt{github.com/huaxiin/huaxin\_math\_lab}}, revision \texttt{684e787}, in the \texttt{lean/} directory.
+The \href{https://github.com/huaxiin/huaxin_math_lab}{public repository} contains the small-height certificates in \code{lean/} and the taller-tile strategies, matchings and replays in \code{extensions/finite-strips/}.
 \head{Ethics}
 This mathematical study used no human participants, animal subjects or personal research data.
 \ifx\ContributionStatement\empty\else\head{Author contributions}\ContributionStatement\fi
 \head{Use of generative AI}
-OpenAI Codex assisted in developing the counting arguments, writing the Lean proofs and Python enumeration code, and checking the related literature.
+OpenAI Codex assisted in developing the counting arguments, preparing the Lean proofs, strategy certificates and verification code, and checking the related literature.
 
 \ifx\FundingStatement\empty\else\head{Funding}\FundingStatement\fi
 \ifx\InterestStatement\empty\else\head{Competing interests}\InterestStatement\fi
 
 \begin{thebibliography}{9}
+\small\setlength{\itemsep}{2pt}
+\bibitem{pluhar2007} Pluh\'ar, A. (joint work with A.~Csernenszky) (2007). The 7-in-a-row game. In \emph{Mini-Workshop: Positional Games}, \emph{Oberwolfach Reports}, \textbf{4}, 1097--1098. \href{https://publications.mfo.de/handle/mfo/3004}{Workshop report}.
+\bibitem{chooser7} Csernenszky, A. (2010). The Chooser--Picker 7-in-a-row-game. \emph{Publicationes Mathematicae Debrecen}, \textbf{76}, 431--440. \href{https://doi.org/10.5486/PMD.2010.4432}{doi:10.5486/PMD.2010.4432}.
+\bibitem{gledel} Gledel, V., Oijid, N., Tavenas, S., and Thomass\'e, S. (2025). On the complexity of Client--Waiter and Waiter--Client games. \emph{ICALP 2025}, LIPIcs \textbf{334}, 89:1--89:18. \href{https://doi.org/10.4230/LIPIcs.ICALP.2025.89}{doi:10.4230/LIPIcs.ICALP.2025.89}.
 \bibitem{czifra} Czifra, D., Cs\'oka, E., Zombori, Z., and Makay, G. (2021). Towards solving the 7-in-a-row game. \emph{2021 IEEE Conference on Games}, 1--8. \href{https://doi.org/10.1109/CoG52621.2021.9618991}{doi:10.1109/CoG52621.2021.9618991}.
 \bibitem{cser} Csernenszky, A., Martin, R.~R., and Pluh\'ar, A. (2011). On the complexity of Chooser-Picker positional games. \emph{Integers}, \textbf{11}, G2. \href{https://math.colgate.edu/~integers/lg2/lg2.pdf}{Publisher's full text}.
 \bibitem{gyorfy} Gy\H{o}rfy, L., Makay, G., and Pluh\'ar, A. (2019). The pairing strategies of the 9-in-a-row game. \emph{Ars Mathematica Contemporanea}, \textbf{16}, 97--109. \href{https://doi.org/10.26493/1855-3974.1350.990}{doi:10.26493/1855-3974.1350.990}.
