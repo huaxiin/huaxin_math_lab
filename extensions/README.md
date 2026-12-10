@@ -1,6 +1,10 @@
-# Height 27 and periodic eight-row defenses
+# Seven-in-a-row research supplements
 
 The ordinary four-column boards of heights 12–16 and their Lean and computational certificates are documented in the [finite-strip supplement](finite-strips/README.md).
+
+The December 10 supplements give [updated finite deadlines, endgames and reproducible strategy trees](deadlines-18/README.md), and [asymptotic results for earliest and guaranteed pairing times](pairing-growth/README.md). The [seam supplement](seams/README.md) covers shared pairs at a horizontal cut and four-row bridges in the restricted game. The archived manuscript and its original height 12–16 certificates are cited above.
+
+## Height 27 and periodic eight-row defenses
 
 These follow-up results concern a four-column Maker–Breaker board. Coordinates are zero-based, with the column first. Black moves first and wins by occupying a horizontal four, a four-cell diagonal spanning the columns, or a vertical seven. White wins a finite board by preventing all these targets and defends an infinite board by preventing them indefinitely. The [Chinese proof notes](proof-zh.txt) give the arguments and the complete list of covered second moves.
 
@@ -33,4 +37,4 @@ python -B verify_extensions.py
 | `period8/verify_period8.py` | Two eight-row strategies with 8,361,222 and 16,102,748 branches respectively. |
 | `verify_extensions.py` | All eight adjacent block-length triples for lengths 7 and 8, and 1,310,918 branches for the seven-row block. |
 
-These scripts replay computer-assisted certificates. The mathematical reductions from the original games to the local certificate checks are described in the proof notes. The extensions have no Lean formalization in this release.
+These scripts replay computer-assisted certificates. The mathematical reductions from the original games to the local certificate checks are described in the proof notes. The height-27 and periodic-defense checks described in this section use Python and C++.
