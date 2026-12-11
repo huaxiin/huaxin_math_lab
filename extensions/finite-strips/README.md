@@ -10,7 +10,7 @@ Black moves first. One completed round consists of a Black move and a White repl
 | 15 | 6 | 8–20 | 20 |
 | 16 | 6 | 10–23 | 23 |
 
-The middle column of bounds allows White to choose any safe strategy. The last column fixes the two-cap strategy described in the paper. Its maximum is attained on an explicit play at every height. See the [English paper](../../paper/paper-en.pdf) or [中文论文](../../paper/paper-zh.pdf) for the proofs.
+The middle column of bounds allows White to choose any safe strategy. The last column fixes the two-cap strategy described in the paper. Its maximum is attained on an explicit play at every height. See the [archived English paper](https://github.com/huaxiin/huaxin_math_lab/blob/c73ec04d843e0773911908eeae6573dd16de6427/paper/paper-en.pdf) or [中文论文](../../paper/complete-paper-zh.pdf) for the proofs.
 
 ## Run the checks
 

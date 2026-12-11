@@ -5,3 +5,29 @@ __pycache__/
 *.aux
 *.out
 /lean/work/
+
+# Local research records and exports
+/.private/
+/private/
+/docs/shared-conversation-archive.md
+**/chat.html
+**/conversations.json
+**/conversations-*.json
+**/conversation.json
+**/conversation-*.json
+**/related-conversation.json
+**/research-materials.zip
+**/*聊天记录*
+**/*对话记录*
+**/*分享会话*
+.env
+.env.*
+!.env.example
+
+# Local typesetting and verification output
+*.log
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+/paper/build/
