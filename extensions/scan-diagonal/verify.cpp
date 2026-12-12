@@ -17,7 +17,7 @@ enum Cell { Black, White, Empty };
 
 struct ScanRow {
     std::array<Cell, 3> first_three;
-    int diagonal_type;
+    bool rightmost_white;
     int weight;
 };
 
@@ -26,7 +26,12 @@ struct Edge {
     int weight;
 };
 
-using ColumnTransitions = std::array<std::array<std::vector<int>, 3>, column_state_count>;
+struct ColumnMove {
+    int destination;
+    bool endpoint;
+};
+
+using ColumnTransitions = std::array<std::array<std::vector<ColumnMove>, 3>, column_state_count>;
 using DiagonalTransitions = std::array<std::array<int, row_type_count>, diagonal_state_count>;
 using Graph = std::vector<std::vector<Edge>>;
 
@@ -52,16 +57,16 @@ ColumnTransitions column_transitions() {
     for (int state = 0; state < column_state_count; ++state) {
         const auto [age, pending] = states[state];
         auto& moves = transitions[state];
-        moves[White].push_back(0);
+        moves[White].push_back({0, false});
         if (age < 6) {
             const int next_pending = pending < 0 ? 0 : pending + 2;
             const int skip = index[age + 1][next_pending];
-            moves[Black].push_back(skip);
-            moves[Empty].push_back(skip);
-            moves[Empty].push_back(index[age + 1][1]);
+            moves[Black].push_back({skip, false});
+            moves[Empty].push_back({skip, false});
+            moves[Empty].push_back({index[age + 1][1], true});
         }
         if (pending >= 0) {
-            moves[Empty].push_back(index[pending + 1][0]);
+            moves[Empty].push_back({index[pending + 1][0], true});
         }
     }
     return transitions;
@@ -80,8 +85,7 @@ std::vector<ScanRow> possible_rows() {
                         (white_mask & (1 << (column - prefix))) ? White : Empty;
                 }
             }
-            const int rightmost_white = (white_mask >> (3 - prefix)) & 1;
-            row.diagonal_type = std::min(2 * prefix + rightmost_white, row_type_count - 1);
+            row.rightmost_white = (white_mask >> (3 - prefix)) & 1;
             int white_count = 0;
             for (int mask = white_mask; mask; mask >>= 1) {
                 white_count += mask & 1;
@@ -93,30 +97,38 @@ std::vector<ScanRow> possible_rows() {
     return rows;
 }
 
+// The prefix used for the diagonal filter includes the endpoints reserved
+// for vertical pairs. Only actual black stones contribute to the row weight.
+int diagonal_type(const ScanRow& row, ColumnMove u, ColumnMove v, ColumnMove w) {
+    const std::array<bool, 3> reserved = {u.endpoint, v.endpoint, w.endpoint};
+    int blocked = 0;
+    while (blocked < 3 && (row.first_three[blocked] == Black || reserved[blocked])) {
+        ++blocked;
+    }
+    // A blocked prefix of length three forces a white stone in the fourth cell.
+    return blocked == 3 ? row_type_count - 1 : 2 * blocked + row.rightmost_white;
+}
+
 Graph build_graph(const ColumnTransitions& vertical, const DiagonalTransitions& diagonal) {
     const auto rows = possible_rows();
     Graph graph(state_count);
-    for (int d = 0; d < diagonal_state_count; ++d) {
-        for (int a = 0; a < column_state_count; ++a) {
-            for (int b = 0; b < column_state_count; ++b) {
-                for (int c = 0; c < column_state_count; ++c) {
-                    const int source = d * vertical_state_count +
-                        (a * column_state_count + b) * column_state_count + c;
-                    for (const auto& row : rows) {
-                        const int next_diagonal = diagonal[d][row.diagonal_type];
-                        if (next_diagonal < 0) {
-                            continue;
-                        }
-                        const auto [first, second, third] = row.first_three;
-                        for (int u : vertical[a][first]) {
-                            for (int v : vertical[b][second]) {
-                                for (int w : vertical[c][third]) {
-                                    const int next_vertical =
-                                        (u * column_state_count + v) * column_state_count + w;
-                                    graph[source].push_back(
-                                        {next_diagonal * vertical_state_count + next_vertical,
-                                         row.weight});
-                                }
+    for (int source = 0; source < vertical_state_count; ++source) {
+        const int a = source / (column_state_count * column_state_count);
+        const int b = source / column_state_count % column_state_count;
+        const int c = source % column_state_count;
+        for (const auto& row : rows) {
+            const auto [first, second, third] = row.first_three;
+            for (auto u : vertical[a][first]) {
+                for (auto v : vertical[b][second]) {
+                    for (auto w : vertical[c][third]) {
+                        const int type = diagonal_type(row, u, v, w);
+                        const int target = (u.destination * column_state_count + v.destination) *
+                                           column_state_count + w.destination;
+                        for (int d = 0; d < diagonal_state_count; ++d) {
+                            const int next = diagonal[d][type];
+                            if (next >= 0) {
+                                graph[d * vertical_state_count + source].push_back(
+                                    {next * vertical_state_count + target, row.weight});
                             }
                         }
                     }
@@ -129,32 +141,33 @@ Graph build_graph(const ColumnTransitions& vertical, const DiagonalTransitions& 
 
 void verify_potential(const Graph& graph) {
     std::vector<int> potential(state_count, 0);
-    for (int step = 0; step < 42; ++step) {
+    // Sixteen relaxations produce a candidate. Its validity is checked on every edge.
+    for (int step = 0; step < 16; ++step) {
         auto next = potential;
         for (int source = 0; source < state_count; ++source) {
             for (auto [destination, weight] : graph[source]) {
                 next[destination] = std::max(
-                    next[destination], potential[source] + 27 * weight - 55);
+                    next[destination], potential[source] + weight - 2);
             }
         }
         potential.swap(next);
     }
     require(potential.front() == 0, "initial potential is nonzero");
-    require(*std::max_element(potential.begin(), potential.end()) == 156,
+    require(*std::max_element(potential.begin(), potential.end()) == 6,
             "unexpected maximum potential");
     for (int source = 0; source < state_count; ++source) {
         for (auto [destination, weight] : graph[source]) {
-            require(27 * weight - 55 <= potential[destination] - potential[source],
+            require(weight - 2 <= potential[destination] - potential[source],
                     "potential inequality failed");
         }
     }
 }
 
 void verify_period(const Graph& graph) {
-    std::vector<int> current(state_count, unreachable), at_28;
+    std::vector<int> current(state_count, unreachable), at_30;
     current.front() = 0;
     std::cout << "0";
-    for (int length = 1; length <= 55; ++length) {
+    for (int length = 1; length <= 36; ++length) {
         std::vector<int> next(state_count, unreachable);
         for (int source = 0; source < state_count; ++source) {
             if (current[source] == unreachable) {
@@ -166,13 +179,16 @@ void verify_period(const Graph& graph) {
         }
         current.swap(next);
         std::cout << ' ' << *std::max_element(current.begin(), current.end());
-        if (length == 28) {
-            at_28 = current;
+        if (length == 30) {
+            at_30 = current;
         }
     }
+    // Compare the whole vectors, including equality of their unreachable sets.
+    require(std::count(at_30.begin(), at_30.end(), unreachable) == 182205,
+            "unexpected number of unreachable states at length 30");
     for (int state = 0; state < state_count; ++state) {
-        const int expected = at_28[state] == unreachable ? unreachable : at_28[state] + 55;
-        require(current[state] == expected, "v55 differs from v28 + 55");
+        const int expected = at_30[state] == unreachable ? unreachable : at_30[state] + 12;
+        require(current[state] == expected, "v36 differs from v30 + 12");
     }
     std::cout << '\n';
 }

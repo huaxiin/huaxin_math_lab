@@ -1,49 +1,53 @@
 # 七子棋条带上的保护配对与防守时限
 
-把横向无限的七子棋条带分成四列宽的小块。每块的局部目标是横四、两个方向的跨列斜四及同列竖七。一轮由黑着及白应组成。当每条尚无白子的目标都包含一对互不冲突的空格时，白方就能按配对表防守。仓库研究两个时限。$e(h)$ 是高度 $h$ 的棋块上最早能配对的轮数，$d(h)$ 是面对任意黑着都能保证配对的轮数。
+曹敦行、李治贤合著《一般连珠博弈的保护配对与防守时限》　[中文论文 PDF](paper/complete-paper-zh.pdf) · [LaTeX 源稿](paper/complete-paper-zh.tex)
 
-曹敦行、李治贤合著《一般连珠博弈的保护配对与防守时限》。[论文 PDF](paper/complete-paper-zh.pdf) · [LaTeX 源稿](paper/complete-paper-zh.tex)
+**普通七子棋在高度至 27 的无限条带上可守和。** 把整数列每四列分成一组，组内防住横四、两向跨列斜四和同列竖七。每条真实七连都含有至少一个组内目标。黑首次进入某组后，白依首黑的位置选择切口。不同组可以各自推进，黑可以随时换组或换端。[二十七行证书](extensions/strip27/README.md) · [首应表](extensions/strip27/openings.csv) · [Lean 结论](extensions/strip27/Witness.lean)
 
-本文的有限计算可用[配套核验程序](extensions/manuscript-checks/README.md)复现。旧版归档可通过 [Zenodo](https://doi.org/10.5281/zenodo.24989557) 或 [Git 历史](https://github.com/huaxiin/huaxin_math_lab/tree/c73ec04d843e0773911908eeae6573dd16de6427/paper) 查阅。
+一轮由一手黑着和一手白应组成。若每条尚无白子的目标都含有匹配中的一对空格，白方就能按表防守。对普通四列棋块 $T_h$，$e(h)$ 表示有利棋谱中首次出现保护配对的最早轮数，$d(h)$ 表示白方面对任意黑着能保证取得配对的最早轮数。高度 11 有 38,708 个三轮成功局面，黑方却可迫使白方等到第五轮。论文从这个差距出发，把计数、对抗策略和区域拼接放在同一目标超图上研究。
 
-## 二十七行条带的空盘防守
+## 普通棋块的已证范围
 
-**普通七子棋在 $27\times\mathbb Z$ 条带上可守和。** 把列按四列一组划分。每组在第一次受到进攻时，再从 $14+13$、$15+12$、$16+11$ 中选择切口。108 个首着格归为 28 类，其中一类还要区分黑在受攻端的 54 种下一着。黑可以随时换组、换端。由限制棋盘，所有更矮的条带也可守。
+| 高度 $h$ | 1–6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| $e(h)$ | 0 | 2 | 2 | 3 | 3 | 3 | 4 | 5 | 6 | 6 | 6 |
+| $d(h)$ | 0 | 2 | 3 | 4 | 4 | 5 | 7–14 | 7–15 | 8–17 | 8–20 | 10–22 |
 
-[中文证明与图解](extensions/strip27/strip27.pdf) · [首应表](extensions/strip27/openings.csv) · [独立核验步骤](extensions/strip27/README.md) · [Lean 结论](extensions/strip27/Witness.lean)
+| 高度 $h$ | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| $e(h)$ | 7 | 7 | 8 | 9 | 9 | 10 | 10 | 10 | 11 | 12 | 12 |
+| $d(h)$ | 10–29 | 10–31 | 10–33 | 11–35 | 12–37 | 12–42 | 13–44 | 14–46 | 14–48 | 15–50 | 15–52 |
 
-这份研究补篇单列于综合稿之后。C++ 逐分支回放 489 个有限游戏条目，Lean 4 证明这些有限结论蕴含普通无限条带上的防守。由余四格的配对论证有 $d(27)\le 52$。这给出上界，精确值仍待研究。
+- **高度 17 至 21。** 八行单端块的同一策略保证第九轮起持续可配对、第十三轮前封完。结合新核验的十三行单端防守及其限制，拼接得到 $d(h)\le 2h-5$。高度 22 至 26 用两个至多十三行的端块，结合四空格引理得到 $d(h)\le2h-2$。[局部时限和扫行下界](extensions/deadlines-18/README.md)
+- **高度 27。** 108 种首着按反射分为 28 类，采用 $14+13$、$15+12$、$16+11$ 三种切法。一类需要在受攻端再次落黑时区分 54 个后继。C++ 逐分支重放 489 个有限博弈条目，Lean 证明这些结论蕴含无限条带防守。较早的固定白应覆盖 106 种合法第二黑着中的 76 种。新策略可以另选首应。[完整开局与回放](extensions/strip27/README.md) · [早期指定首应](extensions/opening/seams/README.md)
+- **高度 28 及以上。** 高度 28 是当前首个待判定的普通棋块。高度 36 已有 $e(36)=17$、$d(36)\ge22$。若 $T_h$ 可守且 $h\ge2$，则 $d(h)\le2h-2$。[尾局证明](extensions/deadlines-18/endgames/proof-zh.txt) · [双端扫描](extensions/pairing-growth/README.md)
 
-## 已证时限
+## 主要理论结果
 
-| 高度 $h$ | 1–6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| $e(h)$ | 0 | 2 | 2 | 3 | 3 | 3 | 4 | 5 | 6 | 6 | 6 | 7 | 7 |
-| $d(h)$ 的精确值或已证区间 | 0 | 2 | 3 | 4 | 4 | 5 | 7–14 | 7–15 | 8–17 | 8–20 | 10–22 | 10–29 | 10–34 |
+### 零损失构型、周期与计数
 
-- **高度 11。** 第三轮末恰有 38,708 个局面可配对，按黑白双方各自的占格去重。最坏保证需要五轮。双份 Hall 条件与容斥计算分别给出各白子布局的计数，独立的增广路程序复算总数。[小高度证书](lean/README.md) · [计数与母函数](extensions/earliest-asymptotics/README.md)
-- **高度 12–19。** 原归档的五套指定策略的最坏轮数为 15、16、17、20、23。表中采用改进策略后的独立上界。八行和九行单端证书分别有持续配对与封完时限 $(9,13)$、$(16,18)$。拼接给出 $d(17)\le29$、$d(18)\le34$ 及高度至 18 的无限条带防守。早期的高度 19 专项计算单独验证了 76 个首黑中的 14 个。上面的 27 行策略经限制可覆盖全部 76 个。[逐高度界与证书](extensions/deadlines-18/README.md) · [原策略与棋谱](extensions/finite-strips/README.md)
-- **时限增长。** $e(h)/h\to10/19$。对整数 $j\ge0$，$e(12+76j)=4+40j$，$e(36+76j)=17+40j$。普通母函数 $E(z)=\sum_{h\ge1}e(h)z^h$ 为有理函数。最小最终周期和起始高度待定。综合稿还核验了高度 41、43、53、56、57、64 的六个精确值。[周期、生成函数与增长](extensions/pairing-growth/README.md)
-- **对抗差距。** 对每个 $h\ge8$，$d(h)>e(h)$。高度 36 有 $e(36)=17$ 和 $d(36)\ge22$。若 $T_h$ 可守且 $h\ge2$，则 $d(h)\le2h-2$。普通 $T_{36}$ 的空盘可守性仍待确定。[扫行下界与放大](extensions/pairing-growth/README.md) · [尾局证明](extensions/deadlines-18/endgames/proof-zh.txt)
-- **竖斜联合扫描。** 综合稿重建并验证了带 263,424 个状态的扫描自动机，得到 $d(h)\ge\max\{0,\lceil(275h-2745)/443\rceil\}$，从而 $\liminf d(h)/h\ge275/443$、$\liminf(d(h)-e(h))/h\ge795/8417$。精细下界序列从高度 400 起每 443 行增加 275 轮。[模型与复验](extensions/scan-diagonal/README.md)
+白子与相邻竖对分别覆盖七个、六个竖窗。逐列铺砌后，把空格分配给仍需保护的横斜线。保留所有选择可计配对表，按读出的黑白格集合合并路径可计不同局面。第 7 节将可反复出现的局部状态压缩到 880 个，给出三种首返生成函数。[零损失图和核验说明](extensions/manuscript-checks/README.md)
 
-## 条带、开局与外部输入
+- 施加周期边界且黑白等数时，最优密度 $10/19$ 恰在 $H=76n$ 实现。高度 133 和 209 的最早轮数分别为 71 和 111。
+- 周期高度 $76n$ 的零能白子集、占格局面、带表构型数分别由 $152[z^{6n}]F(z)^n$ 给出。按行计的对数增长率依次约为 0.037774、0.768183、0.980297。三种计数均考虑行起点。
+- 开边界满足 $e(h)/h\to10/19$。第 8 节证明 $h\ge73000$ 时 $e(h+76)=e(h)+40$。最小最终周期缩小到 19、38、76 三个候选值。73,000 是充分起点。[早期有限高度和周期见证](extensions/earliest-asymptotics/README.md)
 
-标准无限条带上，高度至多 6 的空盘存在全局保护配对。高度至少 7 时，任何有限历史之后，整条带仍无法用一张固定配对表保护全部存活七连。各四列小块可以分别推进自己的防守策略。[条带证明](paper/complete-paper-zh.pdf)
+### 对抗时限与空间尺度
 
-[Czifra 等，第 III 节](https://arxiv.org/html/2107.05363v1#S3) 报告了单端辅助局首 13 列的防守，拼接可得高度至 26 的条带防守。新补篇独立重建了十三行单端证明。早期计算固定黑 $(1,13)$、白 $(2,13)$，覆盖 106 种合法第二黑着中的 76 种。[早期开局与复验](extensions/opening/seams/README.md) 仍按原条件保留。新策略允许另选白首应，解决了从空盘开始的防守问题。
+逐行攻击时，竖对预留的端点不能再用于斜线。联合扫描核验了 263,424 个状态的整数势。余下区域中，每连续 52 行至少有一单位覆盖损失。第 12 节据此得到
 
-每八行配置一枚禁黑格，可在四列带保留 $31/32$ 的可用格并永久防守。这些四列带可铺成平面。[禁格与平面防守](extensions/proof-zh.txt) · [端块接缝](extensions/seams/README.md)
+$$
+d(h)\ge\max\left\{0,\left\lceil\frac{5h-51}{8}\right\rceil,\left\lceil\frac{1042h-10702}{1665}\right\rceil\right\},\qquad
+\liminf_{h\to\infty}\frac{d(h)}h\ge\frac{1042}{1665}.
+$$
 
-## 统一表述与后续研究
+计入逐高度整数效应的前缀下界 $L(h)$ 自 186 行起每 96 行增加 60 轮。固定扫描策略的最早防守时限也最终按周期增加。利用 34 行的首返构造，其渐近斜率落在 $[1042/1665,16/25]$ 内。一般对抗时限的全高度有限性仍待解决。[扫描模型与复算](extensions/scan-diagonal/README.md) · [Lean 算术推论](extensions/scan-diagonal/ScanBound.lean)
 
-把存活目标写成超边，空格对写成二聚体。对匹配按未得到保护的目标数加权，零缺陷项计数保护表。按局面去重后得到可配对局面数。对黑着取全称、对白应取存在量词，则得到 $d(h)$ 的判定递推。综合稿用布尔格 Möbius 反演及双份 Hall 条件给出计数，并给出限制在有限缺陷预算内的有理母函数推导。
+第 13、14 节从目标责任、共享格和跨区换应研究策略合成。任取至多十一条原目标，即使预置一黑，白仍能在至多一轮取得配对。对一般最大行跨度为 $R$ 的目标族，若黑能在 $t$ 手内保证获胜，极小获胜支撑的行跨度至多 $R2^{t-1}$。这个界可达。对四列块，所有开放高度均可守，等价于黑方在周期块上的保证获胜手数随高度趋于无穷。
 
-在周期带上，等黑白约束决定能级间距，76 行构型中可独立变化的 24 个三格组给出可显式求解的子系综。在区域博弈中，论文核验了七行周期棋块的 12 轮上界、四行模块的精确时限，以及真实接缝的时限谱 $(6,7,7)$ 和两道分离接缝的精确联合时限 13。[局部模型的复验步骤](extensions/manuscript-checks/README.md)
+## 复验与排版
 
-## 复验
-
-从仓库根目录运行。Lean 证书使用仓库锁定的 Lean 4.34.0-rc2。较高棋块的大型策略证书由 Python 和 C++ 重放。
+从仓库根目录运行。有限核验使用 Python 3.10 或更新版本和支持 C++17 的编译器。Lean 锁定版本为 4.34.0-rc2。二十行下界另用 OR-Tools CP-SAT 9.15.6755。[Lean 核验范围](lean/README.md) · [二十七行的分批回放](extensions/strip27/README.md) · [其他扩展](extensions/README.md)
 
 ```sh
 elan toolchain install leanprover/lean4:v4.34.0-rc2
@@ -51,25 +55,23 @@ python -B lean/verify.py
 python -B lean/check_three_rounds.py
 python -B extensions/earliest-asymptotics/verify.py
 python -B extensions/earliest-asymptotics/count_h11.py
+python -B extensions/manuscript-checks/verify.py
 python -B extensions/scan-diagonal/verify.py
+elan run leanprover/lean4:v4.34.0-rc2 lean extensions/scan-diagonal/ScanBound.lean
+python -B extensions/strip27/check.py --hash --lean --full
 ```
 
-本次按锁定版本通过主证明全部 28 个构建阶段及扩展目录的 9 个 Lean 模块。从仓库根目录排版中文论文需要 XeLaTeX 和 ctex。连续编译两次可解析交叉引用。
+主证明共 28 个构建阶段，扩展目录有 17 个 Lean 模块。策略树回放、零损失图和扫描图由独立程序核验，形式化证明使用的具体前提见论文末节。用 XeLaTeX、ctex 和 latexmk 编译合著稿。
 
 ```sh
 mkdir -p paper/build
-xelatex -halt-on-error -output-directory=paper/build paper/complete-paper-zh.tex
-xelatex -halt-on-error -output-directory=paper/build paper/complete-paper-zh.tex
+latexmk -xelatex -halt-on-error -outdir=paper/build paper/complete-paper-zh.tex
 ```
 
-[Lean 核验范围](lean/README.md) · [高度 12–16](extensions/finite-strips/README.md) · [高度 17–19](extensions/deadlines-18/README.md) · [其他扩展](extensions/README.md)
+## 贡献与版本
 
-## 贡献
-
-曹敦行提出最初的四列小块配对防守方法，发展原项目的研究方案并核查数学论证。李治贤提出统计物理配分函数、组合反演及 Möbius–Hall 路线，并提出结构化计算有理母函数、能谱与 Zeta 函数、区域商和周期覆盖提升等研究问题。合著稿载明双方贡献及 ChatGPT、OpenAI Codex 在推导整理、核验和编辑中的辅助角色。[论文贡献声明](paper/complete-paper-zh.pdf)
+曹敦行提出四列棋块配对防守法，发展分块拼接和按首着分类的二十七行防守。李治贤提出统计物理配分函数、组合反演及 Möbius–Hall 路线，并提出结构化计算有理母函数、能谱与 Zeta 函数、区域商和周期覆盖提升等研究问题。合著稿载明双方贡献及 ChatGPT、OpenAI Codex 在推导、计算、核验和编辑中的辅助角色。[二十七行原稿与证书](https://github.com/huaxiin/huaxin_math_lab/tree/1bec15782b27f6fd12004b31e6faba10d6c818ee/extensions/strip27) · [早期归档](https://doi.org/10.5281/zenodo.24989557)
 
 ## English summary
 
-The [27-row supplement](extensions/strip27/README.md) gives a blocking defense from the empty board on the ordinary strip of height 27. Its C++ readers replay the finite component strategies. Lean 4 checks the implication from those components to a defense on all integer columns.
-
-The paper develops a single hypergraph model for the earliest attainable pairing time, the number of pairable positions, and the worst-case guaranteed time. Verified results include the asymptotic lower bound $275/443$ for $d(h)/h$ in the limit inferior, the periodic seven-row defense, and the exact two-seam hitting time of 13. [Manuscript](paper/complete-paper-zh.pdf) · [LaTeX source](paper/complete-paper-zh.tex) · [Finite checks](extensions/manuscript-checks/README.md)
+The paper gives a blocking defense on ordinary seven-in-a-row strips through height 27. It classifies all neutral zero-loss periods, counts distinct positions and pairing certificates, and proves an eventual 76-row increment for the earliest attainable pairing time. The guaranteed pairing time satisfies $\liminf d(h)/h\ge1042/1665$. The 27-row result combines replayable finite certificates with a Lean proof of the reduction to the infinite strip. [Paper](paper/complete-paper-zh.pdf) · [Source](paper/complete-paper-zh.tex) · [Reproduction guide](extensions/manuscript-checks/README.md)

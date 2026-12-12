@@ -22,7 +22,8 @@ def main():
             subprocess.run([compiler, "-std=c++17", "-O3", source / (name + ".cpp"),
                             "-o", binary], check=True)
             subprocess.run([binary, *args], cwd=work, check=True)
-        for script in ("seam_capacity.py", "module_checks.py", "excitations.py"):
+        for script in ("seam_capacity.py", "module_checks.py", "excitations.py",
+                       "periodic_examples.py", "ground_states.py", "robustness.py"):
             subprocess.run(python + [source / script], cwd=work, check=True)
 
         # Construction order can vary by Python version. Validate the published
