@@ -1,0 +1,126 @@
+After 19 rows: 50708 states.
+Reachable states at all heights >=19: 1504393
+Capped minima for classes 0..8: 12 11 10 9 8 11 10 12 12
+PASS. 12 means no accepting cost below 12.
+
+
+initial 334119 reachable 5082186 arcs 32221125
+return paths: 1090073 vertices, 9604830 arcs
+column 0 test 0 max 40 checked 9604830
+column 0 test 1 max 24 checked 9604830
+column 0 test 2 max 376 checked 1986200
+column 1 test 0 max 41 checked 9604830
+column 1 test 1 max 21 checked 9604830
+column 1 test 2 max 363 checked 2040375
+PASS: all potential inequalities.
+
+
+Closure for n>=7: 497430 states. Capped minima: 6 6 7 7 10 10 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11
+PASS: boundary profile lemma.
+
+
+profiles 1872 literal profiles 3153 local nodes 190964
+PASS  inequalities 137460 decision states 8975308 initial 49 bound h-10
+
+
+Lower: 180996 states; 3601644 replies. Threat 2210078, capacity 1034431, last check 143887
+Upper: 622385 states; 12858468 attacks. Exceptions 47144 states, 92456 moves.
+White successes after 6 rounds: 5069624
+White successes after 7 rounds: 4945277
+White successes after 8 rounds: 1680336
+PASS d_per(8) = 8.
+
+
+Zero loss: 334119 vertices, 799796 arcs.
+A=1941 common diagonal code 710 S=.20.31. L=c.0.31.2a..31.20.d.1.20.3b..20.31.
+A=2739 common diagonal code 395 S=.13.02. L=b.3.02.1d..02.13.a.2.13.0c..13.02.
+Pure 7-row cycles: 0..2.13 0.1.2.3 0.31..2 02...13 02..13. 02.1..3 03..1.2 03.2.1. 031...2 031.2..
+PASS: eight simple and two mixed components.
+
+Upper bounds: 174 bases, 76 repeatable blocks, 326 boards, 363393 targets.
+Reduced OGF: degree 175 numerator, denominator (1-z)(1-z^76).
+Coprimality certified modulo 3
+e(27) = 12 ; e(98) = 50 ; e(174) = 89
+
+PASS 76 infinite classes, 1 loop, 7 interfaces, 24 isolated heights.
+Least translation period 76, increment 40, first height 232.
+Reduced denominator (1-z)(1-z^76)/(1+z).
+e_per(7)=4, e_per(27)=15, e_per(231)=123, e_per(307)=162.
+
+Layer counts: degree 90 numerator, reduced denominator 1-y^40, prime 5
+Closing the boundary costs exactly 2 to 4 rounds. Counts per tail period: [(2, 16), (3, 59), (4, 1)]
+Matched all 18 initial layers and all 18 distinct published arithmetic sections tested.
+
+Black strategy at depth 4: 1810 nodes, {'threat': 33038, 'capacity': 4297}
+White strategy at depth 5: 9972 nodes, leaf checks by depth {5: 177920, 4: 9918}
+Example reaching a pairing after four rounds: (0, 1, 2, 7) (3, 4, 10, 25) [(6, 24), (5, 27), (12, 14), (16, 19), (21, 23), (8, 13), (17, 22), (11, 20), (15, 18)]
+PASS: e_per(7)=4 and d_per(7)=5.
+
+B states 7 checked through j = 12
+T states 14 checked through j = 18
+critical B mod 443 [(137, 367), (151, 275), (285, 162), (422, 107), (438, 129)]
+critical T mod 397 [(32, 117), (175, 303), (239, 335), (298, 101), (354, 108)]
+P76 [1, 76, 40, 152, 152, 2, 2, 209253103220647934237233752, 2013046089891602593648016225599488]
+PASS: all three series and the census table.
+
+independent row transfer T states 11
+independent row transfer B states 13
+PASS: second transfer agrees with both rational series.
+
+forced profile before row 4 [0, 0, 1, 0, -1, 0]
+0..2.13 (19, 3) (57, 4)
+0.1.2.3 (37, 19) (109, 8)
+0.31..2 (8, 11) (15, 10)
+02...13 (13, 1) (16, 1)
+02..13. (17, 14) (29, 10)
+02.1..3 (19, 3) (32, 2)
+03..1.2 (5, 2) (37, 3)
+03.2.1. (10, 15) (76, 7)
+031...2 (6, 1) (37, 1)
+031.2.. (27, 3) (151, 2)
+W r 0.8571428571429 entropy lies between 188869357/5000000000 75547743/2000000000
+B r 8.889652014845e-05 entropy lies between 7681826927/10000000000 480114183/625000000
+T r 3.801388365373e-05 entropy lies between 9802972711/10000000000 1225371589/1250000000
+PASS: entropy rates for all three counts.
+
+010 height 27 white 13 black 5 near (15, 21)
+041 height 55 white 26 black 6 near (36, 42)
+062 height 97 white 46 black 12 near (40, 42)
+132 height 23 white 11 black 3 near (8, 13)
+140 height 94 white 44 black 8 near (40, 45)
+143 height 72 white 34 black 8 near (36, 42)
+010 height 55 white 29 black 29 near (15, 21)
+closure from port, loss <=2: 63620
+earliest [12, 11, 10, 12] top [29, 28, 30, 30] growth for k mod 4 [20, 20, 19, 18]
+periodic [0, 4, 6, 8] top [22, 24, 26, 18] growth for k mod 4 [22, 24, 26, 20]
+balanced periodic seed 0 0 0 loss 0
+balanced periodic seed 1 201 106 loss 4
+balanced periodic seed 2 292 154 loss 6
+balanced periodic seed 3 535 282 loss 8
+PASS: ports, bridges and four residues.
+
+Lean (version 4.34.0-rc2, x86_64-w64-windows-gnu, commit 6a10ac8c22beadecabdbb0919c2b50214762f91d, Release)
+lean.exe CylinderModel.lean
+Elapsed 6.9 seconds
+lean.exe SweepArithmetic.lean
+'Sweep.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 14.7 seconds
+lean.exe CylinderEarliest.lean
+'CylinderSeven.earliest_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ earliest_witness._native.native_decide.ax_1_1]
+Elapsed 23.5 seconds
+leanc.exe model.dll
+Elapsed 26.9 seconds
+lean.exe CylinderProof.lean
+'CylinderSeven.exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ lower4._native.native_decide.ax_1_1,
+ upper5._native.native_decide.ax_1_1]
+Elapsed 149.3 seconds
+PASS: Lean cylinder proof
+
+PASS: all requested checks.
+

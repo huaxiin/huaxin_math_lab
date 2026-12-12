@@ -1,0 +1,718 @@
+% !TeX program = xelatex
+\documentclass[UTF8,11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[left=25mm,right=25mm,top=23mm,bottom=24mm,headheight=16pt,headsep=6mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,fancyhdr,needspace}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!45!black,urlcolor=teal!55!black,citecolor=black]{hyperref}
+\definecolor{sea}{RGB}{0,104,95}
+\definecolor{ink}{RGB}{24,50,68}
+\definecolor{muted}{RGB}{77,97,110}
+\definecolor{rust}{RGB}{153,68,24}
+\ctexset{section={format=\large\bfseries\color{ink},beforeskip=2.0ex,afterskip=.65ex},
+subsection={format=\normalsize\bfseries\color{sea},beforeskip=1.5ex,afterskip=.4ex}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}七子棋的棋块拼接}
+\fancyhead[R]{\small\color{muted}任意起点的横向任务与母函数}
+\fancyfoot[L]{\footnotesize\color{muted}独立核验笔记\quad 2026 年 12 月 12 日}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\tagline}[1]{\par\smallskip\noindent\textbf{\color{sea}#1}\quad}
+\newcommand{\Iv}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ep}{e_{\mathrm{per}}}
+\newcommand{\dpb}{d_{\mathrm{per}}}
+\newcommand{\limin}{\liminf_{h\to\infty}}
+\newtheoremstyle{myplain}{6pt}{5pt}{\normalfont}{}{\bfseries\color{ink}}{．}{.4em}{}
+\theoremstyle{myplain}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\renewcommand{\proofname}{证明}
+\hypersetup{pdftitle={四行棋块的横向换应与精确计数}}
+\urlstyle{same}
+\linespread{1.32}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\capb}[1]{C_{#1}}
+\newcommand{\secbox}[1]{\par\smallskip\noindent\colorbox{sea!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{3pt}#1\vspace{3pt}}}\par\smallskip}
+
+\newcommand{\RR}{\mathcal R}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\AAc}{\mathcal A}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\lnn}{\operatorname{log}}
+\newcommand{\near}{\mathrel{\sim}}
+\newcommand{\coord}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\board}[2]{
+ \foreach \row [count=\yy from 0] in #1 {
+  \foreach \v [count=\xx from 0] in \row {
+   \ifnum\v=1 \fill[ink] (\xx,-\yy)circle(.355);\fi
+   \ifnum\v=2 \filldraw[draw=muted,thick,fill=white] (\xx,-\yy)circle(.355);\fi
+  }
+ }
+}
+\newcommand{\proofend}{\hfill\(\square\)}
+\newcommand{\allow}{\mathsf U}
+\newcommand{\Out}{\mathrm O}
+\newcommand{\Inn}{\mathrm I}
+\newcommand{\blank}{\varnothing}
+\newcommand{\sat}{\operatorname{sat}}
+\newcommand{\rank}{\operatorname{rk}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\1}{\boldsymbol 1}
+\begin{document}
+\noindent{\small\color{sea}\bfseries 七子棋研究笔记\hfill 可守目标族的精确计数}\par\medskip
+\noindent{\LARGE\bfseries\color{ink}四行棋块的横向换应与精确计数}\par
+\medskip
+\noindent{\large 横线能从任意一格开始时，哪些任务可以一起守？}\par
+\smallskip\noindent{\color{sea}\rule{\linewidth}{1pt}}
+
+\noindent\textbf{摘要}\quad
+把平面铺成对齐的 $4\times4$ 棋块，每块保留十二项指定的竖向和斜向任务。另加任意一族水平区间。我们给出白方有防守策略的充分必要条件，并据此构造逐手应对任意黑着的算法。四行可以同时处理。两条外行和两条内行的统一横向防守长度依次为 $15$ 和 $12$，在保留指定任务的模型中分别最优。对横线长度在 $8$ 到 $L$ 之间的目标族，按允许的起点分组计数。每个固定行数对应有理母函数。四行同时计数时，从 $L=15$ 起，最简分母的次数恒为 $478\,800$。给出精确的整数等式、有限域分解和置换群论证，避免依靠数列拟合。附录说明局部 Lean 检验和独立重放。
+
+\section{最短的例子}\label{s:example}
+连续三块各占四列。在同一行加两段横线
+\[
+                         [0,7],\qquad [3,11] .
+\]
+括号中的两端都算在内。第二段向左多伸了一格。这个格子能不能帮忙，取决于这两段线落在哪一行。
+
+\begin{center}
+\begin{tikzpicture}[x=.90cm,y=.76cm,font=\small]
+\foreach \i in {0,1,2}{
+ \pgfmathtruncatemacro{\a}{4*\i}
+ \fill[sea!5](\a,0)rectangle++(4,1);
+ \node[text=ink]at(\a+2,-.53){第 $\i$ 块};
+}
+\foreach \x in {0,...,11}\node at(\x+.5,.5){$\x$};
+\foreach \x in {0,...,12}\draw[muted!45](\x,0)--++(0,1);
+\draw[muted!55](0,0)rectangle(12,1);
+\foreach \x in {0,4,8,12}\draw[ink,thick](\x,-.07)--++(0,1.14);
+\fill[rust!13](3,0)rectangle(4,1);
+\node[text=rust]at(3.5,.5){$3$};
+\draw[sea,line width=3pt,line cap=round](.3,2.2)--(7.7,2.2);
+\draw[rust,line width=3pt,line cap=round](3.3,1.52)--(11.7,1.52);
+\draw[rust,dashed](3.5,1.52)--(3.5,.93);
+\node[anchor=east]at(-.3,2.2){横八};
+\node[anchor=east]at(-.3,1.52){横九};
+\end{tikzpicture}
+\end{center}
+\noindent
+外行上，黑能先在每块安排三枚黑子，使每块只剩一个有用的空格。第一块可以故意留下第零格，避开横九多伸出的那一格。两条线压成两对相交的必应点，黑抢交点就赢。
+
+内行上，白能利用第 $3$ 格。如果第一块还要负责整行，那一格可当代表，此时第二段能用前两块的同一对。如果白已经能保证第一块的整行不全黑，第一段任务就消失，第二段可由末两块负责。两种办法的选择可以等到实战中再作。
+
+\secbox{四行内部任务比实际七子棋的要求更严，个别任务只有两格。结论对由这些任务加横线构成的棋局精确成立。它还给出竖、斜连七且横向门槛较长时的平面防守。普通七子棋只需横七，本文的门槛还不够低。}
+\clearpage
+\section{模型与判据}\label{s:main}
+黑先，每次取一空格。黑若取得任一目标的全部格子即胜，白要阻止黑。把列坐标为 $4i,\ldots,4i+3$、行号为 $0,1,2,3$ 的部分称为第 $i$ 块。块内编号 $4y+x$。在每块规定同一族内部目标 $\GG$，包括四个整列、两条整对角线，以及
+\[
+  \{1,4\},\ \{2,5,8\},\ \{1,6,11\},\qquad
+  \{13,8\},\ \{14,9,4\},\ \{13,10,7\}.
+\]
+这些是沿用项目思路\cite{lab} 给接缝分配的局部任务。再在每行任加一族非空有限水平区间，记为 $\HH_y$。初始棋盘为空。
+
+\begin{center}
+\begin{tikzpicture}[x=.68cm,y=.65cm,font=\small]
+\foreach \s in {0,7.4,14.8}{
+ \foreach \x in {0,...,4}{
+  \draw[muted!40] (\s+\x,0)--++(0,4) (\s,\x)--++(4,0);
+ }
+}
+\foreach \x in {0,...,3}{
+ \draw[sea,very thick] (7.9+\x,.5)--++(0,3);
+ \foreach \y in {0,...,3}\node at(.5+\x,.5+\y){\number\numexpr4*\y+\x\relax};
+}
+\draw[ink,very thick](7.9,.5)--(10.9,3.5)(7.9,3.5)--(10.9,.5);
+\draw[rust,very thick](8.9,.5)--(7.9,1.5)(9.9,.5)--(7.9,2.5)(8.9,.5)--(10.9,2.5)
+ (8.9,3.5)--(7.9,2.5)(9.9,3.5)--(7.9,1.5)(8.9,3.5)--(10.9,1.5);
+\foreach \y in {0,3}\foreach \x in {0,2,3}\fill[sea](15.3+\x,.5+\y)circle(.16);
+\foreach \y in {1,2}\fill[rust](18.3,.5+\y)circle(.16);
+\foreach \s/\t in {2/编号,9.4/十二项内部任务,16.8/可选的代表位置}\node[below,text=ink] at(\s,-.09){\t};
+\end{tikzpicture}
+\end{center}
+
+在一行上把第 $i$ 块的四格记作 $F_i$，简称这一行的一个位置。给每个位置规定可选代表集 $X_i=4i+S_y$，其中
+\[
+         S_0=S_3=\{0,2,3\},\qquad S_1=S_2=\{3\}.
+\]
+对该行作以下检验 $\allow$。
+\begin{enumerate}
+\item 任意撤去一批位置。若一条横线包含某个撤去位置的\emph{全部四格}，就删去这条线。只蹭到一部分不算。
+\item 每个保留位置任选一个代表。把每条未删横线换成线内所有代表的下标集合，按保留位置的先后顺序看成一个区间。
+\item 要求存在一些互不相交的相邻下标对，每个区间都包含至少一整对。空区间或单点区间立即失败。对每种撤法和每种选法都要通过，允许配对随选法改变。
+\end{enumerate}
+
+\begin{theorem}[任意水平区间的精确判据]\label{th:criterion}
+白能同时防守所有内部任务和水平区间，当且仅当每行都满足 $\allow$。外行只需检查不撤位置的情形。内行只需逐段保留连续位置，撤去其余位置。结论对任意有限块数和双向无限条带均成立。
+\end{theorem}
+\noindent
+第~\ref{s:necess} 节证必要性，第~\ref{s:reply}、\ref{s:local} 节证明如何按黑着应手。若一行完全没有横线，它总能通过。
+\clearpage
+\section{黑如何把一块压成一个空格}\label{s:necess}
+
+\begin{lemma}[区间博弈]\label{l:interval}
+在有序的有限点列上，以区间为目标。白存在任意防守，当且仅当存在覆盖每项目标的互不相交的相邻点对。
+\end{lemma}
+\begin{proof}
+出现空目标或单点目标时黑胜。所有目标至少三点时按奇偶配对。否则有二点目标 $\{i,i+1\}$，必须配成一对。黑若先取 $i$，白被迫取 $i+1$，所以左侧缩短后的目标都必须可守。黑先取 $i+1$ 同理给出右侧可守。凡未同时包含这两点的区间，去掉两点后只在一边。分别归纳再合并即可。充分性直接由配对应手。
+\end{proof}
+
+\begin{lemma}[准备手顺]\label{l:prep}
+下表第二列为一块内黑方依次要走的编号。若白在准备时去别处，黑即可强取内部目标。只要白一直没有给黑这样的胜机，表中最后两列的要求就能达到。行 $2,3$ 由置换 $4y+x\mapsto4(3-y)+x$ 得到。
+\end{lemma}
+\begin{center}
+\begin{tabular}{cclc}
+\toprule
+行号 & 黑方手顺 & 保证为黑的格 & 保证仍空的格\\\midrule
+0 & $1,0,2$ & $0,1,2$ & 3\\
+0 & $1,6,13,2,3$ & $1,2,3$ & 0\\
+0 & $1,13,3,0$ & $0,1,3$ & 2\\
+1 & $4,8,5,6$ & $4,5,6$ & 7\\
+1 & $1,6,13,5,7$ & $5,6,7$ & 无要求\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+表是有限命题，逐着保留所有合法白应。在白不在本块落子或破坏后续准备时，证书另给一棵黑取内部目标的树。检验器重新检查整棵树，详见第~\ref{s:checks} 节。最后一行允许该行最左一格已经有白子。
+
+\tagline{删去位置的含义}
+一条横线若不足两个完整位置，$\allow$ 必失败。此时黑也确实能赢。左端零头若是后缀，可在左块准备最后三格，右端零头同理准备前三格。若恰含一个完整位置，再在该块留一个空格，最后黑补上即可。一条线全部落在同一块时，黑甚至可以攻完整四格。
+
+其余各线都有至少两个完整位置。撤去一批位置后，每条未删横线的全部完整位置都在某个连续保留段内，任何在该段以外的保留代表都不可能落入这条线。因此只要各段分别通过即可。对外行，给定一段内的代表，可让左邻块取最左格，右邻块取最右格，排除全部越界零头。故不撤位置的检验已蕴含撤去位置的检验。
+
+\tagline{必要性的证明}
+外行若失败，黑在涉及的每块按表留下指定代表，白不能越到其他块。内行若某一段失败，黑先在段内各块留下最右格，再在左邻块准备最后三格、右邻块准备前三格，缺少邻块则没有相应的零头。于是每项任务尚欠的恰是其代表点。黑按引理~\ref{l:interval} 在这些点上进攻即可。白走到代表之外等于让步。其他行的额外任务只会增加黑方的选择。\proofend
+\clearpage
+\section{区间上的临场换应}\label{s:reply}
+先把实体棋盘放在一旁。当前还有一列可用位置，每个位置 $i$ 对应四格 $F_i$ 以及其中一个非空的可选代表集 $X_i$。允许有空隙。保留的横线仍按它们原有的物理端点表示。对这份名单继续使用 $\allow$ 的全部检验，包括任意撤去位置。
+
+有两个立即可用的性质。其一，将任何 $X_i$ 缩成非空子集，检验依然通过。其二，若白可以保证 $F_i$ 永不全黑，就可以直接撤去 $i$ 并删掉全部含 $F_i$ 的目标。以后各次撤去与这次合在一起，原条件已覆盖这些情形。
+
+\begin{lemma}[相邻应手]\label{l:response}
+若当前通过 $\allow$，现在指定一个位置 $b$ 交给黑。白能选一个相邻可用位置，并取其最靠近 $b$ 的代表点 $p$，使删除含 $p$ 的横线、再移去这两个位置后仍通过 $\allow$。若已无目标，可只移去 $b$。
+\end{lemma}
+\begin{center}
+\begin{tikzpicture}[x=.76cm,y=.69cm,font=\small]
+\foreach \i/\txt in {0/左侧,1/$L$,2/$b$,3/$R$,4/右侧}{
+ \pgfmathsetmacro{\a}{3.7*\i}
+ \fill[sea!6] (\a,0) rectangle ++(3.16,1.25);
+ \node at (\a+1.58,-.54){\txt};
+ \foreach \j in {0,...,3}\draw[muted!45](\a+.79*\j,0)rectangle++(.79,1.25);
+}
+\foreach \a in {.395,1.185,2.765,4.095,5.675,8.585,9.375,12.285,13.865,15.195,16.775,17.565}
+ \fill[ink](\a,.625)circle(.12);
+\foreach \a/\txt in {5.675/$p$,12.285/$q$}{
+ \draw[sea,very thick](\a,.625)circle(.29);
+ \node[text=sea] at(\a,1.85){\txt};
+}
+\draw[-{Stealth},rust,thick](8.98,1.6)to[bend right=18](6.12,.92);
+\draw[-{Stealth},rust,thick](8.98,1.6)to[bend left=18](11.84,.92);
+\end{tikzpicture}
+\end{center}
+\begin{proof}
+设左右邻居为 $L,R$，记 $p=\max X_L,q=\min X_R$。先尝试左应。取走 $p$ 后，一条未删横线全在 $p$ 的左边或全在右边。对左边的任务，只用 $L$ 以左的位置就能通过检验。给那边任一撤法和选法，在原检验中让 $L$ 留下且取代表 $p$ 即可。
+
+因此，只要完全在 $p$ 右边的任务，用 $b$ 右边的位置就能通过检验，左应就成功。左右得到的配对可直接合并。右应有对称的充分条件，即对完全在 $q$ 左边的任务，只用 $b$ 左边的位置就能通过检验。
+
+假如两个充分条件都失败，把左应失败时 $b$ 右边的坏撤法、坏选法和右应失败时 $b$ 左边的坏撤法、坏选法合起来。令 $b$ 留下，任选代表。由 $\allow$ 得到一张配对表。若 $b$ 未配或配向左，那么全在 $p$ 右边的未删任务必须由 $b$ 右边的位置独立保护。左侧任一代表都不超过 $p$，且左侧撤去的位置不可能被这样的横线整块包含。这与右边的坏选法矛盾。若 $b$ 配向右，另一侧同理。
+
+若 $b$ 在最左端，直接取 $q$。完全在 $q$ 左边的存活任务不可能存在，否则在原检验中取 $q$ 并保留 $b$，该任务至多有一个代表。最右端同理。只有一个可用位置时，检验通过已表明没有任务。
+\end{proof}
+\clearpage
+\section{用一块十六格的策略同时服务四行}\label{s:local}
+每块各有一张只记录本块的虚盘。黑的实着照录。白可以在本块落子，也可以把当前白着交给一行的区间策略。后一种操作称为\emph{交出该行}，本块虚盘上这次不记白子。
+
+\begin{lemma}[局部策略]\label{l:local}
+存在一套局部应手，同时满足以下条件。
+\begin{enumerate}
+\item 内部任务 $\GG$ 永不失守。
+\item 每行至多交出一次。交出一行前，在本次黑着\emph{之前}，该行不能已有虚白子，且该行至少有一个代表格未被黑取走。
+\item 一轮结束时，未交出的行不能全黑。如果某行因已有虚白或代表格耗尽而再也不能交出，就要永远防止该行全黑。
+\item 每块至多接收九手实黑，就可以在局部为 $\GG$ 和所有未交出的整行维护一张保护配对。
+\end{enumerate}
+\end{lemma}
+\noindent
+这是一个有限的策略证书。检验状态由黑集、虚白集和四个表示该行是否交出的标志组成。每次遍历所有空格作为黑着。白的建议为一个合法局部空格，或一行的编号。若交出该行，检查条件 2，再更新标志。到达叶子时，对每个活内部任务和所有仍有责任的整行各分配两个不重复的空格。引理由 \code{OuterModel.lean} 的 \code{Sustain} 定义及 \code{OuterProof.lean} 中的 \code{joint_switch} 核验。这里九手是证书上界。
+
+\begin{proof}[定理~\ref{th:criterion} 的充分性]
+对每行维护一份第~\ref{s:reply} 节的名单。每个代表集只保留其原定格中尚未被黑占用的格子。一个额外的实际白子可以继续充当代表。开始时检验通过，以下说明每次都可保持。
+\begin{enumerate}
+\item 如果本块的局部应手交出一行，且该行的本块位置仍在名单上，就对黑着前的名单使用引理~\ref{l:response}。白到邻位取所选代表。本轮的实黑在本块，故邻位代表不会被此次黑着占用。若位置早已移去，交出动作不再产生横向责任。
+\item 若局部策略指定本块实格，按该步下即可。若某一行的虚白已经出现，或其代表格已耗尽而未交出，就用局部保证撤去该行的本块位置。到叶子时，同样撤去所有未交出的位置。其余代表集只发生非空缩小。
+\item 横向取走的白子无需记到邻块的虚盘。以后若额外白子已经占住指定落点，可在原虚盘照常记账，在实盘另取任意空格。没有指定实格时同样补走。
+\end{enumerate}
+在每手黑棋之前，名单中的每条横线至少含两个不同位置的非黑代表。因此一手黑棋不能抢先完成它。已经删去的任务或含实白、或包含由局部策略保证不会全黑的整行。上述过程不限定黑下一手选择的行或块。
+\end{proof}
+\clearpage
+\subsection{有限证书为何也适用于无限条带}
+在可数棋盘上，每个目标都是有限集。若每个有限目标子族可守，则全部可守。以下给出一种直接的极限论证，不要求不同局部应手同时在无限多个位置展开。
+
+枚举全部目标。将防守前 $n$ 项的策略写成一张表，输入为有限的黑方报点序列，输出为当次白应，允许让步。报到已占位置时双方当次都让步。逐个输入抽取子列。若某一固定回答出现无限次，保留这一子列。否则保留回答两两不同的子列，并将极限回答规定为让步。对所有输入作对角抽取后，每个给定格是否被答作白着的指示量最终恒定。
+
+任何一段给定报点记录上，黑着是否落在先前白着、是否重复，只需查询有限多个格的指示量。白应的合法性也可在每个给定格上检查。若极限表允许黑在某个有限时刻占全某一目标，相关的有限个指示量在后面各表中都相同，违反这些表最终都防守该目标。以额外实白子替代让步即可。对无限直线上的配对，按各相邻边是否入选作同样的对角抽取。于是必要性和充分性都可从有限目标提升到双向无穷。
+
+\subsection{为何需要临场决定}
+回到第一页的两段线。外行优先使第零块的代表不在第 $3$ 格，例如选择偏移 $0$，就得到 $\{0,1\}$ 和 $\{1,2\}$ 两个区间。内行只有偏移 $3$。若三块全留，区间是 $\{0,1\}$ 和 $\{0,1,2\}$。若第一块撤去，只需保护后两块。其余撤法也容易逐一检查。此例说明，不能把外行的三选一规则直接套在内行。
+
+\tagline{另一个局部时钟}
+若在 $\GG$ 以外加四个独立辅助格 $d_y$，并增加目标
+\[
+          \{4y,4y+2,4y+3,d_y\},\qquad y=0,1,2,3,
+\]
+则这二十格独立游戏的最优保证配对时限恰为八轮。\code{OuterProof.lean} 的 \code{exact} 同时证明白能至迟在第八轮完成、黑能排除七轮以内完成。每两个目标相交至多一格，故每个活目标必须分配自己的一对。白方证书对所有黑着给出应手，黑方证书对所有白应逐个检查。
+
+这个八轮结论与引理~\ref{l:local} 的九手上界属于两个问题。辅助格游戏的四行都使用三格。临场换应中，内行用最右一格，并允许整行由本块以后继续保障。九手计算的是局部收到的黑棋数，其中有些白应实际下到了别的块里。
+
+\secbox{横线可从任意格开始时，最有用的局部信息有两种。要么还能为该行交出一次白应，要么本块已经承诺这行不会全黑。内行能在这两种情形之间选择，是横十二得以成立的原因。}
+\clearpage
+
+\section{把所有失败情况化成一条链}\label{s:chain}
+在一行固定撤法和选法，先不管实体格。按顺序重新编号保留的点。设每项目标至少有两个点。用 $p_i=1$ 表示选取点对 $\{i,i+1\}$。二点目标从 $i$ 开始，记为 $A_i$，要求 $p_i=1$。三点目标记为 $B_i$，要求 $p_i\lor p_{i+1}=1$。长于三点的区间可以暂时放下。满足前两种约束后，把配对补至极大。若四个连续点中没有一对，则中间两个点都未配，仍可补一对，矛盾。
+
+\begin{lemma}[失败链]\label{l:chain}
+无法防守恰好等价于出现如下模式，其中 $t\ge0$。
+\[
+           A_i,\ B_{i+1},\ B_{i+3},\ \ldots,\ B_{i+2t-1},\ A_{i+2t+1}.
+\]
+当 $t=0$ 时，模式只含相邻的两个 $A$。
+\end{lemma}
+\begin{proof}
+从左至右读。若读到 $i$ 前 $p_i$ 两种值均可能，有 $A_i$ 就迫使 $p_i=1$，于是下一位只能为零。没有 $A_i$ 时，无论有没有 $B_i$，都可以用 $(p_i,p_{i+1})=(1,0),(0,1)$，下一位仍然自由。若 $p_i$ 只能为零，$A_i$ 立即造成冲突，$B_i$ 则迫使下一位为一，再下一位为零。在这一步若下一位也有 $A$，它可以自己成为新链头。若 $p_i$ 被迫为一，下一位只能为零。故每次冲突都可追溯到上述一条链，反向按链强迫即可证充分性。
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1.48cm,y=.78cm,font=\small]
+\foreach \i in {0,...,6}{
+ \fill[ink](\i,0)circle(2.2pt);
+ \node[below] at(\i,-.03){$\i$};
+}
+\foreach \i/\j/\name/\k in {0/1/A_0/1,1/3/B_1/1.8,3/5/B_3/1,5/6/A_5/1.8}{
+ \draw[sea,very thick](\i,\k-.19)--(\i,\k)--(\j,\k)--(\j,\k-.19);
+ \node[above,sea]at({(\i+\j)/2},\k){$\name$};
+}
+\foreach \i in {0,2,4}\draw[ink,very thick](\i,0)--++(1,0);
+\node[anchor=west,text=rust]at(6.25,.56){末对冲突};
+\draw[rust,very thick,dashed](5,0)--(6,0);
+\end{tikzpicture}
+
+{\small\color{muted}前两项迫使选取 $01,23$，再由 $B_3$ 迫使选取 $45$。末项要求 $56$，无法兼得。}
+\end{center}
+
+\subsection{给实体横线编码}
+以下只计至少有两个完整位置的横线。把第一个完整位置记为 $i$，共有 $m$ 个完整位置，包含 $i$。记左右两端额外的格数为 $\ell,c\in\{0,1,2,3\}$。横线就是
+\[
+            [4i-\ell,\ 4(i+m)-1+c],\qquad |H|=4m+\ell+c.
+\]
+$m\ge4$ 的线总可忽略，因为只要没被删去，就有四个连续代表。以下把 $m=2,3$ 称为原二段、原三段，与投影后的 $A,B$ 相区分。
+\clearpage
+\section{两种行的精确门槛}\label{s:cut}
+\begin{lemma}[内行简化]\label{l:inner}
+内行失败当且仅当存在引理~\ref{l:chain}的链，链头和链尾为原二段，中间各项为原三段。除链头外，每一项的左端必须对齐，即 $\ell=0$。
+\end{lemma}
+\begin{proof}
+在某个连续保留段内出现失败链。代表只用最右格，右零头从不含代表。左零头只要非空且左邻保留，就会多出一个代表。若链中的某个 $B_j$ 来自向左多出一个代表的原二段，则该原二段的第一个完整位置在 $j+1$。把保留段的左端移到 $j+1$，它就变为一项 $A_{j+1}$，后面各项不变。这样得到更短的链。选最短链后，各 $B$ 均来自原三段。除链头外，所有项都有左邻保留，只能有 $\ell=0$。反过来，从链头的第一个完整位置开始保留，取到能容下所有完整位置为止，即得到一次失败检验。
+\end{proof}
+
+\begin{lemma}[外行简化]\label{l:outer}
+外行失败当且仅当能取一条原二段、原三段组成的同形链，并令每一项的两端零头同时避开代表。若一项从 $i$ 开始写为 $(m,\ell,c)$，它的两个条件为
+\[
+              r_{i-1}\le 3-\ell,\qquad r_{i+m}\ge c,
+              \qquad r_j\in\{0,2,3\}.
+\]
+这里 $r_j$ 指所选代表在块内的偏移。
+\end{lemma}
+\begin{proof}
+对所有选法取最短失败链。若某 $B_j$ 来自原二段向右多一个代表，令 $r_{j+2}=3$，就能以 $A_j$ 作新链尾。它前面的原目标最右只要求排除到 $j+1$，不会受影响。若向左多一个代表，令 $r_j=0$，就能以 $A_{j+1}$ 作新链头，后续各项也不受影响。两者都与最短性矛盾。因此原目标的两端都要避开代表，条件由坐标直接算出。反向显然。
+\end{proof}
+
+\begin{theorem}[所有起点的水平线]\label{th:length}
+每行同时加所有起点的同长横线时，外行的最短可守长度为 $15$，内行为 $12$。四行可以各用自己的门槛。
+\end{theorem}
+\begin{proof}
+外行上，长度至少 $15$ 的线至少有三个完整位置。长度 $14$ 时取 $[1,14],[5,18]$，都能同时避开左右零头，留下相邻的两个 $A$。内行长度至少 $12$ 时，任何原二段都有 $\ell>0$，做不成链尾。长度 $11$ 时取 $[0,10],[4,14]$，就有相邻的两个 $A$。缩短只会使黑更容易。结合定理~\ref{th:criterion} 即得。
+\end{proof}
+\clearpage
+
+\section{能否逐层复制到平面}\label{s:plane}
+把四行按相同的列边界一层层叠起来。任一竖七或斜七穿过七个连续的行号，其中总包含一个完整的四行层。竖七在这个层里含一个整列。对于每上升一行就向右一格的斜线，从进入完整层时的列余数分类。
+
+\begin{center}
+\begin{tikzpicture}[x=.36cm,y=.60cm,font=\small]
+\foreach \r in {0,1,2,3}{
+ \pgfmathtruncatemacro{\u}{10*\r}
+ \foreach \x in {0,...,8}\draw[muted!40](\u+\x,0)--++(0,4);
+ \foreach \y in {0,...,4}\draw[muted!40](\u,\y)--++(8,0);
+ \draw[ink,thick](\u+4,-.10)--++(0,4.2);
+ \draw[muted,dashed,thick](\u+\r+.5,.5)--++(3,3);
+ \node[text=ink]at(\u+4,-.68){余数 $\r$};
+}
+\foreach \r/\a/\b in {0/0/3,1/0/2,2/2/3,3/1/3}{
+ \draw[sea,very thick](10*\r+\r+\a+.5,\a+.5)--(10*\r+\r+\b+.5,\b+.5);
+ \foreach \j in {\a,...,\b}\fill[sea](10*\r+\r+\j+.5,\j+.5)circle(2.5pt);
+}
+\end{tikzpicture}
+\end{center}
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+余数 & 同一块里的目标 & 所在的块\\\midrule
+$0$ & $\{0,5,10,15\}$ & 左\\
+$1$ & $\{1,6,11\}$ & 左\\
+$2$ & $\{8,13\}$ & 右\\
+$3$ & $\{4,9,14\}$ & 右\\\bottomrule
+\end{tabular}
+\end{center}
+向左上升的斜线由上下反射得到。这就说明内部目标确实覆盖两种斜七。每层在自己内部独立应手即可。
+
+\begin{corollary}\label{c:plane}
+在整个整数平面上，白可同时守住全部竖七和斜七，并在 $y\equiv1,2\pmod4$ 的行上守住所有横十二、在 $y\equiv0,3\pmod4$ 的行上守住所有横十五。因此把所有横向目标都定为十五也可守。结论也适用于任意高度的条带和任意有限矩形。
+\end{corollary}
+\begin{proof}
+前一段已证平面结论。限制到子棋盘时，把越界的白应留在虚盘，实盘补一枚白子。任何完全在棋盘内的目标都仍受保护。
+\end{proof}
+
+\tagline{对普通七子棋的限制}
+一条横七至多含一个完整位置。由第~\ref{s:necess} 节，哪怕只加一条横七，只要保留全部 $\GG$，黑就已经有必胜手顺。这个困难在每一层都存在。若要把该方法用于普通七子棋，应允许某些短斜线不在本块阻断，并检查它们所在的整条斜七能否在别处补上。上面的两个长度只是在保留 $\GG$ 时最优，并未给出原始平面问题的最优值。
+\clearpage
+\section{按横线的起点计数}\label{s:count}
+固定最高长度 $L\ge8$。设每行可加入任意长度从 $8$ 到 $L$ 的横线，其起点为 $-3,-2,\ldots,4n-4$，共 $4n$ 个。两端均有充足的完整块供横线延伸，横线的右端不截断。计数对象是不同的\textbf{目标子集}，同一目标族即使有很多防守策略也只计一次。
+
+记一条外行的合法子集数为 $O_L(n)$，内行为 $I_L(n)$。以下都规定 $n=0$ 时数目为一。第一完整位置 $i=0,\ldots,n-1$ 是起点分组的下标。每组可能出现的原二段和原三段分别构成集合
+\[
+ \mathcal A_L=\{(\ell,c)\in\{0,\ldots,3\}^2:8+\ell+c\le L\},\quad
+ \mathcal B_L=\{(\ell,c)\in\{0,\ldots,3\}^2:12+\ell+c\le L\}.
+\]
+含不到两块的横线一律不能选。含至少四块的横线每组有
+\[
+                 g_L=\sum_{\ell=0}^3\max(0,L-15-\ell)
+\]
+条，任意增删都不影响合法性。故每组都另乘 $2^{g_L}$。从 $L=18$ 开始，两种集合均已齐全。再提高上限，每增加一格长度，每个起点组两种行的计数都乘 $16$。
+
+\begin{theorem}[分行相乘]\label{th:h}
+任取 $r$ 条外行和 $s$ 条内行，各自按以上规则选目标，其余行不选，合法族数为
+\[
+             H_{L;r,s}(n)=O_L(n)^r I_L(n)^s .
+\]
+特别地，叠起 $k$ 层完整四行时，取 $r=s=2k$。对每个固定的 $L,r,s$，普通母函数 $\sum_{n\ge0}H_{L;r,s}(n)z^n$ 为有理函数。
+\end{theorem}
+\begin{proof}
+乘法由定理~\ref{th:criterion} 保证。后文会分别写出两种行计数的有限转移矩阵。如果某一行的计数为 $uT^nv$，另一行为 $aM^nb$，则相同 $n$ 处相乘，用张量积矩阵 $T\otimes M$ 即可。对转移矩阵取几何级数，用逆矩阵公式即可得到有理函数。
+\end{proof}
+
+\tagline{一个容易混淆的地方}
+各行共用同一宽度。设 $O_L(z),I_L(z)$ 暂指两条数列的普通母函数。一整层的母函数为逐项乘积 $O_L\odot O_L\odot I_L\odot I_L$，通常不同于多项式或幂级数直接相乘。后一种做法会把宽度拆给各行。
+\clearpage
+\section{内行的三阶母函数}\label{s:inn}
+令 $a$ 为原二段可选子集的总数，$b$ 为这些子集中不含左对齐项者的数目，$c$ 为左对齐原三段的子集数。以下 $c$ 用来计数，不再指横线末尾的格数。记
+\[
+ \begin{aligned}
+ a&=2^{|\mathcal A_L|},&
+ b&=2^{|\{(\ell,u)\in\mathcal A_L:\ell>0\}|},&
+ c&=2^{|\{(0,u)\in\mathcal B_L\}|},\\
+ h&=2^{g_L+|\{(\ell,u)\in\mathcal B_L:\ell>0\}|}.
+ \end{aligned}
+\]
+不左对齐的原三段永远不参与最短链，已并入自由选择的因子 $h$。
+
+读到 $i$ 之前，用两个布尔量 $(f,g)$ 分别表示是否有未完成的链，可以在 $i$ 或 $i+1$ 接受链尾。若 $f=1$ 且当前位置有左对齐原二段，就拒绝该字。其余情况下，设 $U$ 表示本组有任一原二段，$V$ 表示有左对齐原三段，则
+\[
+                         f'=g\lor U,\qquad g'=f\land V.
+\]
+第一式包括开一条新链和等待一格的旧链。第二式对应以一条原三段续接。引理~\ref{l:inner} 保证没有遗漏。
+
+\begin{theorem}\label{th:innercount}
+以 $t=hz$ 作变量替换，内行的最简母函数为
+\[
+ \boxed{\displaystyle
+ \sum_{n\ge0} I_L(n)z^n =
+ \frac{1+(a-b)c\,t-bc(c-1)t^2}
+ {1-bc\,t+(bc-ac^2)t^2+abc^2(c-1)t^3}.}
+\]
+$8\le L\le11$ 时分母为二次，$L\ge12$ 时为三次。
+\end{theorem}
+\begin{proof}
+按 $00,10,01,11$ 排列四个状态。去掉每步自由因子后，由上面两式逐行得到矩阵
+\[
+     M=\begin{pmatrix}
+       c&(a-1)c&0&0\\
+       1&b-1&c-1&(b-1)(c-1)\\
+       0&ac&0&0\\
+       0&b&0&b(c-1)
+     \end{pmatrix}.
+\]
+以 $e=(1,0,0,0)$ 起步，右乘全一列向量收尾。化简 $e(1-tM)^{-1}\1$ 即得公式。为证最简，$L=8,\dots,11$ 时检验 $b^2+4(a-b)$ 不是平方数。对 $L=12,13,14,15$，取倒数多项式，在模 $7,11,11,7$ 下分别无根，故不可约。更大的 $L$ 不改变 $a,b,c$。非零分子次数较低，所以不会约掉分母。
+\end{proof}
+\clearpage
+
+\section{外行只需记住两次右端约束}\label{s:out}
+把三种偏移 $0,2,3$ 依次记作秩 $0,1,2$。某条线左端允许的最大秩记为 $d$，右端要求的最小秩记为 $e$。当一条旧线的右零头和一条新线的左零头落到同一个位置，能同时避开二者的充要条件就是 $e_{\rm old}\le d_{\rm new}$。
+
+\tagline{第一步，压缩一组内的选择}
+对一组中选取的原二段，记 $a=\min e$、$b=\max d$。没有原二段时取 $a=3,b=-1$。对原三段记
+\[
+                  w(j)=\min\{e:d\ge j\},\quad j=0,1,2,
+\]
+空集最小值为 $3$。每个字母 $(a,b,w)$ 的权重等于得到它的不同子集数。初值给空集权重一。逐条加入可选原目标，把旧权重分别累加给不选和选取后的字母。这一步不会遗漏同组内同时出现的多条线。
+
+\tagline{第二步，读入字母}
+考虑一条链，读到下标 $i$ 前，它正等着以 $A_i$ 结束或以 $B_i$ 延续。如果上一步是 $B_{i-2}$，它的右约束作用于 $i+1$。再前一步的右约束作用于 $i-1$，恰与本步左约束相遇。更早的已经不会再用。用 $(u,v)$ 记录这两道右约束的最小允许秩，分别对应 $i-1,i+1$。只保留逐坐标比较下的极小元，记该操作为 $\min_{\le}$。较大的约束更严，可直接舍弃。
+
+状态 $(p,D,E)$ 中，$p$ 是上一组的 $a$，$D$ 收集本组等候接续的约束对，$E$ 收集下一组才接续的约束对。初态为 $(3,\blank,\blank)$。遇到以下任一情况就拒绝。
+\[
+         (p<3\ \text{且}\ a<3)\qquad\text{或}\qquad
+                       \exists (u,v)\in D,\ u\le b.
+\]
+第一种是相邻原二段相撞。第二种是长链闭合。链尾右侧已无需约束，故只用 $b$。其余情形转到
+\[
+ \left(a,\ E,\ \min_{\le}\left(
+ \{(v,w(u)):(u,v)\in D,\ w(u)<3\}
+ \ \cup\ \{(p,w(0)):p<3,\ w(0)<3\}\right)\right).
+\]
+最后一项处理上一组原二段开链后第一次接原三段，此时还没有与左端相遇的旧约束。由引理~\ref{l:outer}，在每一步能保留的恰是存在共同代表选法的链，删去被支配约束不改变将来是否能接成失败链。这证明了转移的正确性。
+
+\tagline{第三步，计数}
+对所有可达状态，把能从 $i$ 到 $j$ 的字母权重相加作为矩阵元。所有状态都是合法终点。自由选择因子 $2^{g_L}$ 暂不计入矩阵，最后乘回。
+\clearpage
+\section{外行的最小递推}\label{s:min}
+记上节矩阵为 $T_0$。先把全部状态放在一类。比较两行向每个现有类转移的总权重，反复细分直至不变。对每类取一行，以流向各类的总权重作为新行，得 $T$。由于终点列全为一，逐次乘法表明同类状态的全部后续计数都相同。初态所在的类编号为零，记其单位行向量为 $u$。令 $V_n=2^{-ng_L} O_L(n)$，则
+\[
+              V_n=uT^n\1,\qquad
+              \sum_{n\ge0}O_L(n)z^n=u(1-2^{g_L}zT)^{-1}\1.
+\]
+\begin{theorem}\label{th:outercount}
+下表给出外行的最小最终递推阶数 $d$。列 $\nu$ 是相应首一递推第一次可以连续使用的下标，即对所有 $n\ge\nu$ 有 $\sum_{j=0}^d q_j V_{n+d-j}=0$，其中 $q_0=1$。$\nu$ 不计入最简分母次数。
+\end{theorem}
+\begin{center}
+\begin{tabular}{crrrrr}
+\toprule
+$L$&原二、三段种数&可达状态&合并后&$\nu$&$d$\\\midrule
+$8,9,10,11$&$1,3,6,10$&2,3,3,4&2&0&2\\
+$12$&14&30&16&2&11\\
+$13$&18&242&80&2&37\\
+$14$&22&252&117&1&83\\
+$15$&26&1539&399&0&399\\
+$16$&29&1539&399&0&399\\
+$17$&31&1539&399&0&399\\
+$\ge18$&32&1539&399&0&399\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{proof}
+$8\le L\le11$ 时没有原三段，失败等价于相邻两组都选了原二段。设 $a=2^{|\mathcal A_L|}$，则 $V_0=1,V_1=a$，且
+\[
+                      V_{n+2}=V_{n+1}+(a-1)V_n.
+\]
+判别式 $4a-3$ 不是平方数，故二阶最小。其余情形的多项式 $Q(X)=\sum_{j=0}^d q_j X^{d-j}$ 在 \code{polynomials.json}。逐个用整数运算验证
+\[
+                 T^\nu Q(T)\1=0,\qquad
+                  uT^{\nu-1}Q(T)\1\ne0\quad(\nu>0).
+\]
+乘上任意额外的 $uT^m$，即得所有后续下标的递推。下一页证明 $Q$ 在有理数域不可约。序列处处为正，它的最小最终递推多项式是 $Q$ 的非常数因子，只能等于 $Q$。换回自由因子仅使所有特征根乘同一个正整数。
+\end{proof}
+\clearpage
+\subsection{如何核验不可约性}\label{s:irr}
+表中每个格子列出一个素数与模该素数分解所得的各不可约因子次数。重复数字表示有多个同次数的不同因子。均为无重因子分解。
+\begin{center}\small
+\begin{tabular}{crlr l}
+\toprule
+$L$ & $p$ & 次数 & $p'$ & 次数\\\midrule
+12 &19&$2,2,7$&23&$1,10$\\
+13 &29&$2,2,14,19$&23&$5,32$\\
+14 &103&$1,1,2,8,71$&31&$7,16,60$\\
+15 &19&$1,14,53,331$&11&$3,33,39,104,220$\\
+16 &41&$1,2,2,2,3,5,38,39,307$&149&$21,123,255$\\
+17 &47&$1,4,123,271$&43&$2,45,133,219$\\
+18 &113&$1,1,1,1,2,4,82,307$&127&$15,33,149,202$\\\bottomrule
+\end{tabular}
+\end{center}
+对固定模数，按 $m$ 递增计算
+\[
+                       \deg\gcd(Q,X^{p^m}-X).
+\]
+这正是所有次数整除 $m$ 的不同不可约因子次数之和。因为 $X^{p^m}-X$ 的根恰为 $\mathbb F_{p^m}$ 的所有元素，且其导数为 $-1$。只需检验表中所列次数及各自全部正因数。沿整除关系逐个减去先前项得到所报个数，合计已达 $d$，故没有重因子或未列出的因子。
+
+若 $Q$ 在有理数域可约，因其为首一整系数多项式，必有非常数的首一整系数真因子。其次数必须同时为两列次数的子集和。逐行计算两集合的交集均只有 $0,d$。例如 $L=12$ 时第一列给出
+\[
+                \{0,2,4,7,9,11\},
+\]
+第二列给出 $\{0,1,10,11\}$。这就排除了真因子。核验使用 \code{algebra.py}，无需预先相信生成这些多项式的算法。
+
+\tagline{可直接比较的头几项}
+取 $L=15$，用矩阵或从定义直接计算相邻两组都得到
+\[
+\begin{array}{r|rr}
+ n & O_{15}(n)&I_{15}(n)\\\hline
+ 0&1&1\\
+ 1&67\,108\,864&67\,108\,864\\
+ 2&137\,437\,904\,896&281\,539\,401\,220\,096
+\end{array}
+\]
+一组时不可能出现链。两组时，外行只能在其中一组选择原二段，内行则只要求第二组在第一组已有原二段时避开左对齐原二段。共有 $16$ 条原二段和 $10$ 条原三段，故两组的外行计数是 $(2^{17}-1)2^{20}$，内行计数是 $(2^{16}+(2^{16}-1)2^{12})2^{20}$。
+\clearpage
+
+\section{四行同时计数时的最简分母}\label{s:galois}
+令 $d_O,d_I$ 为两行的最小最终递推阶数。张量积只给出上界。要证明有多少项不能合并，关键在于证明特征根的乘积互不相等。
+
+\begin{lemma}[根之间的乘法关系]\label{l:galois}
+设 $L\ge9$，取外行特征根 $\alpha_1,\ldots,\alpha_{d_O}$ 和内行特征根 $\beta_1,\ldots,\beta_{d_I}$。若整数向量 $u,v$ 各自分量之和为零，且
+\[
+                   \prod_i\alpha_i^{u_i}\prod_j\beta_j^{v_j}=1 ,
+\]
+则两个向量都为零。$L=8$ 时两行有相同的两个根，对合并后的指数有相同结论。
+\end{lemma}
+\noindent\textit{证明。}各行的统一倍数在零和关系中消去。对 $L=8,\ldots,11$，两个二次式的判别式为 $4a-3$ 和 $b^2+4(a-b)$。两式各有两个绝对值不同的实根。直接代入可见，仅在 $L=8$ 时判别式之积为平方数，且此时两递推相同。否则两个二次域不同，存在交换其中一对根且固定另一对根的自同构。以变换前后的等式相除，再取绝对值就给出结论。
+
+以下设 $L\ge12$，只需处理到 $18$。在两多项式分裂域的合成域内取伽罗瓦群。它在外行各根上的像记为 $G$，由不可约性可知作用传递。第~\ref{s:irr} 节每一行第一列都包含一个素数 $\lambda$，满足 $d_O/2<\lambda<d_O$。由 Dedekind 的循环型定理\cite{conrad}，有元素的循环型等于该列所报次数。取其适当次幂，就能在外行上只留下一个长为 $\lambda$ 的循环，在内行上固定所有根。的确，其他循环长度和内行置换的阶都不含这个素因子。
+
+\tagline{第一步，外行对无序二元组传递}
+作用是本原的。若有非平凡等大块系，块数和块大小均小于 $\lambda$。一个 $\lambda$ 循环就必须既固定每块，又固定其中每点，矛盾。假定无序二元组有多条轨道。取一条轨道作无向边，选取其中度数最小的一条轨道，得到一个非空、正则、$G$ 不变的图，度数至多 $(d_O-1)/2$。图由本原性必连通。长循环外的任何顶点若与循环内一点相邻，必与整个循环相邻，度数过大。图因此断开，矛盾。
+\par\smallskip
+\noindent{\small\color{muted}下页继续证明引理~\ref{l:galois}。}
+\clearpage
+\tagline{第二步，零和子空间}
+设一个置换群对无序二元组传递。实零和子空间中任一不变子空间的正交投影与全群交换，且是对称矩阵。故其对角元都相等，非对角元也都相等。在零和子空间上它就是标量，投影性迫使它为零或恒等。因此非零向量的轨道张成整个零和子空间。
+
+对一个不可约、奇数次、大于一次且根之和非零的多项式，其根绝对值不可能全等。否则若模长均为 $\rho$，则根的倒数之和等于根和除以 $\rho^2$。两个和都是有理数且非零，故 $\rho^2$ 有理。实根至少有一个，它的次数就至多为二，矛盾。外行和内行三次式均满足这些条件。
+
+所以单独一行不可能有非零的零和乘法关系。若有，其所有共轭关系取绝对值再取对数，就说明根的对数模长向量垂直于整个零和子空间，从而所有根模长相等。三次式情形只需传递性，因为三个点的无序二元组与三个点自身一一对应。
+
+\tagline{第三步，排除跨行的关系}
+固定全部内行根的正规子群在外行上的像是 $G$ 的正规子群，含第一步的长循环。它的轨道给出块系，由本原性知它传递。把混合关系经该子群任意元素变换，再与原关系相除，内行完全消失。单独外行没有非零的零和关系，故 $u$ 被这个传递群固定，即所有分量相等。因为其和为零，$u=0$。内行也得到 $v=0$。\proofend
+
+\begin{theorem}[精确分母次数]\label{th:degrees}
+定理~\ref{th:h}中的有理函数在既约形式下的分母次数为
+\[
+ D_L(r,s)=
+ \begin{cases}
+ r+s+1,&L=8,\\
+ \binom{d_O+r-1}{r}\binom{d_I+s-1}{s},&L\ge9 .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+最小最终递推的特征根单且非零。故除有限个首项外，单行数列是各根的 $n$ 次幂的线性组合，每项系数都非零。相乘时按指数向量合并同类项。每项系数为各非零系数的幂积乘以一个正整数。引理~\ref{l:galois} 保证各个不同的指数向量对应不同的根积。每个根积在母函数中给出一个不同的单极点，有限个首项不能消掉这些极点。$L=8$ 时两行是同一数列，先合并幂次再计数。数非负整数组合即得公式。
+\end{proof}
+\clearpage
+\section{层数也作变量时}\label{s:mixed}
+取 $r=s=2$，记 $A_L(n)=O_L(n)^2 I_L(n)^2$ 为一整层的计数。一层及任意 $k$ 层的分母次数如下，次序为 $L$ 从小到大。
+\begin{center}
+\begin{tabular}{cccrl}
+\toprule
+$L$&$d_O$&$d_I$&一层 & $k$ 层\\\midrule
+$8$&2&2&5&$4k+1$\\
+$9,10,11$&2&2&9&$(2k+1)^2$\\
+$12$&11&3&396&$\binom{2k+10}{10}\binom{2k+2}{2}$\\
+$13$&37&3&4\,218&$\binom{2k+36}{36}\binom{2k+2}{2}$\\
+$14$&83&3&20\,916&$\binom{2k+82}{82}\binom{2k+2}{2}$\\
+$\ge15$&399&3&478\,800&$\binom{2k+398}{398}\binom{2k+2}{2}$\\\bottomrule
+\end{tabular}
+\end{center}
+
+固定层数时始终有理。现在用 $x$ 记起点组数、$y$ 记层数，定义二元形式幂级数
+\[
+                     F_L(x,y)=\sum_{n,k\ge0} A_L(n)^k x^n y^k
+                        =\sum_{n\ge0}\frac{x^n}{1-A_L(n)y}.
+\]
+\begin{theorem}[变层数的母函数]\label{th:ind}
+所有 $L\ge8$ 的 $F_L$ 及它们的所有混合偏导数在 $\mathbb C(x,y)$ 上代数无关。换言之，从中取任意有限个不同成员，不存在以它们为变量、系数为有理函数的非零多项式恒等式。
+\end{theorem}
+\tagline{证明的准备}
+每个 $A_L(n)$ 随 $n$ 严格递增。任何合法族都能在末尾加一个空组，另有只选末组一条对齐横八的例子。并且 $A_L(n)$ 至少指数增长，在一行每隔一组选或不选一条对齐横八即可。
+
+不同 $L$ 的增长能够严格分开。把 $n$ 组切成互不相交的五组小段。在一条外行上任选一些小段，清空其中的原目标，然后只在每个所选小段的中组放入一条左对齐的、长度为 $L+1$ 的横线。新目标两边各隔两个空组，失败链不能跨过，单条又不形成冲突。由新长度可读回所选小段。若每组旧字母在不压缩前至多有 $K$ 种选择，改动 $j$ 段最多丢失 $K^{5j}$ 倍的信息。因此
+\[
+           A_{L+1}(n)\ \ge\ A_L(n)(1+K^{-5})^{\lfloor n/5\rfloor}.
+\]
+\clearpage
+\begin{proof}[定理~\ref{th:ind} 的证明]
+记 $E=x\partial_x,D=\partial_y$。把普通偏导换成 $E^iD^j$ 是可逆三角变换，故证后者即可。假设有多项式关系，清去分母并取关于这些成员总次数最小的一条，记为 $P=0$。对任一实际出现的变量求形式偏导再代入各级数，所得级数非零，否则得到更低次关系。
+
+取关系中最大的长度上限 $L$。对属于 $F_L$ 的变量 $E^iD^jF_L$，把对应的上述偏导代入值记为 $B_{ij}$。令 $s$ 为这些级数最低的 $x$ 次数，$b_{ij}(y)=[x^s]B_{ij}$。它们是有理函数，在 $y=0$ 附近解析，且至少一个非零。
+
+取足够大的 $n>s$，看 $[x^{n+s}]P$。每项至多有一个因子的下标达到 $n$。来自 $F_L$ 的超过 $n$ 的下标所乘的恰是某个 $B_{ij}$ 的低于 $s$ 次系数，因而全消失。下标正好等于 $n$ 的贡献给出
+\[
+       \sum_j\left(\sum_i n^i b_{ij}(y)\right)
+                     D^j\frac1{1-A_L(n)y}
+                    =\text{在 } y_n=1/A_L(n)\text{ 处解析的函数}.
+\]
+右边的解析性有两个理由。同一 $L$ 下的较小下标具有严格较小的 $A_L$。较小的 $L'$ 即使取到 $n+s$，也有 $A_{L'}(n+s)<A_L(n)$。后一条由上页指数间隙与 $A_{L'}(n+s)\le A_{L'}(n)K_0^s$ 得到，$K_0$ 为单组四行的全部选择数。限制到前 $n$ 组仍合法，故该上界成立。
+
+取最大的 $j$ 使 $C(n,y)=\sum_i n^i b_{ij}(y)$ 不恒为零。把分母清去后，最低 $y$ 次幂的系数是 $n$ 的一个非零多项式。因 $y_n$ 指数趋零，更高次项在 $y_n$ 处不能抵消它。因此充分大的 $n$ 都有 $C(n,y_n)\ne0$。左边在 $y_n$ 处有 $j+1$ 阶极点，其余项极点阶数更小，矛盾。
+\end{proof}
+\secbox{固定层数下，边界状态有限，母函数有理。允许层数同时变化，宽度每增加一组就产生一个新的极点。跟踪这些极点可以排除所有有限阶代数微分关系。这两条结论对应不同的计数变量。}
+
+\tagline{适用范围}
+上面计数的每一个字，都代表一个确有防守的水平任务族。普通条带上的 $d(h)$ 计算的是另一件事，即面对所有合法黑着时，白最迟需要多少轮才能转入固定配对。目标族计数并不直接决定这个时限。
+\clearpage
+
+\section{怎样核验这些结论}\label{s:checks}
+\tagline{局部手顺和换应}
+\code{make_port.py} 和 \code{switch.py} 生成建议手表。表只记录走法，验证时由局面重算目标和合法性。对黑方准备手顺，遇到白走到块外的情况，检验黑方在块内可直接取胜。以后白若继续在外面走，黑可在虚盘给白补着，自己的虚盘合法着在实盘仍合法。检验中黑若还未取全目标，必须确实存在有效白应，才允许靠遍历这些应手继续证明黑胜。
+
+\code{OuterModel.lean} 定义博弈并证明检验器可靠。\code{OuterProof.lean} 用 \code{native_decide} 检查下列有限事实。
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+命题 & 内容\\\midrule
+\code{preparations}、\code{inner_preparations} & 五种准备任务均可强制达到或直接胜\\
+\code{joint_switch} & 十六格同时交出行的规则，至多九手局部黑棋\\
+\code{exact} & 二十格辅助游戏的最优保证时限等于八\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+\code{review.py} 另用二分图增广路检查终点配对。对策略表，从初态可到达 $6\,173$ 个决策结点，逐一验证 $47\,945$ 个黑着分支。每次让出一手白棋都必须有仍可用的代表作为依据。
+
+\tagline{整盘和计数}
+\code{online.py} 给出按实着运行的四行防守器。在名单缩小或留下空隙后，程序遍历连续保留段。先把代表集全落在线内的位置作为该线的必含部分。左右各至多还有一个可选位置。在最短失败链上，同第~\ref{s:cut} 节一样，若三点目标由必含两点再向一端伸出产生，舍去该端即可缩短链。因而只须对必含二点、三点的任务，检查两端能否同时避开代表。程序直接比较实格坐标，免去等宽假设。
+
+\code{direct.py}、\code{stress.py} 和 \code{inner.py} 对照独立枚举。测试包括 $48$ 类真实非横七、相邻两线和三线的全部指定端点组合、随机多线、$5\,600$ 次名单检验和 $144$ 局共 $7\,488$ 轮实战。实战中有 $218$ 轮把白应交给了别块。测试用来查实现错误，普遍结论由正文证明和有限证书给出。
+
+\code{algebra.py} 由定义重建外行矩阵，做整数恒等式和有限域检验。可选的 \code{reconstruct.py} 另从多个模数恢复全部多项式，最后要求整数系数逐项相等。
+\clearpage
+\section{复现实例与范围}\label{s:replay}
+在附包目录内，用 Python 3.10 或更高版本执行下列命令。第一行只需标准库，第二行另需安装 Lean 4.34.0-rc2。
+\begin{verbatim}
+python -B check.py --hash
+python -B check.py --hash --lean
+\end{verbatim}
+\noindent
+要直接看第一页的例子，可以执行
+\begin{verbatim}
+from online import Game
+board = Game(3, [(1, 0, 7), (1, 3, 11)])
+answer = board.play((3, 1))
+print(answer)
+\end{verbatim}
+\noindent
+目标用三元组（行号，左端，右端）给出，落子用二元组（列，行）给出，均从零开始。换成外行 $0$，程序会在开局就返回失败链。也可用
+\begin{verbatim}
+from online import Game, all_minimum
+board = Game(5, all_minimum(5))
+\end{verbatim}
+\noindent
+得到五块、二十列的棋盘，所有底层任务和行别对应的横十二或横十五一起生效。白应由输入的黑着逐步决定。
+
+\tagline{可复核的边界}
+Lean 只覆盖上页列明的有限局部命题。无穷延拓、失败链、母函数和置换群论证由正文给出。递推证书用独立整数程序检查。使用 \code{native_decide} 会依赖 Lean 的原生执行机制，附包中保留了 \texttt{\#print axioms} 所对应的输出。本文未宣称已完成全篇形式化，也未论证普通空棋盘七子棋的全局结果。
+
+\begin{thebibliography}{9}
+\bibitem{lab}
+曹敦行、李治贤，七子棋项目综合稿及配对证书，版本 \code{218b922}。
+\href{https://github.com/huaxiin/huaxin_math_lab/tree/218b922e08da1086e6b45b8174a08f735627330f}{项目存档链接}。
+\bibitem{conrad}
+K. Conrad, \emph{Galois groups over $\mathbb Q$ and factorizations mod $p$}, Theorem 1.
+\href{https://kconrad.math.uconn.edu/blurbs/gradnumthy/galois-Q-factor-mod-p.pdf}{讲义链接}。
+\end{thebibliography}
+\noindent{\small\color{muted}本文为延伸讨论的工作稿。模型、计算和证明由助手结合项目材料推导及整理，供作者独立审阅。引用项目只说明研究背景，不表示项目作者已认可本文结论。}
+\end{document}
+
