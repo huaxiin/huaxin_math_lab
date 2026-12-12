@@ -1,0 +1,12 @@
+OK 1 k=5 q=7 nodes=65 branches=465
+OK 2 k=5 q=7 nodes=65 branches=465
+OK 3 k=7 q=9 nodes=280 branches=2419
+OK 4 k=5 q=7 nodes=299 branches=2616
+OK 5 k=6 q=7 nodes=330 branches=2863
+OK 6 k=6 q=7 nodes=343 branches=2993
+OK 7 k=5 q=7 nodes=343 branches=2993
+OK 8 k=7 q=8 nodes=517 branches=4652
+OK 9 k=7 q=8 nodes=560 branches=5097
+OK 10 k=6 q=7 nodes=614 branches=5600
+OK 11 k=6 q=7 nodes=686 branches=6194
+PASS roots=11 nodes=686 black=6194 forced=1012 references=1350 leaves=4169 bytes=8232 incomplete=0 steps=6194

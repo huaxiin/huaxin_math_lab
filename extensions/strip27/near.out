@@ -1,0 +1,5 @@
+OK 1 k=18 q=19 nodes=6842311 branches=102995499
+OK 2 k=18 q=19 nodes=11576639 branches=176068718
+OK 3 k=18 q=19 nodes=15178751 branches=234451641
+OK 4 k=18 q=19 nodes=18512670 branches=287318385
+PASS roots=4 nodes=18512670 black=287318385 forced=31824040 references=85814560 leaves=183466481 bytes=392805296 incomplete=228119 steps=288021826

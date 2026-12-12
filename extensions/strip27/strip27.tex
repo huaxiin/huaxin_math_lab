@@ -1,0 +1,592 @@
+% !TeX program = xelatex
+\documentclass[UTF8,11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[left=25mm,right=25mm,top=23mm,bottom=24mm,headheight=16pt,headsep=6mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,fancyhdr,needspace}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!45!black,urlcolor=teal!55!black,citecolor=black]{hyperref}
+\definecolor{sea}{RGB}{0,104,95}
+\definecolor{ink}{RGB}{24,50,68}
+\definecolor{muted}{RGB}{77,97,110}
+\definecolor{rust}{RGB}{153,68,24}
+\ctexset{section={format=\large\bfseries\color{ink},beforeskip=2.0ex,afterskip=.65ex},
+subsection={format=\normalsize\bfseries\color{sea},beforeskip=1.5ex,afterskip=.4ex}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}普通七子棋的二十七行条带}
+\fancyhead[R]{\small\color{muted}按首着分块的防守}
+\fancyfoot[L]{\footnotesize\color{muted}二十七行研究补篇\quad 2026 年 12 月}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\tagline}[1]{\par\smallskip\noindent\textbf{\color{sea}#1}\quad}
+\newcommand{\Iv}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ep}{e_{\mathrm{per}}}
+\newcommand{\dpb}{d_{\mathrm{per}}}
+\newcommand{\limin}{\liminf_{h\to\infty}}
+\newtheoremstyle{myplain}{6pt}{5pt}{\normalfont}{}{\bfseries\color{ink}}{．}{.4em}{}
+\theoremstyle{myplain}
+\newtheorem{theorem}{定理}
+\newtheorem{prop}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\renewcommand{\proofname}{证明}
+\hypersetup{pdftitle={普通七子棋在二十七行无限条带上可守和}}
+\urlstyle{same}
+\linespread{1.31}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\capb}[1]{C_{#1}}
+\newcommand{\secbox}[1]{\par\smallskip\noindent\colorbox{sea!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{3pt}#1\vspace{3pt}}}\par\smallskip}
+\newcommand{\darkstone}[2]{\filldraw[fill=ink,draw=ink] (#1,#2) circle (.23);}
+\newcommand{\lightstone}[2]{\filldraw[fill=white,draw=ink,line width=.95pt] (#1,#2) circle (.23);}
+\newcommand{\gotoline}[2]{\draw[very thick,sea,-{Stealth[length=1.9mm]}] (#1)--(#2);}
+\newcommand{\gridline}[4]{\draw[step=1,muted!35,thin] (#1,#2) grid (#3,#4);}
+\newcommand{\sublead}[1]{\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\myround}[1]{\textbf{\color{sea}#1}}
+\begin{document}
+\noindent{\small\color{sea}\bfseries 七子棋研究笔记\hfill 组合博弈与计算机辅助证明}
+\par\medskip
+\noindent{\LARGE\bfseries\color{ink}普通七子棋在二十七行无限条带上可守和}\par
+\medskip
+\noindent{\large 先看黑棋落在哪里，再选分界}\par\medskip
+\noindent{\color{sea}\rule{\linewidth}{1pt}}\par\smallskip
+
+\noindent\textbf{摘要}\quad
+考虑无禁手、连续七子即胜的普通七子棋。我们证明，在 $27$ 行、列向双向无限的方格条带上，后手能永远阻止先手成七。方法是按四列一组防守，在每组第一次受到进攻时选定切口。首着在两种反射下分为 $28$ 类，其中 $26$ 类用 $14+13$ 行的切分，另两类用 $15+12$ 和 $16+11$。在受攻端，仅一类需要再区分黑棋下一次来此端落子的位置。切分后若一条斜线还横跨两个子局，我们用两枚只存在于推演中的辅助格转移一次应手。全部有限子局有可独立回放的策略证书。由这些有限结论推出整条无限棋盘可守的推理已在 Lean 4 中验证。
+
+\begin{theorem}\label{main}
+在 $\ZZ\times\{0,\ldots,26\}$ 上，从空盘开始，黑先白后，每次各取一个空格。白有策略使黑始终不能在横、竖及两种 $45^\circ$ 斜向占满连续七格。因此普通七子棋在此条带上的博弈值为和。结论也适用于更矮的条带及其矩形子棋盘。
+\end{theorem}
+
+\tagline{先看一个开局}
+各列组以本组的左边为第 $0$ 列。若黑先下 $(0,12)$，就让第 $0$ 到 $15$ 行合成一块，剩余 $11$ 行另成一块，白应 $(0,14)$。同在第 $12$ 行，若首着改成 $(2,12)$，分界便要移到第 $13$ 行与第 $14$ 行之间，白应 $(1,13)$。这两个选择保护的都是同一组 $159$ 个目标。
+
+\begin{center}
+\begin{tikzpicture}[x=.487cm,y=.47cm,font=\small]
+\foreach \s/\n/\a/\b/\c/\d in {6/16/0/12/0/14,0/14/2/12/1/13}{
+  \begin{scope}[shift={(0,\s)}]
+   \fill[sea!10](0,0) rectangle (\n,4);
+   \fill[ink!5](\n,0) rectangle (27,4);
+   \gridline{0}{0}{27}{4}
+   \draw[very thick,sea] (\n,-.18)--(\n,4.18);
+   \foreach \i in {0,...,3}{\node[left,text=muted] at (0,\i+.5){\i};}
+   \foreach \j in {0,4,8,12,16,20,24,26}{\node[below,text=muted] at (\j+.5,-.03){\j};}
+   \darkstone{\b+.5}{\a+.5}\lightstone{\d+.5}{\c+.5}
+   \node[text=sea] at (4,2.1) {\n\ 行};
+   \pgfmathtruncatemacro{\q}{27-\n}
+   \node[text=ink] at (22,2.1) {\q\ 行};
+  \end{scope}
+}
+\end{tikzpicture}\par
+\small\color{muted}图 1\quad 为便于排版，行号向右递增，列号向上递增。实心为黑，空心为白。
+\end{center}
+
+\tagline{证明要解决的量词}
+黑能在一组内的两端之间、也能在不同列组之间任意换着。每次选切口时只用本组已经发生的着法。证明给出了覆盖任意黑着的策略，所展示的具体开局只是其中的路径。
+\clearpage
+\section{把真正的七连归到有限目标}\label{secgeom}
+
+先只让黑方有成线获胜的目标，称黑为进攻方，白为防守方。黑占满一个目标立即赢，即使随后轮到白也不能补救。白能使这种情况永不出现，就称该目标族\emph{可守}。
+
+\subsection{每四列为一组}
+令 $T_h$ 表示一个四列 $h$ 行的局部游戏。它的目标有每一行的横四、跨四列的两向斜四，以及每一列的竖七。对 $h\ge 7$，目标数为
+\[
+             h+2(h-3)+4(h-6)=7h-30 .
+\]
+故 $T_{27}$ 有 $27+48+84=159$ 项。把无限条带按 $4k,4k+1,4k+2,4k+3$ 分组，$k\in\ZZ$。从列 $u$ 开始的连续七列，总包含从 $u+((-u)\bmod 4)$ 开始的完整四列组。横七和斜七因此含有一组中的横四或斜四。竖七本身就在一个组中。
+
+\begin{lemma}\label{strip}
+若 $T_h$ 可守，普通 $h$ 行无限条带可守。
+\end{lemma}
+\begin{proof}
+黑落入哪个列组，白就在该组按当地的策略应手。其它组的进度不变。若实盘出现黑七连，上段说明已有某组的目标被黑占满，矛盾。虚盘与实盘应手的差异由下一页的引理处理。
+\end{proof}
+
+\subsection{沿一条水平线切成两端}
+在靠近切口的一端，取紧贴切口的一行为 $t=0$，向外递增，格号为 $4t+x$。端块 $C_s$ 保留 $T_s$ 的目标，在临切口的一端再增加四条竖四和三条短斜线
+\[
+    \{x,4+x,8+x,12+x\}\quad (0\le x<4),\qquad
+    \{1,4\},\quad \{2,5,8\},\quad \{1,6,11\}.
+\]
+上下两端的 $x$ 次序一致。允许同时将两端左右反射。
+
+\begin{center}
+\begin{tikzpicture}[x=.65cm,y=.51cm,font=\footnotesize]
+\foreach \s in {0,7.8,15.6}{
+  \begin{scope}[shift={(\s,0)}]\gridline{0}{-4}{4}{4}\end{scope}
+  \draw[ink,thick] (\s-.12,0)--(\s+4.12,0);
+}
+\foreach \k in {0,...,3}{
+  \draw[sea,line width=1.6pt] (\k+.5,.5)--(\k+.5,3.5) (\k+.5,-.5)--(\k+.5,-3.5);
+}
+\draw[rust,line width=2.4pt] (8.3,1.5)--(9.3,.5) (8.3,-1.5)--(9.3,-.5);
+\draw[sea,line width=2.4pt] (16.1,2.5)--(18.1,.5) (17.1,.5)--(19.1,2.5)
+ (16.1,-2.5)--(18.1,-.5) (17.1,-.5)--(19.1,-2.5);
+\foreach \s in {7.8,15.6}{
+\foreach \i in {0,...,3}{\foreach \j in {0,...,3}{
+ \pgfmathtruncatemacro{\z}{4*\j+\i}
+ \node[fill=white,inner sep=.6pt] at (\s+.5+\i,\j+.5) {\z};
+ \node[fill=white,inner sep=.6pt] at (\s+.5+\i,-\j-.5) {\z};
+}}}
+\node[below,text=muted] at (2,-4.15) {竖七取长侧四格};
+\node[below,text=muted] at (9.8,-4.15) {二二分割取左两格};
+\node[below,text=muted] at (17.6,-4.15) {三一分割取长侧三格};
+\end{tikzpicture}
+\end{center}
+\noindent 图 2\quad 跨切口的竖七至少在一侧有四格。斜四若两侧各有两格，取含列 $0,1$ 的一侧。若为三格对一格，取三格侧。图中短段恰好覆盖所有情况。横四不跨切口。
+
+\smallskip
+\noindent 因此在任意 $a+b=h$、$a,b\ge4$ 的切分中，$T_h$ 的每一项目标都包含某个 $C_a$ 或 $C_b$ 的目标。具体坐标是下端 $y=a-1-t$，上端 $y=a+t$。
+\clearpage
+\section{跨界目标怎样只花一手白棋}\label{secrelay}
+
+\begin{lemma}[限制棋盘与忽略多余白子]\label{project}
+如果一个目标族可守，可以只保留其中一部分目标，只在包含这些目标的子棋盘上使用防守。把保留的目标换成包含它们的较大目标也成立。推演中允许白方暂时不落子。
+\end{lemma}
+\begin{proof}
+保留原盘作为虚盘。黑每落一子，就在虚盘登记同一手。如果白的应手在盘外，或实盘上该格已有白子，实盘任选一个空格补走。虚盘要求的白子照常登记。若虚盘允许白停一手，也在实盘补走。由归纳，实盘始终只比虚盘多一些白子，故实盘合法的黑着在虚盘仍然合法，任何保留目标在实盘被黑占满都会使虚盘出现同一失败。棋盘已满时无需补走。
+\end{proof}
+
+\subsection{切分后的两种目标}
+在一次白应结束时，记已占格为 $B,W$。丢弃所有与 $W$ 相交的目标，其余每个目标 $g$ 只需保留空格 $g\setminus B$。称所得集合为余项。把尚需处理的空格分给两个不交的子局 $S,E$。分别选定
+\begin{itemize}
+ \item 内部目标族 $\FF_S,\FF_E$，任何一项都要防止黑棋占满。
+ \item 候选段族 $\PP_S,\PP_E$，允许黑棋占满一侧的候选段，但不能两侧各占满一段。
+\end{itemize}
+只要每个余项包含一个内部目标，或包含某个 $P\cup Q$，其中 $P\in\PP_S$ 且 $Q\in\PP_E$，便足以保护原棋盘。
+
+\begin{lemma}[一次跨界换应]\label{relay}
+给 $S,E$ 各配一个独立的辅助格 $\alpha,\beta$。若以下两族都可守，
+\[
+ \FF_S\cup\{P\cup\{\alpha\}:P\in\PP_S\},\quad
+ \FF_E\cup\{Q\cup\{\beta\}:Q\in\PP_E\},
+\]
+则所有内部目标以及所有 $P\cup Q$ 都可同时守住。每侧只用一个辅助格，候选段数不限。
+\end{lemma}
+\begin{proof}
+平时黑在哪侧落子，白就在哪侧应。若 $S$ 的策略要求白下 $\alpha$，在虚盘中把 $\alpha$ 记为白，同时让另一子局收到一手虚黑 $\beta$，在实盘执行 $E$ 对这手虚黑的应手。若先要求白下 $\beta$，则方向反过来。两辅助格至此都已占用，不会再触发这条规则。
+
+每轮结束时，某一侧如已有一段全黑，该侧辅助格必为白。若为黑，局部目标已成。若为空，黑下一手即可在虚盘取它获胜，违背局部策略对一切黑着的保证。两辅助格只会同空，或一白一黑，故两侧候选段不能同时全黑。内部目标由各自的策略直接保护。黑子不会在白应时消失，所以每轮末的安全性也排除了黑落子瞬间成线。
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[draw=muted!45,minimum width=2.1cm,minimum height=8mm] (a) at (1.25,0){黑走 $S$};
+\node[draw=muted!45,minimum width=3.0cm,minimum height=8mm] (b) at (5.0,0){$S$ 要白占 $\alpha$};
+\node[draw=muted!45,minimum width=3cm,minimum height=8mm] (c) at (9.1,0){$E$ 记黑占 $\beta$};
+\node[draw=sea!55,fill=sea!6,minimum width=3.25cm,minimum height=8mm] (d) at (13.4,0){实盘执行 $E$ 的白应};
+\gotoline{a.east}{b.west}\gotoline{b.east}{c.west}\gotoline{c.east}{d.west}
+\end{tikzpicture}\par
+\small\color{muted}图 3\quad 这一轮仍然只有一手真实的黑棋和一手真实的白棋。
+\end{center}
+\clearpage
+
+\section{先独立证明十三行端块可守}\label{sec13}
+\begin{prop}\label{cap13}
+固定列方向，单端块 $C_{13}$ 从空盘可守。因此 $4\le j\le13$ 时，固定同一端的 $C_j$ 也可守。
+\end{prop}
+\begin{proof}
+先说明要核验的有限断言。$C_{13}$ 有 $52$ 格、$68$ 个目标。格号从 $0$ 到 $51$。每一行中下表列出的数字是白棋所取的\emph{格号}，题头 $x$ 是黑棋的列号，黑棋所取的格号是 $4t+x$。
+\begin{center}
+\small
+\begin{tabular}{c|rrrr@{\qquad\qquad}c|rrrr}
+\toprule
+$t$ & $x=0$&$1$&$2$&$3$& $t$ & $x=0$&$1$&$2$&$3$\\
+\midrule
+0&10&4&5&11&7&8&14&18&14\\
+1&1&\myround{4}&\myround{4}&13&8&14&14&8&14\\
+2&13&13&\myround{1}&1&9&14&8&8&14\\
+3&14&14&13&10&10&8&8&8&8\\
+4&14&14&17&14&11&18&18&18&8\\
+5&14&15&4&8&12&18&17&18&18\\
+6&8&13&14&13&&&&&\\
+\bottomrule
+\end{tabular}\par
+\smallskip
+\small\color{muted}表 1\quad 黑走 $5,6,10$ 时分别应 $4,4,1$，这三处需再看一手。
+\end{center}
+
+其余 $49$ 种首着应完即切分。对这三种特殊首着，各枚举剩余 $50$ 个合法黑着，再给一手白应后切分。白首应在同一首着的所有分支中相同。详细第二手表见附表。于是正好有
+\[
+                      49+3\cdot 50=199
+\]
+个待核验的局面。每个局面所用两套辅助游戏及其对应坐标，都由 \code{plans.json} 的 \code{cap13} 段逐一列出。该段没有引用端块本身。
+
+\tagline{核对每一条余项}
+对每个局面，先核验着法没有重复占格、黑棋没有提前获胜。再把两个子局中的真实格号转换成端块格号，要求二者互不相交且避开历史着法。对原来每一项目标，依次检查是否已被白子击中，是否有内部目标包含在余项内，最后检查是否含有两候选段之并。核验所得分类如下。
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+局面 & 已击中 & 含内部目标 & 需跨界换应 & 合计\\
+\midrule
+$C_{13}$ 的 $199$ 个局面 & $2\,223$ & $11\,275$ & $34$ & $13\,532$\\
+\bottomrule
+\end{tabular}
+\end{center}
+其中 $165$ 个局面直接分成两个独立游戏，其余 $34$ 个各有一项目标由引理~\ref{relay} 保护。每个局面所引的两个有限游戏均可守，见第~\ref{secverify} 节的计算引理。由引理~\ref{relay}，切分后的所有余项可守。由第二手回到首手，再回到空盘，便得到 $C_{13}$ 可守。
+
+对 $4\le j<13$，只保留从切口起的前 $j$ 行，以及完全落在其中的目标。它们恰为 $C_j$。结论由引理~\ref{project} 得到。
+\end{proof}
+
+\tagline{十三行为什么重要}
+将两个 $C_{13}$ 沿切口相接就得到 $T_{26}$ 的防守。要再多一行，我们把未受攻的一侧控制在十三行以内，把另一侧的具体首着作为已知信息。
+\clearpage
+\section{二十七行的首着分类}\label{secopen}
+
+列组内的坐标是 $(x,y)$，$0\le x\le3,\ 0\le y\le26$。左右反射和上下反射保持所有目标。故首着的类型由
+\[
+               r=\min(y,26-y),\qquad c=\min(x,3-x)
+\]
+决定。$r$ 有 $14$ 个值。$c=0$ 表示外列，$c=1$ 表示内列。同一类里，先用反射把黑棋放到表中代表点，再把应手按原变换映回。$r=13$ 时取不颠倒上下的变换即可。
+
+\begin{center}
+\begin{tabular}{c@{\quad}cc@{\quad}c@{\hspace{8mm}}cc@{\quad}c}
+\toprule
+& \multicolumn{3}{c}{外列 $c=0$}&\multicolumn{3}{c}{内列 $c=1$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$r$ & 黑首着 & 白首应 & $a$ & 黑首着 & 白首应 & $a$\\
+\midrule
+$0$ 至 $5$ & $(3,r)$ & $(2,10)$ & 14 & $(1,r)$ & $(2,10)$ & 14\\
+6 & $(0,6)$ & $(0,11)$ & 14 & $(1,6)$ & $(1,9)$ & 14\\
+7 & $(0,7)$ & $(0,11)$ & 14 & $(2,7)$ & $(1,10)$ & 14\\
+8 & $(3,8)$ & $(0,11)$ & 14 & $(2,8)$ & $(2,10)$ & 14\\
+9 & $(3,9)$ & $(0,11)$ & 14 & $(2,9)$ & $(1,9)$ & 14\\
+10& $(0,10)$& $(0,12)$ & 14 & $(2,10)$& $(1,10)$ & 14\\
+11& $(0,11)$& $(0,13)$ & \myround{15} & $(1,11)$& $(1,10)$ & 14\\
+12& $(0,12)$& $(0,14)$ & \myround{16} & \myround{$(2,12)$}& \myround{$(1,13)$} & 14\\
+13& $(3,13)$& $(1,13)$ & 14 & $(2,13)$& $(1,12)$ & 14\\
+\bottomrule
+\end{tabular}\par\smallskip
+\small\color{muted}表 2\quad $a$ 为受攻端的行数。该端在代表坐标下是 $0\le y<a$。
+\end{center}
+
+\tagline{读表举例}
+若实际首着为 $(3,15)$，则 $r=11,c=0$。先上下、左右各反射一次，得到 $(0,11)$。取表中白应 $(0,13)$，映回去是 $(3,13)$。受攻端的十五行映回到实际第 $12$ 至 $26$ 行。另一端只需守十二行。
+
+\tagline{为什么不需要预先给出每个大端块的完整策略}
+表中各行调用的命题取决于黑的落点。例如，选择 $16+11$ 时，受攻端的首黑必在局部编号 $4(16-1-12)+0=12$。我们只需保证从黑 $12$、白 $4$ 以后的局面可守。若先把十六行端块固定好再让黑选点，就会额外承担许多本证明根本不会遇到的开局。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[draw=muted!45,minimum height=8mm,minimum width=2.7cm] (a) at (1.6,0){本组首着};
+\node[draw=muted!45,minimum height=8mm,minimum width=3.2cm] (b) at (5.55,0){反射到表中代表};
+\node[draw=sea!55,fill=sea!5,minimum height=8mm,minimum width=5.7cm] (c) at (11.55,.78){未受攻端\quad $C_{27-a}$，至多十三行};
+\node[draw=muted!45,minimum height=8mm,minimum width=5.7cm] (d) at (11.55,-.78){受攻端\quad 按表应手，核验余项};
+\gotoline{a.east}{b.west}
+\draw[sea,very thick] (b.east)--(7.9,0);
+\draw[sea,very thick,-{Stealth}] (7.9,0)|-(c.west);
+\draw[sea,very thick,-{Stealth}] (7.9,0)|-(d.west);
+\end{tikzpicture}\par
+\small\color{muted}图 4\quad 切口确定后，两端独立推进，先后顺序由黑棋决定。
+\end{center}
+\noindent $27$ 类在首应后即可继续切分。第 $28$ 类 $(2,12)$ 留到下一次黑棋进入受攻端。下两页分别展开一个直接切分和这个例外。
+\clearpage
+\section{两个可以手算的关键局面}\label{examples}
+\subsection{黑走 (1,11)，白走 (1,10)}
+
+此时 $a=14$。把第 $13$ 行编号为 $t=0$，则黑首着为 $9$，白首应为 $13$。在这个端块内进一步把 $0$ 至 $15$ 号格分给子局 $S$，把 $16$ 至 $55$ 号格分给 $E$，历史占格除外。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.78cm,font=\small]
+\fill[sea!8] (0,-4) rectangle (4,0);
+\fill[ink!6] (0,-6) rectangle (4,-4);
+\gridline{0}{-6}{4}{0}
+\draw[sea,line width=1.2pt] (-.18,-4)--(4.18,-4);
+\draw[rust,line width=2.8pt] (.5,-1.5)--(3.5,-4.5);
+\foreach \y in {0,...,5}{
+  \pgfmathtruncatemacro{\yy}{13-\y}
+  \node[left,text=muted] at (-.18,-\y-.5) {$y=\yy$};
+  \foreach \x in {0,...,3}{
+    \pgfmathtruncatemacro{\i}{4*\y+\x}
+    \ifnum\i=9 \darkstone{\x+.5}{-\y-.5}\node[text=white]at (\x+.5,-\y-.5){\i};
+    \else\ifnum\i=13\filldraw[fill=white,draw=ink,line width=.9pt] (\x+.5,-\y-.5) circle (.31);\node at (\x+.5,-\y-.5){\i};
+    \else\node[fill=white,inner sep=1pt]at (\x+.5,-\y-.5){\i};\fi\fi
+  }
+}
+\node[text=sea] at (4.55,-2) {$S$};
+\node[text=ink] at (4.55,-5) {$E$};
+\node[anchor=west,text=muted] at (5.5,-.45) {原斜四};
+\node[anchor=west] at (8.2,-.45) {$\{4,9,14,19\}$};
+\node[anchor=west,text=muted] at (5.5,-1.45) {去掉黑格};
+\node[anchor=west] at (8.2,-1.45) {$\{4,14,19\}$};
+\node[anchor=west,text=muted] at (5.5,-2.45) {$S$ 的任务};
+\node[anchor=west] at (8.2,-2.45) {$\{4,14,\alpha\}$};
+\node[anchor=west,text=muted] at (5.5,-3.45) {$E$ 的任务};
+\node[anchor=west] at (8.2,-3.45) {$\{19,\beta\}$};
+\draw[muted!45] (5.55,-4)--(12,-4);
+\node[anchor=west,text=sea] at (5.5,-4.75) {若黑先取 $19$，白在 $E$ 虚占 $\beta$。};
+\node[anchor=west,text=sea] at (5.5,-5.7) {让 $S$ 接收虚黑 $\alpha$，实盘应在 $S$。};
+\end{tikzpicture}\par
+\small\color{muted}图 5\quad 只画出靠切口的六行。原斜四还缺三格，右侧只剩一个候选格。
+\end{center}
+
+若把 $\{19\}$ 单独交给 $E$ 防守，黑下一手就能占满它。引理~\ref{relay} 允许 $E$ 放行这一个点，条件是让 $S$ 接替剩余任务。反过来，若 $S$ 的策略先要白占 $\alpha$，$E$ 收到黑 $\beta$，若 $19$ 仍空就必须立即取它。若辅助格先前已被使用，则相应一侧已经承担了剩余任务。
+
+\tagline{怎样检查图中没有漏掉别的目标}
+$C_{14}$ 有 $75$ 项。白占 $13$ 后，$8$ 项被直接击中。下面是 $S$ 的全部 $11$ 个内部目标，另加图中的一项辅助目标就得到 \code{small.goals} 从零计的第 $4$ 项。
+\[
+\begin{array}{lll}
+\{0,1,2,3\} & \{1,4\} & \{4,5,6,7\}\\
+\{2,5,8\} & \{1,6,11\} & \{8,10,11\}\\
+\{3,6,12\} & \{0,4,8,12\} & \{2,6,10,14\}\\
+\{0,5,10,15\} & \{3,7,11,15\}. &
+\end{array}
+\]
+$E$ 的 $43$ 个内部目标和一项辅助目标见 \code{e4b9i0.goals}。其中实格编号加 $16$ 即为图中的编号，辅助格另计。逐项比较得到 $66$ 项余下目标含有内部目标，剩余一项正是图 5 的斜四。总数 $8+66+1=75$。
+\clearpage
+\subsection{唯一需要第二张应手表的开局}
+
+黑走 $(2,12)$，白走 $(1,13)$。仍用 $a=14$，即端块内黑 $6$、白 $1$。本侧还剩 $54$ 个空格。黑棋若去另一端，就在另一端按命题~\ref{cap13} 应手。若去另一列组，就按那个组的规则下。下表仅在黑棋下一次回到本侧时使用。
+
+\begin{center}
+\begin{tabular}{c|rrrr@{\qquad\qquad}c|rrrr}
+\toprule
+$t$ & $x=0$&$1$&$2$&$3$& $t$ & $x=0$&$1$&$2$&$3$\\
+\midrule
+0&14&--&8&11&7&8&17&18&14\\
+1&14&13&--&13&8&13&14&13&14\\
+2&5&14&13&8&9&13&14&13&14\\
+3&14&14&13&14&10&13&14&13&14\\
+4&17&\myround{14}&17&14&11&13&14&13&14\\
+5&14&\myround{14}&\myround{14}&8&12&13&14&13&14\\
+6&8&\myround{14}&25&14&13&13&14&13&14\\
+\bottomrule
+\end{tabular}\par\smallskip
+\small\color{muted}表 3\quad 若黑第二次在本侧走 $4t+x$，白应表中格号。横杠为已占格。
+\end{center}
+
+\tagline{四个较难的分支}
+$17,21,22,25$ 都应 $14$。例如第二着为 $(1,8)$，编号 $21$，白应 $(2,10)$。这四个分支逐个另建证书，记录在 \code{hard} 批中。其余 $50$ 个分支复用已有子局，在另一侧各配一张新表，记录在 \code{bridges} 批中。
+
+\tagline{一对辅助格同时处理四条线}
+黑第二次在本侧落 $26$，白应 $25$。这次的历史为 $B=\{6,26\},W=\{1,25\}$。原来的 $75$ 项中，$14$ 项已被白击中，$57$ 项可由内部目标保护。还剩下
+\[
+\begin{array}{l@{\quad}l}
+\text{斜四} & \{16,21,26,31\},\\
+\text{竖七} & \{7,11,15,19,23,27,31\},\\
+            & \{11,15,19,23,27,31,35\},\\
+            & \{15,19,23,27,31,35,39\}.
+\end{array}
+\]
+在切口另一边，它们都经过 $31$。去掉已占黑格以后，第一项含有 $\{16,21\}\cup\{31\}$，后三项都含有 $\{15,19,23,27\}\cup\{31\}$。所以左侧可以用同一个 $\alpha$ 接到两个不同的候选段，另一侧只需保护 $\{31,\beta\}$。实际记录中还保留了两个包含较短候选段的较长候选段，删去它们不影响防守。
+
+\secbox{\textbf{\color{sea}数清全部分支}\quad
+从表 2 出发，直接切分的 $27$ 类加上本页的 $54$ 个分支，共 $81$ 个局面。在这 $81$ 个局面中，$71$ 个不需跨界换应，$7$ 个各剩一项目标，$2$ 个各剩两项，$1$ 个剩四项。合计 $15$ 项由引理~\ref{relay} 保护。}
+\clearpage
+\section{从分类到任意黑着}
+
+\begin{prop}\label{local27}
+四列二十七行游戏 $T_{27}$ 从空盘可守。
+\end{prop}
+\begin{proof}
+把表 2 确定的受攻端放在下方。由于 $a\in\{14,15,16\}$，未受攻端的高度为 $13,12,11$ 之一。对它应用命题~\ref{cap13}。
+
+受攻端按表 2 执行。若为特殊开局，则按表 3 等到本侧第二次出现黑棋再切分。若黑始终不再来本侧，首应后的局面一直安全。对切分时的全部局面，用第~\ref{sec13} 节相同的检查得到下表。每次所引子局或者是命题~\ref{cap13} 的限制，或者由第~\ref{secverify} 节的计算引理保证可守。
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+局面 & 已击中 & 含内部目标 & 需跨界换应 & 合计\\
+\midrule
+受攻端 $81$ 个局面 & $858$ & $5\,223$ & $15$ & $6\,096$\\
+\bottomrule
+\end{tabular}
+\end{center}
+这里总数也可直接算出，$79$ 个局面的高度为十四，其余两个高度为十五和十六，故总数为 $79\cdot75+82+89$。由引理~\ref{relay} 可同时防住每个局面的全部余项。两个端块的响应互不占用对方的格子。由第~\ref{secgeom} 节的几何包含关系，整个 $T_{27}$ 可守。
+\end{proof}
+
+\begin{proof}[定理~\ref{main} 的证明]
+把命题~\ref{local27} 代入引理~\ref{strip}，后手便有不败策略。先手也可以先任下一子，再把对手每一手看成进攻，自己执行同一套防守。若该防守希望落在己方已有的棋子上，按照引理~\ref{project} 补走。多出的己子不会帮助对手成七。因此双方都能避免落败，普通规则下博弈值为和。较矮条带和有限矩形的结论由限制棋盘得到。
+\end{proof}
+
+\tagline{形式核对与计数}
+$28$ 个代表中，$26$ 类的轨道各有四点，第 $13$ 行的两类各有两点，合计 $26\cdot4+2\cdot2=108$。特殊类的轨道有四点，展开成 $104+4\cdot54=320$ 个局部历史。独立核对采用真实坐标，把每条线移到起始列的四个剩余类上。横七有 $4\cdot27$ 类，竖七和两向斜七各有 $4\cdot21$ 类，共 $360$ 类。它们的后续黑着不受限制。
+
+\tagline{对配对时限的一个直接推论}
+令 $d(h)$ 表示白方保证进入保护配对局面所需的最少轮数。一组保护配对是若干不交的空格对，使每个活目标都包含其中一对。在 $T_{27}$ 进行 $52$ 轮后至多余四个空格。若尚有活目标，在下页的推理中可以逐项检查它们已有保护配对。因此 $d(27)\le52$。这个粗界来自可守性，未给出最佳时限，也不意味着整个无限条带能在五十二轮后换成统一配对。
+\clearpage
+
+\section{怎样检验一组切法还能推多高}\label{poly}
+
+\subsection{先补上四个空格的论证}
+任一可守的局面在轮到黑走时，不会有只剩零格或一格的活目标。若两个不同的二格余项相交，黑抢交点后会留下两处不同的必应点，故它们也不能出现。现在只剩四个空格，把所有二格余项先配对。这些对互不相交。若恰有一对，把余下两格配成一对。若一对也没有，则任意分成两对。任一至少三格的余项总含一整对。若空格数不足四且存在三格余项，任取其中一对或保留已指定的一对即可。于是前页的上界成立。对 $7\le h\le27$，由四列块的限制和同一论证有 $d(h)\le 2h-2$。
+
+\subsection{首着覆盖的系数判据}
+
+令 $p$ 是已经无条件守住的端块高度。把有限张首应表压缩成三元组 $(a,r,c)$。其含义是，在受攻端高 $a$、黑距本端外边缘 $r$ 行、列型为 $c$ 时，白能防守这个指定开局。只要另一端的高度在 $[4,p]$ 内，就可以用这张表。对希望达到的高度 $h$ 定义
+\[
+ R_c(h)=\{r:(a,r,c)\text{ 已收录，且 }4\le h-a\le p\},\qquad
+ U_{c,h}(z)=\sum_{\substack{0\le r<h\\r\notin R_c(h)}}z^r .
+\]
+\begin{prop}
+只准从上、下两端选取上述切法时，没有被这组表覆盖的首着格数为
+\[
+                 N_h=2[z^{h-1}]\bigl(U_{0,h}(z)^2+U_{1,h}(z)^2\bigr).
+\]
+特别地，$N_h=0$ 足以推出 $T_h$ 可守。
+\end{prop}
+\begin{proof}
+在第 $y$ 行，从下往上量距为 $y$，从上往下量距为 $h-1-y$。两种切法都用不上，恰好对应这两个指数都出现在 $U_{c,h}$ 中。平方后取 $z^{h-1}$ 的系数计算有序对，因此中间行也恰好只计一次。每类列有两列，所以乘二。
+\end{proof}
+
+\tagline{只使用表 2 会怎样}
+取 $p=13$。在 $h=27$ 时两种列型都覆盖距边界 $0$ 到 $13$ 的所有行。到了 $28$ 行，表中仅剩两种外列切法适用，共覆盖八个首着格。在 $29$ 行时只剩一种。$h\ge30$ 时受攻端最多十六行，另一端至少十四行，已超出这组切法。由此得到
+\[
+           \sum_{h\ge27}N_h z^h
+           =104z^{28}+112z^{29}+4z^{30}\frac{30-29z}{(1-z)^2}.
+\]
+这里数的是指定表还缺多少首着。要推高到二十八行，可以扩充首应表，也可以改进 $p$。若能无条件守住 $C_{14}$，两端各十四行就足够。
+\clearpage
+\section{有限子局的策略证书}\label{secverify}
+
+\begin{lemma}[有限计算]\label{finite}
+随文 \code{Witness.lean} 的 \code{bases} 从十三份目标清单中读取 $489$ 项有限游戏。各项均可守。
+\end{lemma}
+
+\begin{proof}
+说明证书语义，再列核验结果。对一族余项 $\FF$，黑取 $u$、白取 $v$ 之后的子问题是
+\[
+          \FF_{u,v}=\{e\setminus\{u\}:e\in\FF,\ v\notin e\}.
+\]
+每条余项只含空格。黑取后若有空余项，已经失败。白应后若余项只剩一格，黑下一手即可获胜。若存在二格余项 $\{u,v\}$，黑取 $u$ 时白必须取 $v$。核验器对每一项都执行这些检查。若黑在没有活目标涉及的格子落子，本地状态可以不变。
+
+\subsection{哪些黑着可以由另一手代表}
+
+令 $I(x)=\{e\in\FF:x\in e\}$。若 $I(x)\subseteq I(y)$，只需验证黑走 $y$ 的分支。具体地，实盘黑走 $x$，虚盘黑走 $y$。交换 $x,y$ 两个名字，把虚盘的白应以及余下策略照搬回实盘。
+
+为说明这一点，取实盘中没有被白应击中的目标 $e$。它只可能同时含 $x,y$，同时不含，或仅含 $y$。前两种情形中虚盘余项换回后与实盘余项相同。最后一种情形中，若虚盘白应为 $x$，实盘就已取 $y$，与选取 $e$ 的条件矛盾。因此虚盘也保留了 $e$，换回后得到更小的余项 $e\setminus\{y\}$，仍足以保护它。核验器为每个略去的活格找到一个已核验的代表，并直接检查上述包含关系。
+
+\subsection{怎样在局部结束递归}
+
+第一，若某目标包含另一目标，保留较小者足够。第二，选取若干互不相交的空格对，凡包含其中一整对的目标，均可从待处理族中移去。同时把预留的全部格子从未移走的目标中划掉。以后黑碰到预留对时白取该对的另一端。其余目标在删格后更难守，若递归证明成功便足够。删格若产生零格或一格目标，该分支不能通过。
+
+第三，可用二分匹配一次预留多对。将每个目标复制为两个需求点，以它的格子为邻点。由未匹配需求点沿交错路得到内部格集 $A$。核验器逐项检查每个不包含于 $A$ 的目标在 $A$ 外确有两个属于它且不被其它目标使用的指派格。其余目标都在 $A$ 中，可以独立递归。正确性只用到已核对的指派，匹配器无需给出最优性保证。
+
+若全部目标均已处理，白方获证。若仍有目标，则对每个代表黑着，按证书读出一个合法白应，生成上式所列的子问题。每次真实递归至少从活格中删掉黑白两格，因此沿一条路径必然终止。
+\clearpage
+
+\subsection{证书如何复用已经证明的局面}
+
+一条通过的局部记录等价于一个白方策略。在同一局面上须覆盖全部代表黑着，白方只需给出一个成功应手。复用以前的记录时，先给所有活格重新编号，再对目标列表排序。只有重编号后整个列表逐项相同，才允许复用。散列值只决定到哪里找旧记录。
+
+两种文件格式采用相同的数学准则。\code{checkgraph.cpp} 读取逐节点给定的应手。\code{verify.cpp} 还允许跳过搜索时放弃的尝试。标记 $255$ 表示该尝试未完成，不能用作结论，也不能把其根节点放入已证表。其内部已经独立证完的子树仍可使用。只有每一个代表黑着都找到合法且成功的分支时，当前节点才记为通过。根节点未通过、提前读到文件尾或出现多余数据都会使核验失败。
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+批名 & 条目 & 最多活格 & 已证决策节点 & 代表黑着分支\\
+\midrule
+\code{front13} & $96$ & $37$ & $9\,731\,187$ & $146\,671\,374$\\
+\code{reply13} & $300$ & $37$ & $9\,046\,166$ & $141\,863\,618$\\
+\code{last13} & $2$ & $39$ & $3\,743\,732$ & $58\,968\,322$\\
+\code{small} & $11$ & $18$ & $686$ & $6\,194$\\
+\code{e5b18} & $1$ & $36$ & $531\,752$ & $8\,233\,341$\\
+\code{two} & $1$ & $40$ & $10\,860\,552$ & $172\,117\,260$\\
+\code{e4b9i0} & $1$ & $41$ & $10\,017\,427$ & $157\,351\,812$\\
+\code{joints} & $3$ & $40$ & $5\,715\,659$ & $89\,377\,661$\\
+\code{low} & $10$ & $39$ & $29\,424\,719$ & $461\,327\,200$\\
+\code{five} & $2$ & $39$ & $8\,178\,037$ & $124\,192\,528$\\
+\code{near} & $4$ & $39$ & $18\,512\,670$ & $287\,318\,385$\\
+\code{bridges} & $50$ & $25$ & $1\,308$ & $14\,322$\\
+\code{hard} & $8$ & $39$ & $4\,606\,363$ & $71\,923\,853$\\
+\midrule
+合计或最大值 & $489$ & $41$ & $110\,370\,258$ & $1\,719\,365\,870$\\
+\bottomrule
+\end{tabular}\par
+\smallskip
+\small\color{muted}表 4\quad 活格含用到的辅助格。节点数和分支数按回放时实际处理的记录累计。
+\end{center}
+
+这些条目中有些重复调用相同的游戏。按原格号的目标列表完全一致去重，有 $309$ 张表。表中的节点数也允许重复计入同构局面。每份回放从相应的目标清单出发，检查所有根节点均通过并恰好读完整份证书。由以上各条保真规则，依完成顺序作归纳，得到引理。
+\end{proof}
+
+\tagline{怎样把清单中的数字变回集合}
+每行首数是目标个数，其后每个非负整数表示一个集合，第 $i$ 个二进制位为一就收入 $i$。例如 $18=2^1+2^4$ 表示 $\{1,4\}$。复用子局时，允许平移或反射格号，并只保留完全落在当前空格上的目标。越界目标整体丢弃，不能把其中的越界格删掉后当成已证的短目标。
+\clearpage
+\section{如何独立核验}\label{verify}
+
+\tagline{第一层\quad 开局和坐标}
+从随文文件所在目录运行 \code{python -B check.py --hash}。程序会比对 SHA-256 清单。随后 \code{geometry.py} 从四种方向生成目标，逐项核对余项覆盖。\code{review.py} 改用平面格点集合独立构造目标，在所有反射后的坐标上检查，并核对首应表 \code{openings.csv}。这两项核验无需调用求解程序。
+
+\tagline{第二层\quad 由有限结论推出无限条带结论}
+运行 \code{python -B check.py --lean}，需要 Lean 4.34.0-rc2，无需 Mathlib。最终定理 \code{StripBook.ordinary27} 的命题为
+\[
+          \texttt{All bases}\ \Longrightarrow\ \texttt{RealDefense}.
+\]
+左边是表 4 各有限游戏可守，右边是 $\ZZ\times\{0,\ldots,26\}$ 上存在一个安全局面族。它包含空盘，对每个合法黑着都存在保持安全的白应，实盘仍有空位时须落子。黑落子后已成线的情况会在轮末继续存在，故不会遗漏黑先胜。
+
+\begin{center}\small
+\begin{tabular}{@{}lp{10cm}@{}}
+\toprule
+文件 & 验证内容\\
+\midrule
+\code{Relay.lean} & 一对辅助格的换应、限制棋盘、同时防守任意多个列组、取消虚盘停着。\\
+\code{First.lean} & 子局的部分单射映射、首着以后转入余项的合法性。\\
+\code{Cut.lean} & 两个子局各自的硬性任务和候选段能否推出原目标可守。\\
+\code{Book.lean} & 逐步引用已证局面的规则，以及由行数生成实际四列目标的定义。\\
+\code{StripGeometry.lean} & 整数坐标下的切口几何和四列组对真实七连的覆盖。\\
+\code{Plane.lean} & 从 $T_{27}$ 的策略构造整条条带的安全局面族。\\
+\code{Witness.lean} & 读入实际目标清单及切分数据，给出上述最终蕴含命题。\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \code{cuts.dat} 有 $388=199+81+108$ 次切分核验和六张应手表。六张表分别处理 $C_{13}$ 的三个特殊开局、$C_{13}$ 空盘、受攻端的唯一特殊开局及 $T_{27}$ 空盘。Lean 直接核验这些步骤的合法性。Python 负责写出数据，不能通过修改数据改变 Lean 中预先定义的 $T_{27}$。有限表的判定使用 \code{native_decide}，信任范围包括 Lean 编译器及原生执行环境。
+
+\tagline{第三层\quad 验证上式的前提}
+运行 \code{python -B check.py --full}，需 Python 3.10 或以上及支持 C++17 的 GCC 或 Clang。可先用 \code{--smoke} 复验小样本及四组故意损坏的数据。完整的 C++ 回放承担计算引理~\ref{finite}，这一环节未由 Lean 内核逐分支核验。相应的 \code{.out} 记录可用来核对结果，单独读取记录不能代替回放。
+\clearpage
+
+\section*{附表\quad 十三行端块的第二次应手}
+
+表 1 未直接切分的三个开局分别为黑 $5$ 白 $4$、黑 $6$ 白 $4$、黑 $10$ 白 $1$。下表给出第二手。先找到黑棋的局部行 $t$，再按对应开局和列号 $x$ 查得白棋的应手格号。每组中有两个已占格。
+
+\begin{center}\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{c|rrrr|rrrr|rrrr}
+\toprule
+&\multicolumn{4}{c|}{$5\to4$}&\multicolumn{4}{c|}{$6\to4$}&\multicolumn{4}{c}{$10\to1$}\\
+$t$ & $0$ & $1$ & $2$ & $3$ & $0$ & $1$ & $2$ & $3$ & $0$ & $1$ & $2$ & $3$\\
+\midrule
+0 & 10 & 11 & 8 & 11 & 11 & 11 & 11 & 11 & 18 & -- & 14 & 11\\
+1 & -- & -- & 11 & 16 & -- & 11 & -- & 16 & 14 & 13 & 14 & 13\\
+2 & 2 & 13 & 11 & 8 & 11 & 11 & 14 & 1 & 13 & 14 & -- & 13\\
+3 & 13 & 11 & 13 & 10 & 11 & 10 & 13 & 11 & 14 & 16 & 13 & 13\\
+4 & 8 & 8 & 8 & 17 & 14 & 14 & 14 & 17 & 13 & 18 & 17 & 13\\
+5 & 8 & 13 & 10 & 13 & 14 & 14 & 14 & 14 & 13 & 13 & 13 & 13\\
+6 & 8 & 10 & 10 & 8 & 14 & 14 & 14 & 11 & 13 & 13 & 13 & 13\\
+7 & 8 & 8 & 8 & 8 & 14 & 14 & 14 & 14 & 13 & 13 & 13 & 13\\
+8 & 8 & 8 & 8 & 8 & 11 & 14 & 11 & 14 & 13 & 13 & 13 & 13\\
+9 & 8 & 8 & 8 & 17 & 18 & 11 & 11 & 17 & 15 & 13 & 13 & 13\\
+10 & 17 & 17 & 8 & 17 & 17 & 18 & 11 & 17 & 15 & 15 & 18 & 18\\
+11 & 17 & 17 & 17 & 17 & 17 & 18 & 17 & 17 & 15 & 15 & 15 & 15\\
+12 & 17 & 17 & 17 & 17 & 17 & 17 & 18 & 17 & 15 & 17 & 18 & 15\\
+\bottomrule
+\end{tabular}\par\smallskip
+\small\color{muted}附表\quad 每组包含 $50$ 个应手。与上文一样，格号等于 $4t+x$。
+\end{center}
+
+\sublead{与已有工作的关系}
+Czifra 等~\cite{czifra} 在第 III 节给出了分块和加强边界的思路。在猜想 III.2 之后，他们报告了一个单端半无限辅助局的结果，进攻方限于前十三列。旋转坐标并限制到相应的有限区域后，这个报告支持两个十三行端块的拼接。该文关于 $n\le14$ 的进攻方获胜结论适用于两端都加强的有限辅助局。这里的 $C_s$ 仅有一端加强。
+
+综合稿~\cite{base} 讨论了保护配对、时限和接缝问题。早期的二十七行局部分支分析固定了第一手黑白着法。本文从任意首黑开始，另选白应，不需要延续原来的指定白应。第~\ref{sec13} 节重建了单端十三行的有限证明，表 2 和表 3 给出增加一行所需的策略。这里没有得到全平面的结论，也未断言二十七是可守高度的最大值。
+
+\tagline{工作说明}
+曹敦行提出最初的配对防守方法和分块拼接的研究方向，并提出按首着分类推进二十七行问题。李治贤参与的既有联合研究见文献~\cite{base}。本篇的扩展推导、策略搜索、程序与形式化核验及文字整理使用了 OpenAI Codex 辅助。本篇作为项目研究补篇单列，供进一步复核。
+
+\begin{thebibliography}{2}\small
+\bibitem{czifra} D. Czifra, E. Csóka, Z. Zombori, G. Makay.
+\emph{Towards solving the 7-in-a-row game}. IEEE Conference on Games, 2021, §III.
+\href{https://arxiv.org/html/2107.05363v1#S3}{arXiv:2107.05363v1}.
+\bibitem{base} 曹敦行、李治贤．一般连珠博弈的保护配对与防守时限．
+\href{https://github.com/huaxiin/huaxin_math_lab/tree/218b922e08da1086e6b45b8174a08f735627330f}{项目版本 218b922}，2026．
+\end{thebibliography}
+\end{document}
+
