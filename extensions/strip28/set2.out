@@ -1,0 +1,13 @@
+OK 1 k=6 q=7 nodes=90 branches=719
+OK 2 k=18 q=19 nodes=2845541 branches=45366991
+OK 3 k=6 q=7 nodes=2845566 branches=45367251
+OK 4 k=18 q=19 nodes=7285462 branches=114255736
+OK 5 k=6 q=7 nodes=7285488 branches=114256017
+OK 6 k=18 q=19 nodes=9526869 branches=149367079
+OK 7 k=7 q=8 nodes=9526892 branches=149367334
+OK 8 k=18 q=19 nodes=12982979 branches=203826050
+OK 9 k=6 q=7 nodes=12982991 branches=203826168
+OK 10 k=19 q=20 nodes=17262225 branches=274496096
+OK 11 k=6 q=7 nodes=17262253 branches=274496363
+OK 12 k=19 q=20 nodes=23294824 branches=370674509
+PASS roots=12 nodes=23294824 black=370674509 forced=38597926 references=102078533 leaves=245690239 bytes=497035548 incomplete=199535 steps=371263119
