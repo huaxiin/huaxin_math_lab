@@ -1,0 +1,406 @@
+% !TeX program = xelatex
+\documentclass[UTF8,11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[left=25mm,right=25mm,top=23mm,bottom=24mm,headheight=16pt,headsep=6mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,fancyhdr,needspace}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!45!black,urlcolor=teal!55!black,citecolor=black]{hyperref}
+\definecolor{sea}{RGB}{0,104,95}
+\definecolor{ink}{RGB}{24,50,68}
+\definecolor{muted}{RGB}{77,97,110}
+\definecolor{rust}{RGB}{153,68,24}
+\ctexset{section={format=\large\bfseries\color{ink},beforeskip=2.0ex,afterskip=.65ex},
+subsection={format=\normalsize\bfseries\color{sea},beforeskip=1.5ex,afterskip=.4ex}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}七子棋的单行拼接}
+\fancyhead[R]{\small\color{muted}一个传递点下的充要条件}
+\fancyfoot[L]{\footnotesize\color{muted}七子棋研究笔记\quad 2026 年 12 月}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\tagline}[1]{\par\smallskip\noindent\textbf{\color{sea}#1}\quad}
+\newcommand{\Iv}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ep}{e_{\mathrm{per}}}
+\newcommand{\dpb}{d_{\mathrm{per}}}
+\newcommand{\limin}{\liminf_{h\to\infty}}
+\newtheoremstyle{myplain}{6pt}{5pt}{\normalfont}{}{\bfseries\color{ink}}{．}{.4em}{}
+\theoremstyle{myplain}
+\newtheorem{theorem}{定理}
+\newtheorem{prop}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\renewcommand{\proofname}{证明}
+\hypersetup{pdftitle={七子棋的单行拼接与端块的充要条件}}
+\urlstyle{same}
+\linespread{1.36}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\capb}[1]{C_{#1}}
+\newcommand{\secbox}[1]{\par\smallskip\noindent\colorbox{sea!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{3pt}#1\vspace{3pt}}}\par\smallskip}
+\newcommand{\darkstone}[2]{\filldraw[fill=ink,draw=ink] (#1,#2) circle (.23);}
+\newcommand{\lightstone}[2]{\filldraw[fill=white,draw=ink,line width=.95pt] (#1,#2) circle (.23);}
+\newcommand{\gotoline}[2]{\draw[very thick,sea,-{Stealth[length=1.9mm]}] (#1)--(#2);}
+\newcommand{\gridline}[4]{\draw[step=1,muted!35,thin] (#1,#2) grid (#3,#4);}
+\newcommand{\sublead}[1]{\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\myround}[1]{\textbf{\color{sea}#1}}
+\newcommand{\diagramlabel}[1]{\par\smallskip{\small\color{muted}#1}\par}
+\newcommand{\arrowcell}[1]{\textcolor{rust}{\bfseries #1}}
+\newcommand{\mode}[2]{P_{#1#2}}
+\newcommand{\lowerg}{\mathsf{F}}
+\newcommand{\upperg}{\mathsf{G}}
+\newcommand{\rowg}{\mathsf{H}}
+\newcommand{\dd}{\delta}
+\newcommand{\coll}{\mathscr}
+\newcommand{\pr}[1]{\langle #1\rangle}
+\begin{document}
+\noindent{\small\bfseries\color{sea}七子棋研究笔记\hfill 组合博弈与形式化证明}\par\medskip
+\noindent{\LARGE\bfseries\color{ink}七子棋的单行拼接与端块的充要条件}\par
+\medskip
+\noindent{\large 在两块之间插入一行，最少要守住什么？}\par
+\noindent{\color{sea}\rule{\linewidth}{1pt}}\par\smallskip
+\noindent\textbf{摘要}\quad
+在普通七子棋的四列分块中，我们研究怎样把一行新格子分给上下两个端块。
+每个端块接收一个新格子并保护八个短目标。新行剩下的两格相互配对。
+这给出一个对任意高度都成立的充分条件。反过来，若上下各只允许一个传递点，并要求每条跨缝目标按第~\ref{sec:model} 节的规则获得保护，那么这八个短目标在左右镜像意义下也是必需的。该分类只需在两端分别加入五行的内部目标，减至四行就会出现反例。我们还给出这一拼法的精确高度判据。证明由 Lean 4 内核检查。
+
+\begin{center}
+\begin{tikzpicture}[x=.83cm,y=.57cm,font=\small]
+\fill[sea!10] (0,-4) rectangle (4,0);
+\fill[rust!10] (0,1) rectangle (4,5);
+\fill[sea!23] (1,0) rectangle (2,1);
+\fill[rust!22] (2,0) rectangle (3,1);
+\fill[ink!10] (0,0) rectangle (1,1);
+\fill[ink!10] (3,0) rectangle (4,1);
+\gridline{0}{-4}{4}{5}
+\draw[thick,ink] (0,-4) rectangle (4,5);
+\draw[sea,very thick] (0,0)--(1,0)--(1,1)--(2,1)--(2,0)--(4,0);
+\draw[rust,very thick] (0,1)--(2,1)--(2,0)--(3,0)--(3,1)--(4,1);
+\foreach \j in {0,1,2,3} {\node[above,text=muted] at (\j+.5,5){\j};}
+\node[text=sea] at (1.5,.5){$\dd$};
+\node[text=rust] at (2.5,.5){$\dd'$};
+\foreach \x in {.5,3.5}{\fill[ink](\x,.5)circle[radius=.093cm];}
+\draw[ink,thick,densely dashed] (.5,.5) to[bend right=40] (3.5,.5);
+\node[left,text=rust,align=right] at (-.1,3){上块\\$n$ 行};
+\node[left,text=sea,align=right] at (-.1,-2){下块\\$m$ 行};
+\node[left,text=ink] at (-.1,.5){新行};
+\draw[muted] (4.3,3)--(5,3);
+\draw[muted] (4.3,.5)--(5,.5);
+\draw[muted] (4.3,-2)--(5,-2);
+\node[right,text=rust] at (5.1,3){上块接收第 2 列，左右翻转};
+\node[right,text=ink] at (5.1,.5){第 0 列与第 3 列固定配对};
+\node[right,text=sea] at (5.1,-2){下块接收第 1 列};
+\end{tikzpicture}
+\diagramlabel{图 1\quad 两个端块各多管一格。三部分互不重叠。图中各画出靠近新行的四行。}
+\end{center}
+
+\begin{theorem}[加一行]\label{t:add}
+设 $m,n\ge6$。若第~\ref{sec:short} 节定义的端块 $J_m,J_n$ 均可守，白就能守住四列块 $T_{m+1+n}$，因而能在所有 $1\le h\le m+1+n$ 的普通 $h\times\infty$ 条带上阻止黑方成七。
+\end{theorem}
+\begin{theorem}[限定规则下的逆命题]\label{t:iff}
+设 $m,n\ge6$。在第~\ref{sec:model} 节的覆盖规则下，存在单行拼接方案，当且仅当 $J_m$ 与 $J_n$ 均可守。
+\end{theorem}
+
+\secbox{\textbf{对二十九行的含义}\quad 取 $m=n=14$，只需解决一个有 57 格的有限博弈 $J_{14}$。已有的 $C_{14}$ 证书针对另一组目标。本文尚未给出 $J_{14}$ 可守的证明，也未排除其他拼法。}
+
+\tagline{阅读顺序}
+只关心如何防守，可先看图 1、图 2 和第 2 节的两张表。想知道能否换一种分配来减轻端块任务，再看第 3 至第 6 节。第 7 节给出高度判据及其与全平面问题的关系。
+
+\newpage
+\section{四列块和八个短目标}\label{sec:short}
+黑先白后，每次占一个空格。给定目标族，只要黑占满其中任何一个目标就获胜。白的任务是阻止这一事件。称白有这种策略的目标族\textbf{可守}。在辅助博弈中允许白停着。若实盘必须落子，白可补下任意空格。以后虚盘仍按原策略进行，若指定应手已为白子，就再补一手。实盘上白子只会增多。
+
+\subsection{普通七连怎样变成四列目标}
+把条带从左到右分成宽为四列的互不相交的块。$T_n$ 的目标是块内所有横四、两向斜四和竖七。连续七列必含一个完整的四列块，故每条横七或斜七都包含相应的四格目标。竖七完全落在一个块内。黑下在哪一块，白就运行该块的策略。黑可在各块之间任意换手。此类四列分块与端部加强的背景见~\cite{czifra,prev}。
+
+\subsection{只多一格的端块}
+将靠近新行的完整一行记为 $t=0$，向块内依次取 $t=1,\dots,n-1$。局部列号 $x$ 从 $0$ 到 $3$。为缩短记号，把格 $(x,t)$ 记为 $x+4t$，把额外格 $(1,-1)$ 记为 $\dd$。令 $V_x(k)=\{x,x+4,\dots,x+4(k-1)\}$。
+
+\begin{center}
+\begin{tikzpicture}[x=.83cm,y=.70cm,font=\small]
+\fill[sea!7] (0,-5) rectangle (4,0);
+\fill[sea!22] (1,0) rectangle (2,1);
+\gridline{0}{-5}{4}{0}
+\draw[sea,thick] (0,-5)--(0,0)--(1,0)--(1,1)--(2,1)--(2,0)--(4,0)--(4,-5)--cycle;
+\node[text=sea] at (1.5,.5){$\dd$};
+\foreach \t in {0,...,4}{
+  \node[left,text=muted] at (-.2,-\t-.5){$t=\t$};
+  \foreach \x in {0,...,3}{\pgfmathtruncatemacro{\v}{4*\t+\x}
+   \node[text=ink] at (\x+.5,-\t-.5){\v};}}
+\node[right,anchor=west] at (5.1,-2){\begin{minipage}{8.6cm}
+{\color{sea}\bfseries 三个竖向目标}\par
+$V_0(3),\quad V_2(5),\quad V_3(4)$\par\smallskip
+{\color{sea}\bfseries 三个斜向目标}\par
+$L=\{1,4\},\ A=\{2,5,8\},\ B=\{1,6,11\}$\par\smallskip
+{\color{sea}\bfseries 两个经过新格的目标}\par
+$U=\{\dd,1,5\},\quad D=\{\dd,2,7\}$
+\end{minipage}};
+\end{tikzpicture}
+\diagramlabel{图 2\quad $J_n$ 在 $T_n$ 之外要保护的全部目标。第 1 列没有另加纯竖向目标。}
+\end{center}
+
+这里的 $J_n$ 指 $T_n$ 的全部目标加上图 2 中的八项。上块使用关于竖直中线的镜像，故其局部第 1 列在实盘的第 2 列。上下两个端块的局部行号都由新行向外增加。
+
+\subsection{为什么原来的端块不能直接代用}
+原端块 $C_n$ 在 $T_n$ 之外保护 $L,A,B$ 及每列的 $V_x(4)$。若两块中间空出一行，竖七可以在上下各占三格并经过新行。它在任一侧都没有连续四格。新方案改变了四列的垂直分工。例如第 1 列下方只须有两格，就能和新格组成 $U$；若下方不足两格，上方至少有五格。
+
+\newpage
+\section{逐线证明加一行}
+\renewcommand{\arraystretch}{1.09}
+按图 1 将 $T_{m+1+n}$ 分成三个互不相交的区域。两端分别使用 $J_m,J_n$，剩余两格固定配对。每当黑走入一个区域，白只启动该区域的应手。内部目标已由相应的 $T_m,T_n$ 保护，下面检查所有经过新行的目标。
+
+\subsection{一条横四和二十八条竖七}
+横四包含固定对。对经过第 $x$ 列新格的竖七，设下方有 $r$ 格，上方就有 $6-r$ 格。表中上下栏的列号均为各自的局部列号。
+
+\begin{center}
+\begin{tabular}{ccll}
+\toprule
+实盘列 $x$ & 下方保护条件 & 下块保护的目标 & 其余情形由上块保护\\
+\midrule
+0 & $r\ge3$ & $V_0(3)$ & $V_3(4)$\\
+1 & $r\ge2$ & $U$ & $V_2(5)$\\
+2 & $r\ge5$ & $V_2(5)$ & $U$\\
+3 & $r\ge4$ & $V_3(4)$ & $V_0(3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+例如第 2 列若 $r=4$，上方正好剩两格。上块接收的新格 $\dd'$ 与这两格组成 $U$，恰能补上边界情形。
+
+\subsection{八条斜四}
+下表两侧的片段先按实盘列号列出，行号从新行往各自块内增加。最右一栏已经按实际采用的局部坐标写出保护目标。空集表示斜线在该侧没有格子。
+\begin{center}\small
+\begin{tabular}{cccc}
+\toprule
+下方片段 & 新格列号 & 上方片段 & 所用保护目标\\
+\midrule
+$\{2,5,8\}$ & 3 & $\varnothing$ & 下块 $A$\\
+$\{1,4\}$ & 2 & $\{3\}$ & 下块 $L$\\
+$\{0\}$ & 1 & $\{2,7\}$ & 上块 $L$\\
+$\varnothing$ & 0 & $\{1,6,11\}$ & 上块 $A$\\
+\addlinespace
+$\{1,6,11\}$ & 0 & $\varnothing$ & 下块 $B$\\
+$\{2,7\}$ & 1 & $\{0\}$ & 下块 $D$\\
+$\{3\}$ & 2 & $\{1,4\}$ & 上块 $D$\\
+$\varnothing$ & 3 & $\{2,5,8\}$ & 上块 $B$\\
+\bottomrule
+\end{tabular}
+\end{center}
+于是全部 $1+28+8=37$ 条目标都包含某一区域所保护的目标。任一跨缝目标在新行两侧最多各用六行，故 $6+1+6$ 的窗口已经穷尽所有情形。对更矮的条带，可在原策略中忽略落在界外的白应并在实盘补走。结合四列分块，定理~\ref{t:add} 得证。\hfill$\square$
+
+\secbox{\textbf{直接拼接不依赖逆命题。}\quad 只要有两个端块的策略，按图 1 分区就能行棋。接下来的分类只用于回答能否减少这些额外要求。}
+
+\newpage
+\renewcommand{\arraystretch}{1.20}
+\section{每道接缝有一个传递点的覆盖规则}\label{sec:model}
+把新行的四个实格记为 $x=0,1,2,3$。暂不把这四格分给两端。设下块和上块各有一个虚格 $d$，两者属于不同棋盘。中间棋盘有四个实格和两个虚格 $a,b$，分别与下、上块相联。两端的列号在本节都按实盘方向读取。
+
+\subsection{什么是一个合法方案}
+若目标族 $\mathcal F$ 含有 $E$ 的某个子集作为目标，就说它\textbf{覆盖} $E$。这是可以直接从表中检查的条件。设下块、上块的附加目标族分别为 $\mathcal F,\mathcal G$，中间目标族为 $\mathcal H$。要求 $T_m\cup\mathcal F$、$T_n\cup\mathcal G$、$\mathcal H$ 分别可守，且 $\mathcal H$ 覆盖横四。将其余 $36$ 条目标写作 $P\cup\{x\}\cup Q$，其中 $P,Q$ 是下、上片段。每一条至少满足下表一行。空栏没有要求。
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+方式 & $\mathcal F$ 覆盖 & $\mathcal H$ 覆盖 & $\mathcal G$ 覆盖\\
+\midrule
+下方独守 & $P$ &&\\
+上方独守 &&& $Q$\\
+下方与中间 & $P\cup\{d\}$ & $\{x,a\}$ &\\
+上方与中间 && $\{x,b\}$ & $Q\cup\{d\}$\\
+三方共同 & $P\cup\{d\}$ & $\{x,a,b\}$ & $Q\cup\{d\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\tagline{传递的含义}
+如果某块要求白落在一个虚格，就在该块记下一颗虚拟白子，并在相邻块对应的虚格记下一颗虚拟黑子，继续处理黑着。每个连接只能这样用一次。三块排成一条链，传递不会绕圈，一手最多产生一次实盘白应。尚未使用的连接两端都为空。一旦使用，一端记白、另一端记黑。
+
+\begin{center}
+\begin{tikzpicture}[font=\small,x=.9cm,y=.5cm,>=Stealth]
+\foreach \x/\a/\b/\t in {0/0/3/下块,5/5/9/中间,11/11/14/上块}{
+ \draw[rounded corners=3pt,draw=muted!70,fill=muted!4] (\a,0) rectangle (\b,2);
+ \node[text=ink] at ({(\a+\b)/2},1) {\t};}
+\foreach \x/\a in {2.5/d,5.35/a,8.65/b,11.45/d}{\draw[sea,fill=white] (\x,1)circle[radius=7pt];\node[text=sea] at (\x,1){$\a$};}
+\draw[->,thick,sea] (2.85,1)--(5,1);
+\draw[->,thick,sea] (8.99,1)--(11.1,1);
+\node[text=muted,font=\footnotesize] at (3.9,2.78){记白 $\to$ 记黑};
+\node[text=muted,font=\footnotesize] at (10,2.78){记白 $\to$ 记黑};
+\end{tikzpicture}
+\diagramlabel{图 3\quad 一次应手最多转交两次。图示从下到上的情形，反向传递同样允许。}
+\end{center}
+
+\tagline{为何三方也安全}
+更直接地，若下方 $P$ 全黑且下块覆盖 $P\cup\{d\}$，则在白完成本轮应手之后，下方 $d$ 必已为白。否则它已为黑而违规，或仍空着，黑下一手就可在该虚盘取胜。因此中间的 $a$ 已黑。同理，若上方 $Q$ 全黑则 $b$ 已黑。再有 $x$ 为黑就违反中间目标。两方情形同理。黑方刚走完的一瞬间也不能成线，因为实盘的黑子在白应后并不会消失。
+
+\secbox{\textbf{结论的范围}\quad 我们刻画的是上述五种覆盖方式。若采用多个传递点、按棋局改变分区，或只直接保护真正的七连，下面的必要性结论不作断言。}
+
+\newpage
+\renewcommand{\arraystretch}{1.04}
+\section{从中间六格到两个端块}
+中间的有关目标只有 $\{x,a\}$、$\{x,b\}$、$\{x,a,b\}$ 三类，每类四个。考虑它们中被 $\mathcal H$ 覆盖的全部目标，另保留横四。
+
+\begin{lemma}\label{l:13}
+中间每个可守的目标族所覆盖的有关目标，均包含在下列十三种极大安排之一中。
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item $P_{ij}$，其中 $i\ne j$。保护 $\{i,a\},\{j,b\}$ 和包含这两对中任一对的三元目标。共十二种。
+\item $Q_\ast$。保护全部四个三元目标，不要求保护任何二元目标。
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+若两个不同的二元目标共用一格，黑占该格后，白无法同时补住两端。因此含 $a,b$ 的二元目标各至多一个，二者的实格也必须不同。
+
+假设有二元目标 $\{i,a\}$。若在 $i$ 之外还有两个不同列 $j,k$ 的三元目标，黑先取 $a$，白被迫取 $i$，黑再取 $b$，便同时威胁 $j,k$。故至多有一列 $j\ne i$ 还需保护三元目标。若存在 $\{j,b\}$，该列已确定。否则取上述唯一列或任取一列 $j\ne i$。于是得到 $P_{ij}$。只有含 $b$ 的二元目标时对称。若无二元目标，则得到 $Q_\ast$。
+
+反过来，$P_{ij}$ 可将 $a,i$ 配对，$b,j$ 配对，所余两实格配对。$Q_\ast$ 可将 $a,b$ 配对，再将四实格两两配对。这十三种安排互不包含，故均为极大安排。
+\end{proof}
+
+\subsection{如何推出端块的必要目标}
+在 $P_{ij}$ 下，下方可用 $P$ 独守，若 $x=i$ 则可放宽为 $P\cup\{d\}$。上方同理，改用 $j$。三方方式也必落入其中一种，因为三元目标只能在 $i$ 或 $j$ 列得到保护。在 $Q_\ast$ 下，两端可选 $P$、$Q$ 独守或同时守住带 $d$ 的片段。任何不足两格的候选目标都应删去，因为黑可直接取胜。
+
+对每个模式从空要求开始。每次选一条尚待分配的目标，列出所有可选分支。如果某端仅用靠缝五行的内部目标，加上现有要求，已能证明黑胜，就排除该分支。若两端分别覆盖图 2 的八项及其镜像，就结束该分支。下页给出这一步的有限证明及核验方法。
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,node distance=.51cm,>=Stealth]
+\tikzset{flow/.style={draw=sea!80!black,rounded corners=2pt,fill=sea!5,inner xsep=6pt,inner ysep=6pt,align=center}}
+\node[flow] (a) {13 种中间安排};
+\node[flow,right=of a] (b) {取一条目标\\列出全部选项};
+\node[flow,right=of b] (c) {更新两端\\必须保护的集合};
+\node[flow,above right=.08cm and .62cm of c,draw=rust,fill=rust!5] (d) {黑胜证书排除};
+\node[flow,below right=.08cm and .62cm of c] (e) {推出 $J$ 及镜像};
+\draw[->] (a)--(b);\draw[->](b)--(c);
+\draw[->](c.east)--(d.west);\draw[->](c.east)--(e.west);
+\end{tikzpicture}
+\diagramlabel{图 4\quad 尚未到达结论的分支继续分配目标。验证时从叶子向根逐项检查。}
+\end{center}
+
+\newpage
+\section{有限证明与两个强制配对}
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+中间安排 & 个数 & 分支节点 & 黑胜叶 & 端块叶 & 每个模式节点数\\
+\midrule
+$P_{01},P_{10},P_{13},P_{31}$ & 4 & 24 & 10 & 0 & 34\\
+$P_{02},P_{20},P_{23},P_{32}$ & 4 & 23 & 9 & 0 & 32\\
+$P_{03},P_{30}$ & 2 & 19 & 4 & 0 & 23\\
+$P_{12},P_{21}$ & 2 & 55 & 41 & 1 & 97\\
+$Q_\ast$ & 1 & 87 & 88 & 0 & 175\\
+\midrule
+按个数加权合计 & 13 & 423 & 254 & 2 & 679\\
+\bottomrule
+\end{tabular}
+\diagramlabel{表 1\quad 表中节点数按单个模式列出，末行按模式个数加权。}
+\end{center}
+\tagline{黑胜叶}
+共引用 56 棵黑方取胜树。54 棵至多用到四个完整行，另两棵用到第五行。树叶是一项至多剩一格未占的目标。证明树的每个内部节点记录黑着及若干后续子树。把树中需要空着的格子合称为支撑集。叶子的支撑集是还缺的那一格，或空集。内部节点的支撑集为本次黑着和各子树支撑集的并。核验器要求各子树支撑集的交为空。因此白无论走在哪里，总有一棵子树所需的空格未被破坏。由归纳，每个黑胜叶都排除了一个不能防守的要求族。
+
+\tagline{从叶子回到根}
+每个分支节点检查一条指定的跨缝目标。对它的每一个合法选项，必须有一个先前证明过的子节点，其要求由现有要求和该选项推出。每种安排都须回到两端没有任何附加假定的根。由表 1，未被排除的两种方向都强制两端覆盖图 2 的目标及其镜像。利用左右反射，两端各自可守便推出 $J_m,J_n$ 可守。反向取 $P_{12}$ 并用图 1 的配对，即得定理~\ref{t:iff}。\hfill$\square$
+
+\subsection{还可以确定中间具体要守哪两对}
+设下端覆盖图 2 的八项，上端覆盖其镜像。先在下端考虑两个更强的要求。下表中每个箭头左边是黑着，右边是白的唯一应手。最后一手黑同时造出两个威胁。
+\begin{center}
+\begin{tabular}{clcc}
+\toprule
+额外要求 & 被迫经过的次序 & 黑再走 & 两个制胜点\\
+\midrule
+$\{2,7\}$ & $2\to7,\ 8\to5$ & $4$ & $0,\ 1$\\
+$\{\dd,3\}$ & $\dd\to3,\ 4\to1,\ 8\to0$ & $2$ & $5,\ 7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+因此下端不能覆盖这两个集合，上端也不能覆盖其镜像。看第 2 节斜四表的第六行。下方不能独守 $\{2,7\}$。上方甚至不能守 $\{0,d\}$，更不能独守单格 $\{0\}$。故中间必须保护 $\{1,a\}$。第七行同理强制 $\{2,b\}$。反射后得到相反方向。由于单格不可守，保护一对就要求该对本身是目标，忽略顺序和重复项。
+
+这给出对指定三族的充要条件。只要局部各自可守，覆盖全部跨缝目标就等价于保护横四，且两端按一个方向覆盖图 2 的要求，中间按同一方向保护上述两对。可直接用图 1 的方案替代其余传递。
+
+\newpage
+\section{为什么五行恰好足够}\label{sec:sharp}
+为了比较检查深度，固定第 3 节的全部 $36$ 项跨缝要求及横四，只改变用来检验外侧局部可守性的内部目标。记 $\mathcal A_r$ 为下列断言。
+\secbox{对于任意 $\mathcal F,\mathcal G,\mathcal H$，若三族满足覆盖规则，且 $T_r\cup\mathcal F$、$T_r\cup\mathcal G$、$\mathcal H$ 各自可守，则两端分别覆盖图 2 的八项及其镜像，或左右相反。}
+这里附加目标保持原样。测试深度 $r$ 只控制加入多少行的内部目标。即使 $r<6$，也不改变那 $36$ 项中的任何一项。
+
+\begin{theorem}[最小检查深度]\label{t:sharp}
+对任意非负整数 $r$，断言 $\mathcal A_r$ 成立当且仅当 $r\ge5$。
+\end{theorem}
+\begin{proof}
+第 5 节的 56 项黑胜证书至多使用 $T_5$ 的内部目标。这证明 $\mathcal A_5$，加入更多内部目标仍成立。
+
+为了说明四行不够，沿用图 2 的编号。取下方附加目标族
+\[
+ X=\{V_0(3), V_2(4), V_3(4), A,B,\{\dd,0\},\{\dd,2,7\},\{\dd,1,5,9\}\}.
+\]
+上方取左右镜像 $\overline X$，中间保护 $\{0,3\},\{1,a\},\{2,b\}$。此时下端没有保护 $L$，也没有保护其镜像 $\{2,7\}$，所以两种方向都不满足要求。
+
+\begin{center}
+\begin{tikzpicture}[font=\small,x=.72cm,y=.60cm,>=Stealth]
+\foreach \t/\name in {0/$J$ 的要求,10/四行反例 $X$}{
+ \begin{scope}[shift={(\t,0)}]
+ \fill[sea!4] (0,0)rectangle(4,4);
+ \gridline{0}{0}{4}{4}
+ \draw[sea] (1,4)rectangle(2,5);
+ \node[text=sea] at (1.5,4.5){$\dd$};
+ \foreach \y in {0,...,3}{\foreach \x in {0,...,3}{
+  \pgfmathtruncatemacro{\v}{\x+4*\y}\node[text=ink] at (\x+.5,3.5-\y){\v};}}
+ \node[text=muted] at (2,-.61){\name};
+ \end{scope}}
+\draw[line width=1.5pt,rust] (.5,2.5)circle[radius=.28cm] (1.5,3.5)circle[radius=.29cm];
+\draw[line width=1.5pt,rust] (10.5,3.5)circle[radius=.29cm] (11.5,4.5)circle[radius=.29cm];
+\draw[->,thick,muted] (4.6,2.35)--(9.4,2.35);
+\node[text=ink] at (7,3.1){替换二元目标};
+\node[text=rust] at (7,1.52){$\{1,4\}\longrightarrow\{\dd,0\}$};
+\end{tikzpicture}
+\diagramlabel{图 5\quad 两个要求族的二元目标不同。竖向目标也随之调整，完整清单见上式。}
+\end{center}
+
+对这组数据，仍可逐项核对第 3 节的覆盖条件。例如第 2 节斜四表的第二行原由下端 $L$ 保护，现在上端借助 $\{\dd,3\}$ 以及中间的 $\{2,b\}$ 保护。四行局部博弈 $T_4\cup X$ 的白方策略由 $2\,734$ 个局面记录给出，包含 $21\,161$ 个黑着的应手。镜像给出另一侧的策略。故 $\mathcal A_4$ 不成立，删去部分内部目标也仍有这个反例。
+\end{proof}
+
+\tagline{反例失效的位置}
+加入第五行后，证书表中从零开始编号的第 45 项给出黑对 $T_5\cup X$ 的取胜树。这一最小深度只涉及上面的局部筛选条件，不能解释成五行就能判断任意大的端块是否可守。
+
+\newpage
+\section{高度判据和通往全平面的条件}
+记 $B(h)$ 表示存在 $m,n\ge6$，满足 $m+1+n\ge h$，并能按第 3 节的规则拼接。允许先拼出更高的条带再限制到 $h$ 行。端块可守性随高度向下保持，因为减小高度只会删去内部目标。
+
+\begin{theorem}[高度判据]\label{t:height}
+对每个正整数 $h$，
+\[
+             B(h)\quad\Longleftrightarrow\quad
+             J_{\max\{6,\lfloor h/2\rfloor\}}\ \text{可守}.
+\]
+\end{theorem}
+\begin{proof}
+令 $k=\max\{6,\lfloor h/2\rfloor\}$。若 $B(h)$ 成立，两个端块至少有一个高度不小于 $k$。由定理~\ref{t:iff} 及向下保持性，$J_k$ 可守。反过来，两个 $J_k$ 即可拼出 $2k+1\ge h$ 行。
+\end{proof}
+\begin{center}
+\begin{tabular}{lllll}
+\toprule
+目标高度 $h$ & 19 & 20 或 21 & 28 或 29 & 30 或 31\\
+\midrule
+本模型所需端块 & $J_9$ & $J_{10}$ & $J_{14}$ & $J_{15}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+二十八行还有两个普通单端块 $C_{14}$ 直接对接的证明，不必走单行拼接这条路线。表格中的必要性不能套到那份证明上。
+
+\tagline{无界情形}
+若存在任意高的可守 $J_n$，每个有限高度就都有条带防守。由有限目标博弈的紧致性~\cite{beck}，白可守住整个 $\ZZ^2$。具体地，若黑在平面上能强制取胜，就能在某个有限子博弈中取胜，而其所有目标都能放入同一个有限高度的条带，矛盾。附带的 Lean 证明从有限测试直接构造白方不变量，不要求不同高度的策略事先相容。一个固定高度的证书不能代替无界性。
+
+\tagline{计算边界}
+\code{singleRow} 和 \code{exactModel} 两个定理都由 Lean 内核检查，证明只用标准逻辑公理。另有独立的 Python 程序直接求解中间 $2^{12}=4096$ 个子族，其中 128 个可守，极大者为 13 个。程序还复核全部 679 个节点及黑胜树。单独的 $J_{10}$ 样例含 48 个目标，C++ 回放核验了 $108\,338\,501$ 个黑着代表分支。Lean 验证该输入与 $J_{10}$ 的关系，未在内核中重演这棵白方策略树。
+
+\tagline{工作说明}
+曹敦行提出初始配对方法与分块拼接方向。扩展推导、证书搜索、形式化与撰写使用了 OpenAI Codex 辅助。复验入口见随附的 \code{README.md}。
+\begin{thebibliography}{3}\small\setlength{\itemsep}{1pt}
+\bibitem{czifra} D. Czifra, E. Csóka, Z. Zombori, G. Makay. \emph{Towards solving the 7-in-a-row game}. IEEE Conference on Games, 2021. \href{https://arxiv.org/html/2107.05363v1#S3}{第 III 节}．
+\bibitem{beck} J. Beck, L. Csirmaz. \emph{Variations on a Game}. \href{https://www.renyi.hu/~csirmaz/gomoku/variations.pdf#page=5}{命题 6，第 5 页}．
+\bibitem{prev} 曹敦行．普通七子棋在二十七行无限条带上可守和．\href{https://github.com/huaxiin/huaxin_math_lab/tree/1bec15782b27f6fd12004b31e6faba10d6c818ee/extensions/strip27}{项目版本 1bec157}，2026．
+\end{thebibliography}
+\end{document}
+
