@@ -1,14 +1,14 @@
 # 普通七子棋的二十八行防守与接缝分类
 
-[二十八行中文证明](strip28.pdf) · [接缝分类与母函数](interfaces.pdf) · [开局应手表](responses.csv) · [最终有限高度命题](Frontier.lean) · [重复判据](Periodic.lean)
+[合著稿第 22 节“二十八行防守与独立接缝的完整分类”](../../paper/complete-paper-zh.pdf) · [原始证明与接缝研究](https://github.com/huaxiin/huaxin_math_lab/tree/bb16f7af9bdecc1a245a7da78c1368272bef5d48/extensions/strip28) · [开局应手表](responses.csv) · [最终有限高度命题](Frontier.lean) · [重复判据](Periodic.lean)
 
-在四列块中，白要同时守住横四、两向斜四和竖七。标准单端块另有四条竖四、两条斜三和一条斜二。本附件给出空盘单端十四行的策略。两个十四行块相对放置，独立应手，得到全部 $1\le h\le28$ 的普通七子棋条带和棋结论。黑可以任意换组、换边。
+在四列块中，白要同时守住横四、两向斜四和竖七。标准单端块另有四条竖四、两条斜三和一条斜二。本目录给出空盘单端十四行的策略。两个十四行块相对放置，独立应手，得到全部 $1\le h\le28$ 的普通七子棋条带和棋结论。黑可以任意换组、换边。
 
-第二份笔记讨论固定分界、各块独立应手的防守。如果两侧采取相同的局部规则，就必须保护标准单端条件或其镜像。两侧采用不同规则时，四行检验把可能的有向条件限制到 66 种。左右反射与交换两端把它们分成 18 类。能否在其中找到一个可重复的双端块，仍待解决。
+第 22.2、22.3 节讨论固定分界、各块独立应手的防守。如果两侧采取相同的局部规则，就必须保护标准单端条件或其镜像。两侧采用不同规则时，四行检验把可能的有向条件限制到 66 种。左右反射与交换两端把它们分成 18 类。能否在其中找到一个可重复的双端块，仍待解决。
 
 ## 复核
 
-保留解压后的两个并列目录 `strip27` 和 `strip28`，在后者运行命令。前者为 27 行已有工作的基础文件。Windows 可以用 `py` 代替 `python`。以下操作在临时目录编译，无需访问远程仓库。
+保留两个并列目录 `strip27` 和 `strip28`，在后者运行命令。前者提供 27 行已有工作的基础文件。Windows 可以用 `py` 代替 `python`。以下操作在临时目录编译，无需访问远程仓库。
 
 ```sh
 python -B check28.py --hash
@@ -32,12 +32,12 @@ python -B check28.py --hash --lean --full
 
 ## 数据说明
 
-- [plans14.json](plans14.json) 的 `end14` 有 319 个切分终点，[responses.csv](responses.csv) 记录到达每个终点的黑白着法。格号为 $4t+x$，$t=0$ 是离接缝最近的一行。数组索引从零开始。[extend.py](extend.py) 分别用位运算和坐标集合检查，重建 [cuts14.dat](cuts14.dat)。有限应手记录的格式沿用 [27 行附件](../strip27/README.md)。
+- [plans14.json](plans14.json) 的 `end14` 有 319 个切分终点，[responses.csv](responses.csv) 记录到达每个终点的黑白着法。格号为 $4t+x$，$t=0$ 是离接缝最近的一行。数组索引从零开始。[extend.py](extend.py) 分别用位运算和坐标集合检查，重建 [cuts14.dat](cuts14.dat)。有限应手记录的格式沿用 [27 行证书](../strip27/README.md)。
 - [four.py](four.py) 穷举靠近接缝的四行检验。[smalltrees.py](smalltrees.py) 可重建并比对 [four.dat](four.dat) 的 29 份短黑胜证明。[states.dat](states.dat) 逐行存放四个受保护竖向前缀的长度和一个斜向二格条件编号。
 - [middle.py](middle.py) 读取 [support.dat](support.dat)，[tiny.py](tiny.py) 直接枚举跨至多三块的目标，检查 [thin.dat](thin.dat)。树按先序排列，数值低于 128 表示目标下标，否则低七位为黑着格号，高位为子树数。每个节点的子树所需空格集必须没有共同元素。
 - [bridge.py](bridge.py) 检查 [fourWhite.dat](fourWhite.dat) 中全部 3,802 行与 27,832 个有效黑着的白应。格号和余项按确切值比较。该策略独立于二十八行的 C++ 证书。
 
 ## English summary
 
-Two independently defended fourteen-row ends yield a blocking strategy on the ordinary 28-row strip. The proof has two layers. Lean verifies the structural argument conditional on 663 component games, and separate C++ readers replay their strategies. A second note classifies independent seams, identifies 18 symmetry classes, and proves a conditional repetition criterion. No unbounded family of winning ends is asserted.
+Two independently defended fourteen-row ends yield a blocking strategy on the ordinary 28-row strip. The proof has two layers. Lean verifies the structural argument conditional on 663 component games, and separate C++ readers replay their strategies. Section 22 of the joint paper classifies independent seams, identifies 18 symmetry classes, and proves a conditional repetition criterion. No unbounded family of winning ends is asserted.
 

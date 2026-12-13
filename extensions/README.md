@@ -1,34 +1,42 @@
-# Seven-in-a-row research supplements
+# Seven-in-a-row results and verification
 
-The ordinary four-column boards of heights 12–16 and their Lean and computational certificates are documented in the [finite-strip supplement](finite-strips/README.md).
+The [joint paper](../paper/complete-paper-zh.pdf) treats two questions on a four-column board. The earliest time $e(h)$ allows a favorable sequence of moves. The guaranteed time $d(h)$ requires a White reply to every Black move. The local targets are horizontal fours, both directions of diagonals spanning all four columns, and vertical sevens. A defense on this board gives a blocking strategy on the ordinary strip, where all winning lines have length seven.
 
-The December 10 supplements give [updated finite deadlines, endgames and reproducible strategy trees](deadlines-18/README.md), and [asymptotic results for earliest and guaranteed pairing times](pairing-growth/README.md). The [seam supplement](seams/README.md) covers shared pairs at a horizontal cut and four-row bridges in the restricted game. The archived manuscript and its original height 12–16 certificates are cited above.
+## Results and evidence
 
-## A defense from the empty board on the ordinary 27-row strip
+| Question | Result | Verification |
+| --- | --- | --- |
+| How high can White defend from the empty board? | Two single-ended 14-row blocks defend the ordinary 28-row strip and all smaller heights. The 20 batches include all 489 earlier entries and 174 additional local games. | [28-row proof and replay](strip28/README.md) · [Lean reduction](strip28/Frontier.lean) |
+| How soon can White guarantee pairing? | For heights 15 through 20 the upper bounds are 19, 21, 23, 25, 28 and 30. The lower bound $d(h)\ge h-10$ holds at every height. | [Combined bounds](deadlines-18/README.md) · [End strategies](seven-defense/README.md) · [Ten-row certificate](cap10/README.md) · [Adaptive sweep](pairing-supplement/lower/README.md) |
+| What changes at a periodic boundary? | The least eventual height increments for $e$ and $e_{\mathrm{per}}$ are both 76, adding 40 rounds from heights 99 and 232 respectively. At heights 7 and 8 the periodic guaranteed times are 5 and 8. | [Exact formulas and finite games](pairing-supplement/README.md) · [Earlier finite witnesses](earliest-asymptotics/README.md) |
+| What do the generating functions count? | The three zero-loss counts distinguish White layouts, occupied positions and positions with a pairing table. The fixed sweep has its own time sequence and a computable lower bound with least affine period 96. | [Orbit products and exact counts](manuscript-checks/README.md) · [Fixed sweep](scan-diagonal/README.md) |
+| Can local defenses be repeated? | The four-row test leaves 66 oriented independent seam conditions in 18 symmetry classes. In the model with one transfer point per seam, a $14+1+14$ construction requires a defense of $J_{14}$. The $13+4+13$ bridge requires $W_{13}$. Both inputs remain open. | [Seam classification](strip28/README.md) · [One-row gluing](one-row/README.md) |
+| How do the results extend to other boards? | Ordinary rectangular positions have area-dependent counts. The strengthened four-row game has a separate interval criterion and an exact recurrence. | [Rectangles](ordinary-seven/README.md) · [Horizontal intervals](horizontal-series/README.md) |
 
-[Proof in Section 11 (Chinese)](../paper/complete-paper-zh.pdf) · [Replay instructions](strip27/README.md) · [Opening table](strip27/openings.csv) · [Lean theorem](strip27/Witness.lean)
+The [finite-strip certificates](finite-strips/README.md) retain the original strategies at heights 12–16. The [growth arguments](pairing-growth/README.md) include the earlier 36-row attack, and the [unsigned potential](linear-bound/README.md) gives the intermediate lower bound $h-15$. The [restricted seam games](seams/README.md) study shared pairs and four-row bridges. Each directory documents the assumptions and commands needed for its own checks.
 
-The defense chooses a cut after the first move in each four-column group. It covers all 108 opening squares and permits arbitrary subsequent play. It independently certifies the thirteen-row end block. The earlier paragraphs below describe a prescribed first response, which need not agree with the new strategy.
+## The 27-row strategy and the earlier prescribed reply
 
-## Earlier height-27 calculations and periodic eight-row defenses
+The 27-row proof chooses a cut after the first move in each four-column group. It covers all 108 opening squares and certifies the thirteen-row end block. The 28-row construction uses a fixed central cut and reuses the underlying local games. [27-row replay](strip27/README.md) · [Opening table](strip27/openings.csv) · [Lean theorem](strip27/Witness.lean)
 
-These follow-up results concern a four-column Maker–Breaker board. Coordinates are zero-based, with the column first. Black moves first and wins by occupying a horizontal four, a four-cell diagonal spanning the columns, or a vertical seven. White wins a finite board by preventing all these targets and defends an infinite board by preventing them indefinitely. The [Chinese proof notes](proof-zh.txt) give the arguments and the complete list of covered second moves.
+The earlier calculation fixes Black $(1,13)$ and White $(2,13)$, with zero-based column and row coordinates. The first construction handles 52 of 106 possible second Black moves. Varying the cut by column and diagonal direction adds 24, bringing the total to **76 of 106** for this reply. The complete strategy answers that same first move with White $(2,12)$ and covers every continuation. [Prescribed opening](opening/seams/README.md) · [Proof and list of second moves](proof-zh.txt)
 
-On the ordinary board of height 27, fix the opening Black (1,13), White (2,13). The first construction covers 52 of the 106 legal second moves by Black. Allowing the division of crossing targets to vary by column and diagonal direction adds 24, for a total of **76 of 106**. The remaining 30 moves are open in this calculation. The proofs use Czifra et al.'s reported result on the first thirteen columns of the single-ended auxiliary board for initially empty end blocks. The replay checks the occupied blocks and the geometry of each decomposition. The single-ended premise is now independently certified in `strip27/`. [New opening certificates](opening/seams/README.md) · [Czifra et al., section III](https://arxiv.org/html/2107.05363v1#S3)
+The earlier deletion certificates also determine a transversal number on 23 central lines. There are 142 removable pairs, with minimum vertex cover 16. Exactly five seven-element sets avoid all these pairs. A four-row defense covers the complement of the all-horizontal set, and a seven-row certificate and its reflections handle the four others. Including these five sets as additional hyperedges gives transversal number **17**. Six horizontal lines form an independent set, and every set of seven now contains a hyperedge. [Deletion proof](proof-zh.txt) · [Verification](opening/verify_support17.py)
 
-Under the same end-block assumption, any Black strategy that wins from the empty height-27 board must be able to complete **at least 17 of 23** specified central lines across its possible terminal positions. To see this, consider the seven central lines the strategy would omit if at most sixteen could occur. The earlier 142 pairwise constraints leave just five possible seven-element sets. A four-row defense excludes the all-horizontal set. A seven-row certificate and its reflections exclude the other four. This necessary condition concerns different plays of one strategy. The earlier calculation did not determine the value of the empty board. [Proof and list of lines (Chinese)](proof-zh.txt)
+The paragraph following Conjecture III.2 in Czifra et al. reports a defense when the attacker is restricted to the first thirteen columns of a single-ended auxiliary board. Their public solver defaults to a four-by-ten board and constructs two-ended targets. The historical opening proofs used the reported single-ended result. The `strip27/` certificates now supply the finite premise independently. [Czifra et al., section III](https://arxiv.org/html/2107.05363v1#S3) · [Board dimensions](https://github.com/dczifra/proving_gobang_public/blob/830df79f2c2f8b64b5a3636371b7b71c68983e0a/include/common.h#L14-L17) · [Target generator](https://github.com/dczifra/proving_gobang_public/blob/830df79f2c2f8b64b5a3636371b7b71c68983e0a/src/heuristic.cpp#L180-L206)
 
-The paragraph following Conjecture III.2 reports the restricted first-thirteen-columns result. The paper gives no proof tree or node count for that instance. The authors' public solver defaults to a four-by-ten board and constructs the two-ended target family. We did not locate a stored single-ended thirteen-column certificate in that repository. The local replays here therefore take the empty end-block defense as an external input. [Board dimensions](https://github.com/dczifra/proving_gobang_public/blob/830df79f2c2f8b64b5a3636371b7b71c68983e0a/include/common.h#L14-L17) · [Target generator](https://github.com/dczifra/proving_gobang_public/blob/830df79f2c2f8b64b5a3636371b7b71c68983e0a/src/heuristic.cpp#L180-L206)
+## Periodically forbidden cells
 
 For the infinite four-column board, specify squares that Black may never occupy. For example, forbid column 1 in rows congruent to 0 modulo 8. White can then defend forever, while 31 of every 32 squares remain available to Black. The notes also give the outer-column pattern, the extension to inner-column gaps of length 7 or 8, and the deduction for the plane under the stated restrictions. [Local strategy and certificate reductions (Chinese)](period8/proof-zh.txt)
 
-## Replay
+## Replay the prescribed opening and the restricted games
 
-Use Python 3.10 or later and a 64-bit GNU C++ compiler with C++17 support available as `g++` on your path. Run these commands in this directory. Each script builds its checker in a temporary directory. The largest unpacked certificate is about 105 MB.
+Use Python 3.10 or later and a 64-bit GNU C++ compiler with C++17 support available as `g++` on your path. Run these commands in this directory. Each script builds its checker in a temporary directory. The largest unpacked certificate in this group is about 105 MB.
 
 ```sh
 python -B opening/verify_opening.py
 python -B opening/seams/verify_h27.py
+python -B opening/verify_support.py
 python -B opening/verify_support17.py
 python -B period8/verify_period8.py
 python -B verify_extensions.py

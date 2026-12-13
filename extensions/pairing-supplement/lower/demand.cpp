@@ -124,7 +124,7 @@ void successors(State s,int y,Emit emit) {
     array<uint8_t,4> dest{};
     auto visit=[&](auto&& self,int x,int b,int w,int v)->void {
         if(b>=INF) return;
-        if(x==4) {
+        if(x>=4) {
             int a=new_losses(profiles[s.profile][0],w,y);
             if(b+6*a>=INF) return;
             int next=append(s.profile,w,v,y>=3);

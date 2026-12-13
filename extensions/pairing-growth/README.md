@@ -24,7 +24,7 @@ The periodic pattern, finite cropping argument and exact values for heights 17 t
 
 ## Forced defense
 
-The first height at which a favorable history can be faster than a forced defense is eight. In fact $d(h)>e(h)$ for **every** $h\ge8$. At height 36, $e(36)=17$ and $d(36)\ge22$. The latter is a lower bound on the number of rounds required of any guaranteed defense. The existence of a defense from the empty $T_{36}$ is open in these results.
+The first height at which a favorable history can be faster than a forced defense is eight. In fact $d(h)>e(h)$ for **every** $h\ge8$. At height 36, $e(36)=17$. The two-ended sweep here proves $d(36)\ge22$ and the newer adaptive attack raises this to $d(36)\ge26$. The existence of a defense from the empty $T_{36}$ is open in these results.
 
 For each positive integer $m$, a Black strategy on disjoint 36-row regions gives $d(36m)\ge22m-1$. The certificate handles locally unbalanced move counts when play switches regions. By height monotonicity,
 
@@ -34,11 +34,11 @@ $$
 \liminf_{h\to\infty}\frac{d(h)-e(h)}h\ge\frac{29}{342}.
 $$
 
-The [joint scan bound](../scan-diagonal/README.md) strengthens the limit inferior to $1042/1665$. These inequalities use the extended-real convention for $d$. See the [21-round obstruction](attack/双端扫行的二十一轮排除.txt), [amplification proof](attack/从三十六行放大到任意高度.txt) and [overview of all height ranges](从三十六行到任意高度.txt).
+The [joint scan bound](../scan-diagonal/README.md) proves $1042/1665$ even for a fixed scan. The [adaptive attack](../pairing-supplement/lower/README.md) gives $d(h)\ge h-10$, hence limit inferior bounds of $1$ and $9/19$ respectively. These inequalities use the extended-real convention for $d$. See the [21-round obstruction](attack/双端扫行的二十一轮排除.txt), [amplification proof](attack/从三十六行放大到任意高度.txt) and [overview of all height ranges](从三十六行到任意高度.txt).
 
 ## Generating functions
 
-- $E(z)=\sum_{h\ge1} e(h)z^h$ is rational. The graph of $e$ is definable in Presburger arithmetic using the finite set of possible offsets to a partner. The bounded integer error $\lfloor10h/19\rfloor-e(h)$ is therefore eventually periodic. Sections 7–8 of the [joint paper](../../paper/complete-paper-zh.pdf) give a finite numerator and denominator using the verified increment $e(h+76)=e(h)+40$ for $h\ge73000$. The least eventual period is one of 19, 38 and 76. [Proof](period/最早时限母函数有理.txt)
+- $E(z)=\sum_{h\ge1} e(h)z^h$ is rational. The graph of $e$ is definable in Presburger arithmetic using the finite set of possible offsets to a partner. The bounded integer error $\lfloor10h/19\rfloor-e(h)$ is therefore eventually periodic. Sections 7–9 of the [joint paper](../../paper/complete-paper-zh.pdf) give the reduced denominator $(1-z)(1-z^{76})$ and the least shift $e(h+76)=e(h)+40$ starting exactly at $h=99$. For periodic boundaries the least shift is the same and starts at 232. Section 17 classifies all arithmetic subsequences. [Exact formulas and certificates](../pairing-supplement/README.md) · [Proof](period/最早时限母函数有理.txt)
 - For a fixed number of rounds $t$, let $a(h,t)$ count distinct initial configurations on $T_h$ with Black next to move, no previously completed Black target, and a White strategy to reach a protected pairing within $t$ rounds. The initial Black and White counts may be arbitrary. Then $A_t(z)=\sum_{h\ge1}a(h,t)z^h$ is rational by a finite-automaton construction. Multiple pairings for one position count only once. [Proof and conventions](period/固定轮数的母函数.txt)
 
 It is open here whether all forced deadlines $d(h)$ are finite. If they are, the rationality of $\sum_{h\ge1}d(h)z^h$ is a further open question.

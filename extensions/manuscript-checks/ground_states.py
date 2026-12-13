@@ -7,6 +7,8 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from orbit_factors import check_orbit_factors, columns, first_return_fraction, reachable
+
 
 # Coefficients are in increasing degree. A return of length 34 + 7j has index j.
 SERIES = {
@@ -16,21 +18,6 @@ SERIES = {
     'tables': ([82944, 82944 * 5252, 82944 * 5537], [1, -22680, 5126108, -1619352],
                120, 422, 13243724275602648642421159378944),
 }
-
-
-def columns(state):
-    return tuple((state >> (12 + 3 * c)) & 7 for c in range(4))
-
-
-def reachable(edges, start):
-    seen = {start}
-    queue = [start]
-    for source in queue:
-        for target in edges[source]:
-            if target not in seen:
-                seen.add(target)
-                queue.append(target)
-    return seen
 
 
 def check_paths(edges, anchors):
@@ -111,7 +98,9 @@ def output_graph(edges, anchor, kind):
 
 
 def check_series(graph, start, kind):
-    numerator, denominator, n, arcs, first = SERIES[kind]
+    numerator, denominator = first_return_fraction(graph, start)
+    expected_p, expected_q, n, arcs, first = SERIES[kind]
+    assert (numerator, denominator) == (expected_p, expected_q)
     assert len(graph) == n and sum(map(len, graph.values())) == arcs
     # det(I-xA) Z(x) = adj(I-xA)_{00} for all returns Z. The first-return
     # series is 1-1/Z and has degrees <= n and <= n-1. Cross multiplication
@@ -131,6 +120,7 @@ def check_series(graph, start, kind):
         expected = numerator[j] if rem == 0 and 0 <= j < len(numerator) else 0
         assert value == expected, (kind, length, value, expected)
     assert counts[76] == first
+    return numerator, denominator
 
 
 def entropy(numerator, denominator):
@@ -180,6 +170,7 @@ def main():
     anchors = {x for x in edges if columns(x) in patterns}
     assert sorted(map(columns, anchors)) == patterns
     check_paths(edges, anchors)
+    fractions = {}
     for anchor in anchors:
         forward = reachable(edges, anchor)
         assert forward & anchors == {anchor}
@@ -188,7 +179,8 @@ def main():
         check_component(internal, anchor)
         for kind in SERIES:
             graph, root = output_graph(internal, anchor, kind)
-            check_series(graph, root, kind)
+            fractions[kind] = check_series(graph, root, kind)
+    check_orbit_factors(labeled, anchors, fractions)
     print('Zero-loss graph: 880 vertices, 3878 arcs. Both anchors and all three series verified.')
     for kind, (p, q, _, _, first) in SERIES.items():
         print(f'{kind}: H=76 count {152 * first}, entropy per row {entropy(p, q):.10f}')

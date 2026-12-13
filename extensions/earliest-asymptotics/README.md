@@ -107,7 +107,7 @@ $$
 +\frac{\sum_{r=0}^{p-1}x^{H+r} y^{e(H+r)}}{1-x^p y^q}.
 $$
 
-对 $y$ 求导再取 $y=1$，也得到 $\sum_h e(h)x^h$ 的有理性。[合著稿第 7、8 节](../../paper/complete-paper-zh.pdf) 通过零损失段的同端点替换给出 $H=73000,p=76$，最小最终周期属于 $\{19,38,76\}$。最早起点仍待计算。
+对 $y$ 求导再取 $y=1$，也得到 $\sum_h e(h)x^h$ 的有理性。合著稿第 7 节证明最终周期性，第 8、9 节由逐高度公式确定最小平移周期为 76、增量为 40。最早起点分别为开放边界的 99 和周期边界的 232。等差子列的判据见第 17 节。[合著论文](../../paper/complete-paper-zh.pdf) · [逐高度证书](../pairing-supplement/README.md)
 
 ## 用 Möbius 反演复算高度 11 的 38,708 个局面
 
@@ -130,4 +130,4 @@ python -B extensions/earliest-asymptotics/verify.py
 python -B extensions/earliest-asymptotics/count_h11.py
 ```
 
-上述证明采用组合推导与 Python 有限证书。$d(h)$ 的上下界及高度 27 空盘对抗博弈的结论沿用上游版本。[对抗博弈的既有结果](../README.md)
+本目录采用组合推导与 Python 有限证书。普通条带的防守已推进至高度 28。[对抗时限表](../../README.md) · [条带证书](../strip28/README.md)

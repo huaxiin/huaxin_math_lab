@@ -1,5 +1,6 @@
 """Reconstruct and verify the vertical/diagonal scan relaxation."""
 from itertools import product
+from math import prod
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -68,6 +69,23 @@ def optimized_bound(height, path_weight):
     return min(values)
 
 
+def verify_denominators(bounds):
+    """Check both reduced generating functions on one proven period of L."""
+    residuals = [5 * h - 8 * bounds[h] for h in range(186, 282)]
+    # The coefficient of v^51 is the single monomial z^(-5) in Laurent
+    # coordinates z = x^8 y^5, v = x^5 y^3. It is coprime to 1 - z^12.
+    assert [186 + i for i, c in enumerate(residuals) if c == 51] == [215]
+    assert 5 * bounds[215] - 3 * 215 == -5
+
+    # Over F_769 the 96th roots of unity are exactly the powers of 16.
+    # The product of R at all these roots is Res(X^96 - 1, R) modulo 769.
+    roots = {pow(16, i, 769) for i in range(96)}
+    assert len(roots) == 96 and pow(16, 96, 769) == 1
+    values = [sum(c * pow(root, i, 769) for i, c in enumerate(residuals)) % 769
+              for root in roots]
+    assert prod(values) % 769 == 299
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run the verifier without Python optimization to enable assertions")
@@ -103,10 +121,12 @@ def main():
     assert all(bounds[h + 96] == bounds[h] + 60 for h in range(186, 496))
     assert (bounds[185], bounds[281]) == (111, 170)
     assert (bounds[401], bounds[433], bounds[449]) == (245, 266, 276)
+    verify_denominators(bounds)
     verify_schedules()
     print("Joint states: 263424. Edge potential verified (initial 0, maximum 6).")
     print("v_36 = v_30 + 12 on all states. Verified finite path-weight bounds.")
     print("Ten height samples verified. Least affine period 96, increment 60, from h = 186.")
+    print("Reduced denominators verified for the ordinary and bivariate series of L.")
     print("Sweep chronology verified for heights 1–4 and both periodic placements checked.")
 
 

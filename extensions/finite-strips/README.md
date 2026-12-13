@@ -2,7 +2,7 @@
 
 Black moves first. One completed round consists of a Black move and a White reply in the tile. A protective pairing uses disjoint pairs of vacant cells. Every horizontal four, diagonal four or vertical seven that has no White stone must contain a pair.
 
-| Height | Earliest attainable round | Optimal worst-case deadline | Worst case of the specified two-cap strategy |
+| Height | Earliest attainable round | Bounds from this certificate set | Worst case of the specified two-cap strategy |
 | ---: | ---: | :---: | ---: |
 | 12 | 4 | 7–15 | 15 |
 | 13 | 5 | 7–16 | 16 |
@@ -10,7 +10,7 @@ Black moves first. One completed round consists of a Black move and a White repl
 | 15 | 6 | 8–20 | 20 |
 | 16 | 6 | 10–23 | 23 |
 
-The middle column of bounds allows White to choose any safe strategy. The last column fixes the two-cap strategy described in the paper. Its maximum is attained on an explicit play at every height. See the [archived English paper](https://github.com/huaxiin/huaxin_math_lab/blob/c73ec04d843e0773911908eeae6573dd16de6427/paper/paper-en.pdf) or [中文论文](../../paper/complete-paper-zh.pdf) for the proofs.
+The historical bounds here allow White to choose any safe strategy. Combining the newer certificates gives intervals 7–14, 7–15, 8–17, 8–19 and 10–21 for heights 12 to 16. [Combined bounds](../deadlines-18/README.md) The last column fixes the two-cap strategy described in the paper. Its maximum is attained on an explicit play at every height. See the [archived English paper](https://github.com/huaxiin/huaxin_math_lab/blob/c73ec04d843e0773911908eeae6573dd16de6427/paper/paper-en.pdf) or [中文论文](../../paper/complete-paper-zh.pdf) for the proofs.
 
 ## Run the checks
 

@@ -1,14 +1,13 @@
 # 四行棋块的横向换应与精确计数
 
-先读 extension.pdf 前三页，第一页有内外行差别的例子。extension.tex 用 XeLaTeX 连编两遍即可。
-这份工作稿讨论四行加强模型。普通条带的空盘防守另见[二十八行证明](../strip28/README.md)。
+[合著稿第 30 节“四行加强模型的区间换应与最简递推”](../../paper/complete-paper-zh.pdf)给出内外行的代表选择、实战应手及计数证明。左对齐横线的三状态母函数见第 28.2 节。普通条带的空盘防守另见[二十八行证明](../strip28/README.md)。
 
 ## 结论和范围
 
 每个对齐的四乘四块含指定的十二项竖斜任务。各行另给任意水平区间。
 在这个加强模型中，我们给出可守的充分必要条件和按实战黑着逐轮运行的应手。
 外行可守所有横十五，内行可守所有横十二。这两个长度在保留指定竖斜任务时最优。
-同一模型只加一条横七也不可守。因此它没有解决普通 27 行空盘的七子棋。
+在保留十二项内部任务的同一模型中，只加一条横七也不可守。
 
 按每行允许的起点组数 n 和水平长度上限 L 计数。长度下限为 8。
 上限不小于 15 时，整层四行的最小最终递推阶数为 478800。
@@ -24,8 +23,7 @@
     python -B check.py --hash --lean
     python -B reconstruct.py
 
-verification.log 记录打包之前一次不含 --hash 的 Python 和 Lean 联合检查。
-SHA256SUMS 在打包时生成，不含自身。两份日志和摘要仅用于复查，程序会重新进行数学检查。
+`--hash` 按 `SHA256SUMS` 核对文件内容，程序还会重新执行数学检查。原稿与先前的复验记录见[原始版本](https://github.com/huaxiin/huaxin_math_lab/tree/74bfed347c54767daf405c0c4d12941070d68233/extensions/horizontal-series)。
 
 * OuterModel.lean 及 OuterProof.lean 用 native_decide 检查五种强制准备、同时换应的局部策略和二十格辅助游戏最优八轮。Lean 仅核验这些有限命题。保留了所依赖公理的输出。
 * make_port.py 与 switch.py 生成本地证明数据。--check 只在内存重建后按字节对照四个 .dat 文件。middle.py 提供底层求解器。

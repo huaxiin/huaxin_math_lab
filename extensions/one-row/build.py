@@ -38,7 +38,7 @@ def main():
                  "Compact","Optimal","Rigid")
         modules+=tuple(f"X{i:02d}"for i in range(13))+("FourCheck","Sharp")
         for name in modules:
-            run(lean,"-j1","-M910","-s16384"if name.startswith("X")or name=="FourCheck"else"-s65536","-DwarningAsError=true","-R",root,
+            run(lean,"-j1","-M3072","-s16384"if name.startswith("X")or name=="FourCheck"else"-s65536","-DwarningAsError=true","-R",root,
                 "-o",z/(name+".olean"),root/(name+".lean"))
     print("PASS one-row gluing, rigidity, exact height criterion, four-row counterexample and example implication.",flush=True)
 if __name__=="__main__":main()
