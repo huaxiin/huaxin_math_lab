@@ -15,6 +15,13 @@ The [joint paper](../paper/complete-paper-zh.pdf) treats two questions on a four
 
 The [finite-strip certificates](finite-strips/README.md) retain the original strategies at heights 12–16. The [growth arguments](pairing-growth/README.md) include the earlier 36-row attack, and the [unsigned potential](linear-bound/README.md) gives the intermediate lower bound $h-15$. The [restricted seam games](seams/README.md) study shared pairs and four-row bridges. Each directory documents the assumptions and commands needed for its own checks.
 
+## Restricted defenses and boundary constructions
+
+- The [eleven-row certificate](deadlines-22/README.md) completes an independent derivation of upper bounds 38 and 42 for heights 21 and 22. It reads the [ten-row parts](cap10/README.md) from the sibling directory. Adding taller end blocks gives the combined bounds 37 and 39.
+- The [interval, endpoint and local response models](signals/README.md) include a seven-row threshold under endpoint sharing. The [line certificates](two-lines/README.md) cover additional local groups and obstructions.
+- The [predetermined-reply tests](first-replies/README.md) measure how many sites need different response directions. A [two-choice forecast](twochoices-13/README.md) can be forced to fail in eight rounds in a sufficiently large empty rectangle.
+- [Minimal exterior frames](frames/README.md) realize four-column targets as residual seven-in-a-row targets. The [frontier calculations](frontier/README.md) compare boundary conditions up to nine free rows.
+
 ## The 27-row strategy and the earlier prescribed reply
 
 The 27-row proof chooses a cut after the first move in each four-column group. It covers all 108 opening squares and certifies the thirteen-row end block. The 28-row construction uses a fixed central cut and reuses the underlying local games. [27-row replay](strip27/README.md) · [Opening table](strip27/openings.csv) · [Lean theorem](strip27/Witness.lean)

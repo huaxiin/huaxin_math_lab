@@ -16,7 +16,7 @@
 | 周期边界 $e_{\mathrm{per}}$ | 232 | 40 | $(1-x)(1-x^{76})/(1+x)$ | $1-x^{76}y^{40}$ |
 | 边界代价 $g=e_{\mathrm{per}}-e$ | 232 | 0 | $1-x^{76}$ | $1-x^{76}$ |
 
-对 $h\ge7$，封闭边界会增加 2 至 4 轮。从高度 232 起，每 76 个连续高度中，有 16 个增加两轮，59 个增加三轮，只有 $h\equiv24\pmod{76}$ 增加四轮，平均增加 $213/76$ 轮。第 17 节给出任意等差高度子列的最小平移周期、最早起点和两种最简分母。例如每隔 19 行观察开放时限，仅起始高度模 19 等于 3 或 5 的两类保留四步周期。其余各类最终每步增加十轮。[相位和圆分因子核验](extensions/manuscript-checks/phase_spectrum.py)
+对 $h\ge7$，封闭边界会增加 2 至 4 轮。从高度 232 起，每 76 个连续高度中，有 16 个增加两轮，59 个增加三轮，只有 $h\equiv24\pmod{76}$ 增加四轮，平均增加 $213/76$ 轮。第 17 节给出任意等差高度子列的最小平移周期、最早起点和两种最简分母。例如每隔 19 行观察开放时限，仅起始高度模 19 等于 3 或 5 的两类保留四步周期。其余各类最终每步增加十轮。[相位和圆分因子核验](extensions/manuscript-checks/phase_spectrum.py) · [从公式证明最小周期的 Lean 代码](extensions/manuscript-checks/BoundaryPeriods.lean)
 
 ### 从本原轨道到有理生成函数
 
@@ -45,14 +45,20 @@ $$
 | $d(h)$ | 10–23 | 10–25 | 10–28 | 11–30 | 12–37 | 12–39 | 13–41 | 14–44 | 15–48 | 16–50 | 17–52 | 18–54 |
 
 - 两行自适应攻击给出全高度下界 $d(h)\ge h-10$。因此 $\liminf d(h)/h\ge1$ 且 $\liminf (d(h)-e(h))/h\ge9/19$。固定逐行扫描的精细下界 $L(h)$ 从高度 186 起每 96 行增加 60 轮。这一周期属于 $L$。[自适应攻击](extensions/pairing-supplement/lower/README.md) · [固定扫描](extensions/scan-diagonal/README.md)
-- 十行单端块在第 12 轮起持续可配对，至迟第 18 轮封完。与九、十行端块拼合后，分别得到 $d(19)\le28$、$d(20)\le30$。十四行端块再与八至十行证书合用，给出高度 22 至 24 的上界 39、41、44。[十行策略](extensions/cap10/README.md) · [时限汇总](extensions/deadlines-18/README.md)
+- 十行单端块在第 12 轮起持续可配对，至迟第 18 轮封完。与九、十行端块拼合后，分别得到 $d(19)\le28$、$d(20)\le30$。上游新增的十一行证书给出 $(20,22)$，仅用七至十一行端块即可得到 $d(21)\le38$ 和 $d(22)\le42$。结合更高端块，高度 21 至 24 的上界进一步取为 37、39、41、44。[十行策略](extensions/cap10/README.md) · [十一行策略](extensions/deadlines-22/README.md) · [时限汇总](extensions/deadlines-18/README.md)
 - 高度 27 的策略按首着选切口，高度 28 使用固定切口。下一待判高度是 29。单行拼接路线还需要证明 $J_{14}$ 可守，四行桥通往高度 30 的推论另需 $W_{13}$ 可守。所有高度的 $d(h)$ 是否都有限，仍是开放问题。[二十七行](extensions/strip27/README.md) · [单行拼接](extensions/one-row/README.md) · [接缝和短块](extensions/strip28/README.md)
 
 第 26 至 30 节研究区域替换、有限攻时的空间范围、跨缝换应、普通矩形的面积增长率与四行模型的精确递推。对 $n$ 道不交的空接缝，只计跨缝目标且黑先时，白方封完的最坏时限恰为 $\lceil13n/2\rceil$ 手。[接缝](extensions/seven-defense/README.md) · [普通矩形](extensions/ordinary-seven/README.md) · [四行模型](extensions/horizontal-series/README.md)
 
+## 受限应手与普通矩形的补边
+
+- **单线与端点拼接。** 单线模型中，致胜链的最少组数为 $m$ 时，黑方最快用 $1+\lceil\log_2m\rceil$ 手获胜。若不同组只在指定端点共用格子，普通条带能覆盖的最高高度为七。允许在组内共享更多格子时，防守能力随分派规则改变。[单线、视野与端点模型](extensions/signals/README.md) · [棋线与禁形](extensions/two-lines/README.md)
+- **预报应点。** 每个黑着格预先指定至多两个白方应点。任何能够始终阻止黑方成七的策略，在 $13\times631$ 或 $67\times67$ 的空框内都可能被迫在八轮内偏离预报。这一结论衡量防守所需的应手选择。对高度 13 至 28，它与已证的普通条带防守同时成立。[预定应手与换向](extensions/first-replies/README.md) · [双应点下界](extensions/twochoices-13/README.md)
+- **补边与中局。** 预置外围棋子后，可以在普通矩形中实现四列目标。高度至少七时最小宽度为十。最优补边摆法数按高度模七最终分片多项式。对普通块，所有最省补边摆法的最早配对轮数之和具有最小最终拟周期 532，最简分母为 $(1-x^7)(1-x^{532})^7$。单格边界实验覆盖高度 4 至 9。[补边与计数](extensions/frames/README.md) · [边界实验](extensions/frontier/README.md)
+
 ## 复验与排版
 
-从仓库根目录运行以下命令。主要核验使用 64 位 Python 3.10 或更高版本、支持 C++17 的 `g++` 和 Lean 4.34.0-rc2。保持 Python 断言开启。单行拼接的 Lean 构建内存上限为 3,072 MB。另行复算早期二十行下界需要 OR-Tools CP-SAT 9.15.6755。[主证明说明](lean/README.md) · [各模块命令](extensions/README.md)
+从仓库根目录运行以下命令。主要核验使用 64 位 Python 3.10 或更高版本、支持 C++17 的 `g++` 和 Lean 4.34.0-rc2。保持 Python 断言开启。单行拼接和边界反例的 Lean 构建内存上限为 3,072 MB。另行复算早期二十行下界需要 OR-Tools CP-SAT 9.15.6755。[主证明说明](lean/README.md) · [各模块命令](extensions/README.md)
 
 ```sh
 elan toolchain install leanprover/lean4:v4.34.0-rc2
@@ -62,20 +68,33 @@ python -B extensions/earliest-asymptotics/verify.py
 python -B extensions/earliest-asymptotics/count_h11.py
 python -B extensions/pairing-supplement/check.py --lean
 python -B extensions/manuscript-checks/verify.py
+elan run leanprover/lean4:v4.34.0-rc2 lean extensions/manuscript-checks/BoundaryPeriods.lean
 python -B extensions/scan-diagonal/verify.py
 elan run leanprover/lean4:v4.34.0-rc2 lean extensions/scan-diagonal/ScanBound.lean
 python -B extensions/strip28/check28.py --hash --lean --smoke
 ```
 
-主证明有 28 个构建阶段，扩展目录有 80 个 Lean 源文件。`ordinaryUpTo28` 以局部可守性为前提，C++ 回放核验这些前提。二十批含 663 个局部条目、201,473,910 个决策节点和 3,149,067,447 个代表黑着分支。`--smoke` 仅重放两批小证书和反例测试。以下命令包含完整条带回放及其他扩展核验，大规模回放可能需要数小时。
+主证明有 28 个构建阶段，扩展目录有 307 个 Lean 源文件，包含各独立验证包共用的模块。`ordinaryUpTo28` 以局部可守性为前提，C++ 回放核验这些前提。二十批含 663 个局部条目、201,473,910 个决策节点和 3,149,067,447 个代表黑着分支。`--smoke` 仅重放两批小证书和反例测试。以下命令包含完整条带回放及其他扩展核验，大规模回放可能需要数小时。
 
 ```sh
 python -B extensions/strip28/check28.py --hash --lean --full
 python -B extensions/one-row/check.py --lean --replay
 python -B extensions/seven-defense/check.py --hash --all-black --lean
 python -B extensions/cap10/check.py --replay
+python -B extensions/deadlines-22/check.py --hash --part caps --height 11
+python -B extensions/deadlines-22/check.py --part geometry
 python -B extensions/ordinary-seven/check.py --hash --lean
 python -B extensions/horizontal-series/check.py --hash --lean
+python -B extensions/two-lines/verify.py --hash --lean
+python -B extensions/first-replies/verify.py --hash --lean
+python -B extensions/twochoices-13/check_bounds.py
+python -B extensions/twochoices-13/small.py
+python -B extensions/twochoices-13/plane/build.py
+python -B extensions/frames/check.py
+python -B extensions/frames/leading.py
+python -B extensions/frames/lean.py
+python -B extensions/frontier/check.py --bits 19 --include-nine-live
+python -B extensions/frontier/lean.py
 ```
 
 论文使用 XeLaTeX、ctex、TikZ 和 latexmk，编译产物写入 `paper/build/`。
@@ -87,10 +106,10 @@ latexmk -xelatex -halt-on-error -outdir=paper/build paper/complete-paper-zh.tex
 
 ## 贡献与版本
 
-曹敦行提出四列块配对防守法、分块拼接和按首着分类的二十七行防守。其后提交了十四行端块与单行拼接、两种边界的逐高度公式、对抗下界、精确计数、普通矩形及接缝研究和配套证书。[二十七行构造](https://github.com/huaxiin/huaxin_math_lab/tree/1bec15782b27f6fd12004b31e6faba10d6c818ee/extensions/strip27) · [上游 bb16f7a](https://github.com/huaxiin/huaxin_math_lab/commit/bb16f7af9bdecc1a245a7da78c1368272bef5d48) · [上游 74bfed3](https://github.com/huaxiin/huaxin_math_lab/commit/74bfed347c54767daf405c0c4d12941070d68233)
+曹敦行提出四列块配对防守法、分块拼接和按首着分类的二十七行防守。其后提交了十四行端块与单行拼接、两种边界的逐高度公式、对抗下界、精确计数、普通矩形及接缝研究和配套证书。后续版本还给出十一行端块、棋线与预定应手、最小补边及边界实验。[二十七行构造](https://github.com/huaxiin/huaxin_math_lab/tree/1bec15782b27f6fd12004b31e6faba10d6c818ee/extensions/strip27) · [上游 bb16f7a](https://github.com/huaxiin/huaxin_math_lab/commit/bb16f7af9bdecc1a245a7da78c1368272bef5d48) · [上游 74bfed3](https://github.com/huaxiin/huaxin_math_lab/commit/74bfed347c54767daf405c0c4d12941070d68233) · [上游 818a7e1](https://github.com/huaxiin/huaxin_math_lab/commit/818a7e12ef9850dcc8e1b02bdecc12ef953ac709)
 
-李治贤提出统计物理配分函数、组合反演及 Möbius–Hall 路线，并提出从能谱与 Zeta 函数、区域商与策略提升、周期边界与高度因数分解研究两类时限。沿此路线，合著稿进一步推导了带荷轨道乘积、标记回边、边界相位谱及等差子列判据。第 31 节说明双方贡献以及 ChatGPT、OpenAI Codex 在推导、计算、核验和编辑中的辅助角色。[早期归档](https://doi.org/10.5281/zenodo.24989557)
+李治贤提出统计物理配分函数、组合反演及 Möbius–Hall 路线，并提出从能谱与 Zeta 函数、区域商与策略提升、周期边界与高度因数分解研究两类时限。沿此路线，合著稿进一步推导了带荷轨道乘积、标记回边、边界相位谱、等差子列判据和补边与时限的联合母函数。论文末节说明双方贡献以及 ChatGPT、OpenAI Codex 在推导、计算、核验和编辑中的辅助角色。[早期归档](https://doi.org/10.5281/zenodo.24989557)
 
 ## English summary
 
-White can prevent a seven-in-a-row win on infinite strips of height at most 28. The earliest achievable pairing times on open and vertically periodic four-column tiles have least eventual shift 76 and increment 40, starting at heights 99 and 232 respectively. The paper derives marked path counts from an Euler product and determines the periods and reduced denominators on every arithmetic progression of heights. Against arbitrary Black play the guaranteed pairing time satisfies $d(h)\ge h-10$. The strip proof combines Lean reductions with independently replayable finite strategies. [Paper](paper/complete-paper-zh.pdf) · [Source](paper/complete-paper-zh.tex)
+White can prevent a seven-in-a-row win on infinite strips of height at most 28. The earliest achievable pairing times on open and vertically periodic four-column tiles have least eventual shift 76 and increment 40, starting at heights 99 and 232 respectively. The paper derives marked path counts from an Euler product and determines the periods and reduced denominators on every arithmetic progression of heights. Against arbitrary Black play the guaranteed pairing time satisfies $d(h)\ge h-10$. The strip proof combines Lean reductions with independently replayable finite strategies. Additional results quantify restrictions on predetermined replies, characterize endpoint gluing, and count minimal exterior frames. [Paper](paper/complete-paper-zh.pdf) · [Source](paper/complete-paper-zh.tex)

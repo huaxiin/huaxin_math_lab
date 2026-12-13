@@ -90,6 +90,17 @@ def check_progressions(name, tail, active, ordinary, marked):
     print(f'{name}: least shifts and both reduced denominators checked in 140 residue classes.')
 
 
+def check_frame_phases(opened):
+    """The degree-six leading term of A_00 occurs only for h = 5 mod 7."""
+    heights = range(5, 532, 7)
+    assert sorted(h % 76 for h in heights) == list(range(76))
+    assert [h for h in heights if opened[h % 76] == 50] == [404]
+    # Inverse of the step in Z/76; Fourier factors survive a change of origin.
+    assert (7 * 11) % 76 == 1
+    assert not remainders([opened[h % 76] for h in heights])
+    print('Frames: 532 joint phases and the unique top-degree residual 50 verified.')
+
+
 def main():
     check_costs(earliest, 99, 60, [12, 11, 10, 12])
     check_costs(periodic, 232, 0, [0, 4, 6, 8])
@@ -102,6 +113,7 @@ def main():
     assert gap[7::19] == [2, 2, 3, 2]
     assert periodic(231) - earliest(231) == 4
     assert periodic(307) - earliest(307) == 3
+    check_frame_phases(opened)
     check_roots('open residual', opened, (3021, 19, (0, -19)), set())
     check_roots('periodic residual', closed, (-1026, 0, (19, -19)), {2})
     check_roots('gap', gap, (213, 1, (-1, 0)), set())
