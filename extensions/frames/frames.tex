@@ -1,0 +1,620 @@
+% !TeX program = xelatex
+\documentclass[UTF8,12pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[left=25mm,right=25mm,top=23mm,bottom=24mm,headheight=16pt,headsep=6mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,fancyhdr,needspace}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!45!black,urlcolor=teal!55!black,citecolor=black]{hyperref}
+\definecolor{sea}{RGB}{0,104,95}
+\definecolor{ink}{RGB}{24,50,68}
+\definecolor{muted}{RGB}{77,97,110}
+\definecolor{rust}{RGB}{153,68,24}
+\ctexset{section={format=\large\bfseries\color{ink},beforeskip=2.0ex,afterskip=.65ex},
+subsection={format=\normalsize\bfseries\color{sea},beforeskip=1.5ex,afterskip=.4ex}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}四列七子棋的最小补边}
+\fancyhead[R]{\small\color{muted}周期结构与摆法计数}
+\fancyfoot[L]{\footnotesize\color{muted}七子棋研究笔记\quad 2026 年 12 月}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\tagline}[1]{\par\smallskip\noindent\textbf{\color{sea}#1}\quad}
+\newcommand{\Iv}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ep}{e_{\mathrm{per}}}
+\newcommand{\dpb}{d_{\mathrm{per}}}
+\newcommand{\limin}{\liminf_{h\to\infty}}
+\newtheoremstyle{myplain}{6pt}{5pt}{\normalfont}{}{\bfseries\color{ink}}{．}{.4em}{}
+\theoremstyle{myplain}
+\newtheorem{theorem}{定理}
+\newtheorem{prop}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\renewcommand{\proofname}{证明}
+\hypersetup{pdftitle={四列七子棋的最小补边与摆法计数}}
+\urlstyle{same}
+\linespread{1.30}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\capb}[1]{C_{#1}}
+\newcommand{\secbox}[1]{\par\smallskip\noindent\colorbox{sea!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{3pt}#1\vspace{3pt}}}\par\smallskip}
+\newcommand{\darkstone}[2]{\filldraw[fill=ink,draw=ink] (#1,#2) circle (.23);}
+\newcommand{\lightstone}[2]{\filldraw[fill=white,draw=ink,line width=.95pt] (#1,#2) circle (.23);}
+\newcommand{\gotoline}[2]{\draw[very thick,sea,-{Stealth[length=1.9mm]}] (#1)--(#2);}
+\newcommand{\gridline}[4]{\draw[step=1,muted!35,thin] (#1,#2) grid (#3,#4);}
+\newcommand{\sublead}[1]{\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\myround}[1]{\textbf{\color{sea}#1}}
+\newcommand{\diagramlabel}[1]{\par\smallskip{\small\color{muted}#1}\par}
+\newcommand{\arrowcell}[1]{\textcolor{rust}{\bfseries #1}}
+\newcommand{\mode}[2]{P_{#1#2}}
+\newcommand{\lowerg}{\mathsf{F}}
+\newcommand{\upperg}{\mathsf{G}}
+\newcommand{\rowg}{\mathsf{H}}
+\newcommand{\dd}{\delta}
+
+\newcommand{\pr}[1]{\langle #1\rangle}
+
+\newcommand{\ind}{\mathcal I}
+\newcommand{\Cut}[2]{#1\!\restriction_{#2}}
+\newcommand{\nline}[1]{\par\medskip\noindent\textbf{\color{sea}#1}\par\nobreak\smallskip}
+\newcommand{\note}[1]{\par\medskip\noindent{\small\color{muted}#1}\par}
+\newcommand{\blue}[1]{{\color{sea}#1}}
+\newcommand{\coreA}{\mathcal A}
+\newcommand{\ThinSep}{\setlength{\tabcolsep}{4pt}}
+\newcommand{\tinyline}[2]{\draw[ink!40,line width=.35pt] (#1)--(#2);}
+\newcommand{\rr}{\rho}
+\setlength{\parskip}{2.7pt}
+\newcommand{\boardsite}[5]{\path[fill=#3!10,draw=white,line width=.7pt] (#1-.5,#2-.5) rectangle (#1+.5,#2+.5);\node[text=#3!66!black,font=\small] at (#1,#2) {$#4_{#5}$};}
+
+\newcommand{\EE}{\mathsf E}
+\newcommand{\WW}{\mathsf W}
+\newcommand{\SSeg}{\mathsf S}
+\newcommand{\Xdir}{\mathcal D}
+\newcommand{\Gc}{\mathcal C}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tx}[1]{\textcolor{rust}{#1}}
+\newcommand{\nc}[3]{\fill[ink] (#1,#2) circle (.29);\node[text=white,font=\scriptsize\bfseries] at (#1,#2) {#3};}
+\newcommand{\wc}[3]{\filldraw[draw=ink,line width=.7pt,fill=white] (#1,#2) circle (.29);\node[text=ink,font=\scriptsize\bfseries] at (#1,#2) {#3};}
+\newcommand{\fc}[2]{\filldraw[sea,fill=white,line width=1pt] (#1,#2) circle (.23);}
+
+\newcommand{\pv}[1]{\noindent{\bfseries\color{ink}#1}\quad}
+\newcommand{\prc}{\mathsf c}
+\newcommand{\cl}[1]{\textsf{\bfseries\color{sea}#1}}
+\newcommand{\secend}[1]{\par\vfill{\small\color{muted}#1\par}\clearpage}
+\newcommand{\rpt}[1]{\textcolor{rust}{\boldmath$#1$}}
+\newcommand{\nl}[1]{\smallskip\par\noindent{\color{sea}\bfseries #1}\qquad}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\newcommand{\ic}[1]{\mathbf1_{#1}}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\rg}{\{0,\ldots,r\}}
+\newcommand{\minfam}{\operatorname{min}}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\Ttile}{T^{(r)}_{h}}
+\newcommand{\Acount}{A_c(h)}
+\newcommand{\BBk}{\mathsf B}
+\newcommand{\Wh}{\mathsf W}
+\newcommand{\zeroz}{\mathsf{00}}
+\newcommand{\onez}{\mathsf{10}}
+\newcommand{\oneo}{\mathsf{11}}
+\newcommand{\onet}{\mathsf{12}}
+\newcommand{\Lslot}{\mathsf L}
+\newcommand{\Rslot}{\mathsf R}
+\newcommand{\newpart}[1]{\clearpage\section{#1}}
+\newcommand{\dsel}[1]{\textbf{\color{ink}#1}}
+\begin{document}
+
+\noindent{\small\color{sea}\bfseries 组合博弈研究稿\hfill 曹敦行\quad 东南大学}\par
+\medskip
+\noindent{\LARGE\bfseries\color{ink}四列七子棋的最小补边与摆法计数}\par
+\medskip
+\noindent{\large 从短目标到普通棋盘上可达的局面}\par
+\medskip\noindent{\color{sea}\rule{\linewidth}{1pt}}\par
+\noindent\textbf{摘要}\quad
+四列分块把七子棋的部分目标缩短到了四格，有些边界条件甚至只有两格。能否只在四周预置黑白棋子，让这些目标逐一对应普通七连？本文证明，留下高 $h\ge7$ 的四列空区时，棋盘最窄为十列。在此宽度下，我们求出四类目标所需的最少补边行数。最省行的合法局面数按 $h$ 除以七的余数，最终分别等于多项式，最高次数为六。另对任意奇数连线长度 $k\ge7$ 给出周期构造及有理母函数定理。
+
+\section{一条四格斜线从哪里来}
+\begin{center}
+\begin{minipage}[c]{.46\linewidth}\centering
+\begin{tikzpicture}[x=0.62cm,y=-0.62cm]
+\fill[muted!6](-.5,-.5)rectangle(9.5,8.5);
+\fill[sea!9](2.5,0.5) rectangle(6.5,7.5);
+
+\draw[muted!28,step=1] (0,0)grid(9,8);
+\draw[muted!40,thin](-.5,-.5)rectangle(9.5,8.5);
+\draw[sea,line width=.9pt](2.5,0.5)rectangle(6.5,7.5);
+\draw[rust,line width=2.7pt,line cap=round](1,0)--(7,6);
+\draw[sea,line width=2.7pt,line cap=round](2,6)--(8,6);
+\darkstone{0}{0}\darkstone{1}{0}\darkstone{2}{0}\lightstone{3}{0}\lightstone{4}{0}\lightstone{5}{0}\lightstone{6}{0}\lightstone{7}{0}\darkstone{8}{0}\lightstone{9}{0}
+\lightstone{0}{1}\darkstone{1}{1}\darkstone{2}{1}\fill[white,draw=sea!57](3,1)circle(.11);\fill[white,draw=sea!57](4,1)circle(.11);\fill[white,draw=sea!57](5,1)circle(.11);\fill[white,draw=sea!57](6,1)circle(.11);\darkstone{7}{1}\lightstone{8}{1}\darkstone{9}{1}
+\lightstone{0}{2}\darkstone{1}{2}\darkstone{2}{2}\fill[white,draw=sea!57](3,2)circle(.11);\fill[white,draw=sea!57](4,2)circle(.11);\fill[white,draw=sea!57](5,2)circle(.11);\fill[white,draw=sea!57](6,2)circle(.11);\darkstone{7}{2}\darkstone{8}{2}\lightstone{9}{2}
+\lightstone{0}{3}\darkstone{1}{3}\darkstone{2}{3}\fill[white,draw=sea!57](3,3)circle(.11);\fill[white,draw=sea!57](4,3)circle(.11);\fill[white,draw=sea!57](5,3)circle(.11);\fill[white,draw=sea!57](6,3)circle(.11);\darkstone{7}{3}\lightstone{8}{3}\lightstone{9}{3}
+\lightstone{0}{4}\lightstone{1}{4}\lightstone{2}{4}\fill[white,draw=sea!57](3,4)circle(.11);\fill[white,draw=sea!57](4,4)circle(.11);\fill[white,draw=sea!57](5,4)circle(.11);\fill[white,draw=sea!57](6,4)circle(.11);\darkstone{7}{4}\darkstone{8}{4}\darkstone{9}{4}
+\lightstone{0}{5}\darkstone{1}{5}\darkstone{2}{5}\fill[white,draw=sea!57](3,5)circle(.11);\fill[white,draw=sea!57](4,5)circle(.11);\fill[white,draw=sea!57](5,5)circle(.11);\fill[white,draw=sea!57](6,5)circle(.11);\darkstone{7}{5}\lightstone{8}{5}\lightstone{9}{5}
+\lightstone{0}{6}\darkstone{1}{6}\darkstone{2}{6}\fill[white,draw=sea!57](3,6)circle(.11);\fill[white,draw=sea!57](4,6)circle(.11);\fill[white,draw=sea!57](5,6)circle(.11);\fill[white,draw=sea!57](6,6)circle(.11);\darkstone{7}{6}\darkstone{8}{6}\lightstone{9}{6}
+\darkstone{0}{7}\darkstone{1}{7}\darkstone{2}{7}\fill[white,draw=sea!57](3,7)circle(.11);\fill[white,draw=sea!57](4,7)circle(.11);\fill[white,draw=sea!57](5,7)circle(.11);\fill[white,draw=sea!57](6,7)circle(.11);\lightstone{7}{7}\lightstone{8}{7}\darkstone{9}{7}
+\lightstone{0}{8}\darkstone{1}{8}\lightstone{2}{8}\lightstone{3}{8}\lightstone{4}{8}\lightstone{5}{8}\lightstone{6}{8}\darkstone{7}{8}\lightstone{8}{8}\lightstone{9}{8}
+
+\end{tikzpicture}
+
+\end{minipage}\hfill
+\begin{minipage}[c]{.50\linewidth}
+\small 图 1\quad 中央 $4\times7$ 区域全空。框外黑白各 $31$ 子，双方都还没连成七子，现在轮黑走。
+
+\smallskip
+\textcolor{rust}{棕色斜线}上已有三颗黑子。黑方再占中间四格就有真七连。\textcolor{sea}{绿色横线}同理。竖线仍然需要黑方自己下满七子。
+
+\smallskip
+逐条检查整盘的 $90$ 个七格窗口，所得极小目标恰好是七条横四、八条斜四和四条竖七。
+\end{minipage}
+\end{center}
+
+\tagline{等价到哪一步}
+全文主要研究 Maker--Breaker 规则。黑方要占满一条目标，白方要阻止黑方。在图 1 这样的局面里，把黑白交替落在空区的任意后续走法照搬到四列块上，黑方完成目标的时刻完全相同。因而防守策略及切换到固定配对的最迟轮数也能逐手搬过去。
+
+\secbox{\textbf{适用范围}\quad 外围已有棋子。本文没有推高从空盘出发的条带防守高度。若白方连七也立即获胜，需单独分析白方的目标。}
+
+\newpart{四种端部条件和最少行数}
+用 $(x,y)$ 表示空区的一格，$x=0,1,2,3$，$y=0,\ldots,h-1$，行号向下增加。基础块 $T_h$ 的目标为全部横四、两向斜四和竖七。四列分块及端部短目标来自 Czifra 等对七子棋的研究~\cite{czifra}。下面把两端的朝向也写入符号。
+
+\tagline{端部编号}
+$0$ 表示不加目标。$1$ 表示在该端加入四条从边界向内的竖四，另加下图的三条斜线。$2$ 表示将 $1$ 左右翻转。局部格号为 $4t+x$，$t$ 从所在端向内数，从零开始。因此同一个编号在下端要上下翻转。
+\begin{center}
+\begin{tikzpicture}[x=.67cm,y=-.56cm,font=\footnotesize]
+\foreach \a/\lab in {0/{四条竖四},5.8/{三格 $2,5,8$},11.6/{三格 $1,6,11$},17.4/{两格 $1,4$}}{
+\begin{scope}[shift={(\a,0)}]
+\draw[step=1,muted!45] (0,0)grid(4,4);
+\draw[ink,very thick](0,0)--(4,0);
+\foreach \i in {0,...,3}\foreach \j in {0,...,3}
+\node[muted] at (\i+.5,\j+.5){\pgfmathparse{int(4*\j+\i)}\pgfmathresult};
+\node[ink]at(2,4.62){\lab};
+\end{scope}}
+\foreach \i in {0,...,3}{\draw[sea,very thick,rounded corners=2pt](\i+.08,.09)rectangle(\i+.92,3.91);}
+\foreach\x/\y/\n in{8.3/.5/2,7.3/1.5/5,6.3/2.5/8,13.1/.5/1,14.1/1.5/6,15.1/2.5/11,18.9/.5/1,17.9/1.5/4}
+\node[fill=sea,text=white,circle,inner sep=.6pt,minimum size=4.7mm] at(\x,\y){\n};
+\end{tikzpicture}
+\diagramlabel{图 2\quad 编号 1 在一个端部增加七项目标。}
+\end{center}
+记 $c$ 的两位分别为上端、下端的编号，得到目标族 $\FF_c(h)$。按上下与左右反射，只需考虑 $\zeroz,\onez,\oneo,\onet$ 四类。单端块 $C_h$ 对应 $\onez$。
+
+\tagline{合法实现}
+空区四周其余格全部填满，黑白数相等，双方均无七连。对每条没有白子的真七连窗口，取其仍空的部分，称为投影。投影族与 $\FF_c(h)$ 的极小元族必须相同。由于已落子越少越不可能成线，按颜色交替摆出这些棋子即可到达此局面。
+
+\begin{theorem}\label{minimum}
+设 $h\ge7$。四类合法实现的最小棋盘宽度都是十。在此宽度下，记上下共补的最少行数为 $s_c(h)$，则
+\[
+\begin{aligned}
+ s_{00}(h)&=2+\Iv{h=15}+\Iv{h\ge19,\ h\equiv5},\\
+ s_{10}(h)&=5+\Iv{h\equiv0}+\Iv{h\ge18,\ h\equiv4},\\
+ s_{11}(h)&=9-\Iv{h=11}-\Iv{h=12},\\
+ s_{12}(h)&=9-\Iv{h=11}.
+\end{aligned}\tag{1}
+\]
+同余均按模七计算。上下补行数可以不同。
+\end{theorem}
+
+\newpart{每行恰好三颗黑子时，为什么会出现周期七}
+以下将连线长度推广到 $k=2r+1$，其中 $r\ge3$。基础块 $\Ttile$ 留 $r+1$ 列，横线、斜线横贯全部空列，竖线长 $k$。先考虑 $h\ge k$。
+
+\begin{lemma}\label{width}
+若要求每条横线都是极小目标，那么空区左右至少各要有 $r$ 列。
+\end{lemma}
+\begin{proof}
+紧邻空区的左列若存在，必有一行在该列为白，否则这列已有竖向 $k$ 连。若左列不存在则任选一行。该行的横线要精确投影出来，只能从右边连续补足 $r$ 颗黑子。交换左右同理。
+\end{proof}
+在宽 $3r+1$ 时，把两侧从里向外的格子记作 $L_i,R_i$，$1\le i\le r$。每条非竖向的真窗口都横跨中央各列。空区每行至少有 $r$ 颗外围黑子。恰有 $r$ 颗时，黑子必为左侧最近的 $a_y$ 颗及右侧最近的 $r-a_y$ 颗，称该行\textbf{平衡}。
+
+\begin{theorem}\label{word}
+在上下无限、每行平衡的摆法中，所有横线和两向斜线都有黑子延伸，当且仅当
+\[
+     a_{y+k}=a_y,\qquad |a_{y+1}-a_y|\le1   \quad(y\in\ZZ).
+\]
+此时每条延伸唯一。若还要求两侧各列均无单色 $k$ 连，则一个周期的有起点序列恰有 $2rk$ 种。
+\end{theorem}
+\begin{proof}
+考察过中央格 $(0,y)$、斜率 $d\in\{-1,0,1\}$ 的线。左侧第 $i$ 格与右侧第 $r+1-i$ 格的横坐标差为 $k$。真窗口恰好选二者之一。因此，令 $z=y-di$，必有
+\[
+   i\le a_z\quad\text{或}\quad a_{z+dk}<i. \tag{2}
+\]
+让 $i$ 取遍 $1$ 至 $r$，得 $a_{z+dk}\le a_z$。两种斜率给出相反方向的不等式，从而周期为 $k$。此时式 (2) 的两个选项恰有一个成立。
+
+沿线从空区往左看，需要选左格的指标正是满足 $i\le a_{y-di}$ 的那些 $i$。它们必须是起始段。若 $a_z\ge2$，把 $i=a_z$ 放在第 $z$ 行，前一指标也成立，得到 $a_{z+d}\ge a_z-1$。反过来，相邻差至多一保证这些指标构成起始段。其长度唯一决定真窗口。
+
+无竖向单色线恰要求一个周期中同时出现 $0,r$。从 $0$ 走到 $r$ 再回来要走 $2r$ 个单位步，多的一步只能原地停留。沿一圈的 $2r$ 个位置任选一个停留，再选 $k$ 种起点。唯一的停留步能反推出这两项选择。
+\end{proof}
+
+\newpart{把周期摆法放进有限棋盘}
+\begin{prop}\label{upper}
+对 $r\ge3,\ h\ge1$，基础块 $\Ttile$ 可在宽 $3r+1$ 的棋盘上实现，上下各补 $r$ 行。每个原目标都恰有一条未被白子截断的真窗口。
+\end{prop}
+\begin{proof}
+对所有行取
+\[
+  a_y=\min\{t,2r-t\},\qquad t=(y+\phi)\bmod k .
+\]
+一个周期里，$a_y$ 取 $0$ 两次，取 $r$ 一次。选相位 $\phi$ 使 $a_{-1},a_h$ 都在 $1$ 至 $r-1$ 之间。两处合计至多排除六个相位，$k\ge7$ 保证可选。
+
+每一行的两侧照此摆黑白棋子。最靠近空区的两行，在中央各列全摆白子。上下两端的其余 $r-1$ 行，各端在中央共摆 $r(r+1)/2$ 颗黑子，按商和余数尽量均分，每行靠左摆放，剩余格摆白子。由
+\[
+   r-1\le r(r+1)/2\le r(r-1)
+\]
+知每行中央至少一黑一白。合计两色相等。
+
+由定理~\ref{word}，每条原横线和斜线都有唯一延伸，且两端补行足够。若一条斜线只经过部分空列，它必先经过相邻补行中一颗中央白子。竖线跨出空区时亦然。两侧无竖向单色线。补行中的横线有中央白子，也有中央黑子或紧邻的侧边黑子。最后，$k$ 行的斜线不能全藏在一端的 $r$ 行里。若它穿过空区所在的某些行却没有空格，则中央 $r+1$ 个连续格须全落在同一端，亦不可能。故双方原先都没有成线。
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[x=.98cm,y=.74cm]
+\foreach \a/\seq/\lab in {0/{0,0,1,2,3,2,1,0}/{在端点停留},8/{0,1,1,2,3,2,1,0}/{在中间停留}}{
+\begin{scope}[shift={(\a,0)}]
+\draw[muted!25,step=1](0,0) grid (7,3);
+\foreach \v in {0,1,2,3}\node[muted,left,font=\footnotesize]at(0,\v){\v};
+\foreach \v [count=\i from 0,remember=\v as \prev (initially 0)] in \seq {
+  \ifnum\i>0\draw[sea,very thick] (\i-1,\prev)--(\i,\v);\fi
+  \fill[sea] (\i,\v)circle(.09);
+}
+\node[ink,font=\small] at(3.5,-.64){\lab};
+\end{scope}}
+\end{tikzpicture}
+\diagramlabel{图 3\quad 七子棋有 $42$ 个有起点序列。允许起点平移、行序颠倒和左右反射后，剩下两类，分别含 $14$ 和 $28$ 个序列。}
+\end{center}
+\tagline{能直接得到的界}
+把基础块的最少补行数记为 $s^{(r)}(h)$，固定宽度为 $3r+1$。命题~\ref{upper} 给出 $s^{(r)}(h)\le2r$。接下来求 $r=3$ 的精确值，并解释为何更一般的数列最终也按周期重复。
+
+\newpart{端部至少要多用多少黑子}
+回到七子棋。把一行两侧黑子超过三颗的部分记作本行费用。补行的每颗黑子均计一次。若总共补 $s$ 行，黑白数相等意味着
+\[
+  \underbrace{(6h+10s)/2}_{\text{黑子总数}}-3h=5s .
+\]
+\begin{lemma}\label{tariff}
+当 $h\ge14$ 时，每个普通端至少支付 $4$，每个加强端至少支付 $20$。这里只收该端的补行和最靠近它的七行费用。
+\end{lemma}
+\begin{proof}
+从上端向内计行，先看起始深度 $t=0,1,2$ 的两向斜四。一条斜四跨越深度 $t$ 至 $t+3$。延伸它所需的三颗补子中，从上方接入且留在非负深度的至多有 $t$ 颗。先假定下方给出最近的 $3-t$ 颗，即下侧第 $i$ 颗在深度 $t+3+i$，$1\le i\le3-t$。若这些格缺了 $u$ 颗黑子，则同一条线在负深度的侧边至少要补 $u$ 颗。不同斜线需要的替补格互不重合，平行线不相交，两个方向又从不同侧接入。
+
+加强端还需两条三格线和一条两格线。把它们看作起始深度为 $-1,-1,-2$ 的斜四，缺掉的中央格必已为黑。每条都先向下索取三颗，缺额仍由负深度的侧边补足。
+\begin{center}
+\small\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lrrrrr}
+\toprule
+下侧请求的不同格数 & 深度 $2$&深度 $3$&深度 $4$&深度 $5$&深度 $6$\\
+\midrule
+普通端的六条斜四&0&0&2&4&6\\
+加强端增加的三条&1&3&3&2&0\\
+\midrule
+普通端扣除每行三颗后的正部&0&0&0&1&3\\
+加强端合计再扣除后的正部&0&0&2&3&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+每行先扣除三颗，再把缺额计入替补，得到普通端至少 $4$，加强端侧边至少 $8$。加强端的四条竖四还迫使最初三行补行的四个中央格全黑，另付 $12$。这十二颗没有参与侧边计数。两端各自用到的七行互不重叠。
+\end{proof}
+\secbox{设 $q$ 为加强端的个数，则 $5s\ge8+16q$。依次得到 $s\ge2,5,8$。与式 (1) 相比，每类至多还差一行。}
+
+\newpart{为什么只需核对有限个高度}
+\begin{lemma}\label{pump}
+若空区内部有连续 $2k$ 行平衡，且距两端各至少 $k$ 行，则这 $2k$ 行的前后两半相同。可去掉一半，也可再插入一份相同的 $k$ 行，补行数及两色平衡不变。结论适用于各奇数长度的基础块和式 (1) 的四类块。
+\end{lemma}
+\begin{proof}
+比较相隔 $k$ 的两行。连接上一行的 $L_i$ 和下一行的 $R_{r+1-i}$，其中间的中央斜线必须能延伸。故这两个侧格至少一个为黑。反向斜线也给出一个条件。每行自身的这对侧格恰一黑一白，两行只好同色对应。逐对即得重复。
+
+为验证接缝，先把一条指定的中央横线或斜线向两边延伸。令 $l,v$ 分别为沿该线左、右能连续接上的黑子数，遇到盘外也停。存在真窗口等价于 $l+v\ge r$，亦即
+\[
+   L_i\text{ 或 }R_j\text{ 上至少有一颗黑子}
+   \quad (1\le i,j\le r,\ i+j\le r+1). \tag{3}
+\]
+这里两侧格沿该线取，若不足，取 $i=l+1,j=v+1$ 即见反例。式 (3) 的两行相距至多 $r+i+j\le k$。检查已有单色线、检查未挡窗口的投影是否包含允许目标，只用连续 $k$ 行。竖向原目标在空区内自动存在，端部特殊目标的支持留在端部。
+
+因此内部判定至多读连续 $k+1$ 行。两个相同的 $k$ 行段拼在一起时，增删一段后每个这样的窗口都能在旧盘找到。具体地，删第一段时，从该段以前起始的窗口沿用原处，其余窗口后移 $k$ 行检验。插入一段时，在原来两段之间插入，反向同理。被复制或删去的行两色等数。
+\end{proof}
+
+\tagline{定理~\ref{minimum} 的有限归约}
+若试图少补一行，$h\ge14$ 时只需排除 $s=2,5,8$ 中比声称值小的情形。去掉距两端最近的各七行后，中间至多有 $D=2,1,0$ 行不平衡。若 $h\ge14+14(D+1)$，中间能容下 $D+1$ 段不相交的十四行，其中有一段平衡。用引理~\ref{pump} 逐次删七行，所需排除的高度分别降到 $56,42,28$ 以下。这些删减不会越过式 (1) 的孤立例外。
+
+上界一侧，附件给出四类在 $7\le h\le34$ 的 $112$ 盘棋。每类在 $28\le h\le34$ 的七盘，都可从行号 $7$ 处重复七行，覆盖以后所有高度。有限下界的剩余 $182$ 个参数组见第~\pageref{sat} 页。\hfill$\square$
+
+\newpart{两种不同的有理母函数}
+\begin{theorem}\label{odd}
+对任意 $k=2r+1\ge7$，在宽 $3r+1$ 下，基础块的最少补行数满足
+\[
+ s^{(r)}(h+k)=s^{(r)}(h)
+ \quad\text{当}\quad h\ge 2k+2k\bigl(r(3r+1)+1\bigr).
+\]
+固定补行数 $s$ 时，各高度的合法实现个数也有有理母函数。
+\end{theorem}
+\begin{proof}
+补行数为 $s$ 时，总费用是 $D=(3r+1)s/2$。若 $D$ 不是整数则没有实现。最少补行时，命题~\ref{upper} 使 $D\le r(3r+1)$。去掉首尾各 $k$ 行，在定理所给范围内必有一段平衡的 $2k$ 行。从高度 $h$ 的最优解插入，从 $h+k$ 的最优解删去，各给一个方向的不等式。
+
+现在固定 $s$，保留两端各 $k$ 行。把其余部分按不平衡行切开，至多有 $D+1$ 段平衡行。每个长为 $n\ge2k$ 的极大平衡段都以 $k$ 为周期，按引理~\ref{pump} 将其缩至
+\[
+      2k+((n-2k)\bmod k) .
+\]
+短段不动。保留下来的段仍可分清长短，两段之间的不平衡行也不变。所得短棋盘称为模板。模板高度有界，故只有有限多个。给定模板，各长段都能独立加回任意非负数份的 $k$ 行，且能由结果中对应段的长度读回添加次数。
+
+模板的高度若为 $b$，长段数为 $j$，则它对母函数的贡献恰为
+\[
+          \frac{z^b}{(1-z^k)^j}. \tag{4}
+\]
+加上高度不足 $2k$ 的有限项，即得第二个结论。
+\end{proof}
+\tagline{计数时区分什么}
+上下、左右方向固定。只要一个格的颜色或空区所在位置不同，就算两盘。落子顺序不同而盘面一样，只算一次。由于 $s^{(r)}(h)$ 最终按模 $k$ 重复，选取最优 $s$ 的那些项仍是有限项与式 (4) 的有限和。
+
+\secbox{例如七子棋普通块的\textbf{最少行数}母函数为
+$\displaystyle\sum_{h\ge7}s_{00}(h)z^h=\frac{2z^7}{1-z}+z^{15}+\frac{z^{19}}{1-z^7}$。
+下页研究另一件事，达到这个最少行数的\textbf{棋盘有几盘}。}
+
+\newpart{最优局面数的精确增长次数}
+记 $\Acount$ 为在十列上刚好用 $s_c(h)$ 行补边的合法局面数。对每一种 $c$，把高度写作 $h=7n+\rho$，$0\le\rho<7$。
+\begin{theorem}\label{degree}
+当 $h\ge162$，数列 $A_c(7n+\rho)$ 关于 $n$ 是多项式。各多项式的次数与母函数 $\sum_{h\ge7}A_c(h)z^h$ 的约分后分母如下表。
+\end{theorem}
+\begin{center}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{c|ccccccc|c}
+\toprule
+端部 $c$ & $\rho=0$&$1$&$2$&$3$&$4$&$5$&$6$& 分母\\
+\midrule
+$\zeroz$&2&2&0&1&2&\textbf{6}&0&$(1-z^7)^7$\\
+$\onez$&4&0&0&0&4&0&0&$(1-z^7)^5$\\
+$\oneo$&1&0&1&0&0&0&1&$(1-z^7)^2$\\
+$\onet$&0&0&0&1&1&1&1&$(1-z^7)^2$\\
+\bottomrule
+\end{tabular}
+\diagramlabel{表 1\quad 次数为零表示局面数最终稳定在一个正整数。$162$ 是统一的充分界。}
+\end{center}
+
+\tagline{次数从哪里来}
+在式 (4) 中，若 $h=b+7m$ 且 $j\ge1$，该模板贡献
+$\binom{m+j-1}{j-1}$ 盘，次数恰为 $j-1$。各项首项系数为正，故只需求最大的长段数。七子棋的计数统一保留两端各八行，长段仍指至少十四行的极大平衡段。不平衡行用棕色表示。
+\begin{center}
+\begin{tikzpicture}[x=.77cm,y=.8cm,font=\small]
+\foreach\x/\lab in{0/{端部},17.6/{端部}}{
+\fill[muted!14](\x,0)rectangle(\x+2,1);
+\node[ink] at(\x+1,.5){\lab};}
+\foreach\x/\i in{2/1,7.4/2,12.8/3}{
+\fill[sea!12](\x,0)rectangle(\x+4.8,1);
+\node[sea] at(\x+2.4,.5){平衡段 $\i$};
+\draw[{Stealth}-{Stealth},sea,thick](\x+.2,-.25)--(\x+4.6,-.25);
+\node[sea,font=\footnotesize] at(\x+2.4,-.67){加 $7m_{\i}$ 行};}
+\foreach\x in{6.8,12.2}{\fill[rust!78](\x,0)rectangle(\x+.6,1);}
+\end{tikzpicture}
+\diagramlabel{图 4\quad 三段可以独立加长。分配 $m$ 份时有 $\binom{m+2}2$ 种选法，因而给出二次项。}
+\end{center}
+
+\tagline{统一起点}
+下一页证明中段至多有六行不平衡。压缩后任何一段至多二十行，故模板高至多 $16+6+7\cdot20=162$。含长段的模板至少有三十行，此时式 (1) 已按余数稳定，伸缩过程中始终使用最少补行数。无长段的棋盘至多 $16+6+7\cdot13=113$ 行，对大高度没有贡献。
+
+\newpart{限制平衡段数的两个条件}
+\subsection{第一个条件是两端费用}
+记一个端的费用为该端所有补行黑子数加最靠近该端的八行费用。表 2 给出下界。加强端最少要有三行补行，其余空白处表示不用于大高度最优解。
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+该端补行数 $t$&0&1&2&3&4&5&6\\
+\midrule
+普通端 $e_0(t)$&4&4&5&6&&&\\
+加强端 $e_1(t)$&&&&20&22&23&24\\
+\bottomrule
+\end{tabular}
+\diagramlabel{表 2\quad 费用下界用第~\pageref{sat} 页的八份反证核对。编号 $2$ 与 $1$ 相同。}
+\end{center}
+在 $h\ge30$ 的范围，式 (1) 已确定补行数。枚举两端所有分法，从 $5s$ 中扣去表 2 的最低费用，上界如下。每隔开两段长段至少需要一行不平衡，所以剩余费用也限制多项式次数。
+\begin{center}
+\small
+\begin{tabular}{llrrr}
+\toprule
+端部 & $h\bmod7$ & $s$& 两端合计至少 & 中间至多\\
+\midrule
+$\zeroz$&除 $5$ 外&2&8&2\\
+$\zeroz$&$5$&3&9&6\\
+$\onez$&除 $0,4$ 外&5&25&0\\
+$\onez$&$0,4$&6&26&4\\
+$\oneo,\onet$&全部&9&44&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{第二个条件是两段之间的变化量}
+用全局行号模七的顺序，记第一段和最后一段的平衡序列为 $p,q$。若两段之间共付 $d$，则
+\[
+             \sum_{i=0}^6 |p_i-q_i|\ \le\ d . \tag{5}
+\]
+固定一个余数，隔七行向下看同一对 $L_i,R_{4-i}$。由式 (2) 用到的两向斜线条件，两行若都是一黑一白，黑子一定在同一侧。要从左黑变成右黑，途中至少一行这对格子全黑，反向亦然。该行费用恰为两格全黑的对数，因为每对至少一黑。各余数、各对分别计费，便得式 (5)。这一论证允许中间任何多行同时改变，未要求每次只换一格。
+
+\newpart{哪些余数会再降低次数}
+\tagline{从端部读出序列}
+只在至少有两段长段时做这一步。把从某端起，直到碰到第一段长段之前的全部费用记为 $a$。包括该端补行与保留的八行。令 $P(u,t,a)$ 为该段可能的序列的一个上包集，$u$ 为端部编号。序列按距该端的深度模七记录。
+
+若 $a=e_u(t)$，则没有费用可在八行之外先付。该长段从深度 $8$ 开始，检查最初 $22$ 行即可。若 $(u,t,a)=(0,1,5)$，最多允许在遇到长段前多一行不平衡。这行若存在就必须在深度 $22$ 以前，否则前十四行已经组成长段。因此首段起点至多为 $22$。用引理~\ref{pump} 把它加长到覆盖深度 $22$ 至 $35$，不改变相位和费用。
+\begin{center}
+\small
+\begin{tabular}{clrl}
+\toprule
+记号 & $(u,t,a)$ & 上包集大小 & 用于读相位的深度\\
+\midrule
+$A$&$(0,0,4)$&6&$8$ 至 $21$\\
+$B$&$(0,1,4)$ 或 $(0,2,5)$&4&$8$ 至 $21$\\
+$B'$&$(0,1,5)$&18&$22$ 至 $35$\\
+$U$&$(1,3,20)$&14&$8$ 至 $21$\\
+$V$&$(1,6,24)$&3&$8$ 至 $21$\\
+\bottomrule
+\end{tabular}
+\diagramlabel{表 3\quad 例如 $B=\{0123211,0123221,3210112,3210122\}$。全部序列见 \code{growth.py} 的 \code{WORDS}。}
+\end{center}
+将下端序列 $w$ 改写为 $q_i=w_{(\rho-1-i)\bmod7}$。若下端为 $2$，再用 $3-q_i$ 代替 $q_i$。表 4 列出两端各取一个候选时，式 (5) 左侧的最小值。
+\begin{center}
+\small
+\begin{tabular}{lr|rrrrrrr}
+\toprule
+两端 & 需比较的费用 & $0$&$1$&$2$&$3$&$4$&$5$&$6$\\
+\midrule
+$B,B$&2&2&2&6&5&0&5&6\\
+$A,B$&1&1&2&6&4&0&5&6\\
+$B',B$&1&0&1&5&0&0&4&2\\
+$U,V$ 同向&1&0&2&0&2&7&6&0\\
+$U,V$ 反向&1&5&7&3&0&1&0&0\\
+\bottomrule
+\end{tabular}
+\diagramlabel{表 4\quad 每项最多比较 $18\times4$ 对序列。两端对调时，反转行序，必要时也反转列序。}
+\end{center}
+
+\newpart{从表 4 读出次数，再用实际棋盘取到它}
+\subsection{次数的上界}
+普通端 $\zeroz$ 用两行补边时，若要有三段长段，必须两端各补一行，费用各四，故用 $B,B$，中间最多付二。表 4 在余数 $2,3,6$ 都超过二，这三类至多一次。若只要求两段长段，两端合计费用还可为九，新增的可能是 $A,B$ 和 $B',B$。这两行在余数 $2,6$ 仍超过一，故这两类次数为零。
+
+两个加强端用九行时，若有两段长段，只能按三行、六行分配，分别付二十和二十四。四行、五行的方案要用完全部四十五。表 4 最后两行中，凡距离大于一，便只能是零次。其余情形直接使用第 9 页的费用上界。合起来恰得表 1 的上界。
+
+\subsection{达到上界的见证}
+对于表 1 中十四个正次数的格子，附件 \code{growth.json} 各给出一盘，其长段数恰为次数加一。零次的格子取已有的最优解，按第 6 页的办法延长到 $70+\rho$ 行。每盘都可直接核查，不需要相信生成时寻找相位的算法。
+\begin{center}
+\begin{tikzpicture}[x=.95cm,y=.92cm,font=\footnotesize]
+\foreach \a/\len in {0/17,2.2/19,4.4/19,6.6/19,8.8/19,11/17,13.2/20}{
+\fill[sea!14](\a,0) rectangle(\a+1.8,.87);
+\node[sea] at(\a+.9,.43){$\len$};}
+\foreach \a/\n in {1.8/25,4/45,6.2/65,8.4/85,10.6/105,12.8/123}{
+\fill[rust!84](\a,0)rectangle(\a+.4,.87);
+\node[rust,below] at(\a+.2,0){$\n$};}
+\end{tikzpicture}
+\diagramlabel{图 5\quad 普通块 $h=152$，上补两行、下补一行。青色格内为七段长度，棕色格下为行号。图中省去首尾各八行。}
+\end{center}
+图 5 中任选 $m$ 份七行分给七段，就有 $\binom{m+6}6$ 盘互异的最优解。这说明六次项确实出现。对其余余数同理。
+
+\subsection{为什么分母约不掉}
+设一类的最高次数为 $d$。式 (4) 给出公分母 $(1-z^7)^{d+1}$。在任一七次单位根处，通分后的分子只剩下 $j=d+1$ 的模板，按余数合并得到次数至多六的整系数多项式。其系数非负，有正有零。在 $1$ 处取正值，在其余六个根处也不为零，因为 $1+z+\cdots+z^6$ 是它们的最小多项式。故表 1 所给分母已经最简。\hfill$\square$
+
+\newpart{再数一步，可以得到精确首项}
+令 $\Delta f(n)=f(n+1)-f(n)$，其中一步增加七行。取表 1 的次数 $d$。由式 (4)，当 $7n+\rho\ge162$ 时，$\Delta^d A_c(7n+\rho)$ 恰是拥有 $d+1$ 个长段的模板数。次数较低的模板在差分后消失。记这个常数为 $K_{c,\rho}$，则
+\[
+      A_c(7n+\rho)=\frac{K_{c,\rho}}{d!}n^d+
+           \text{次数低于 $d$ 的项}.
+\]
+\begin{center}
+\small
+\begin{tabular}{r|rrrr}
+\toprule
+$\rho$&$\zeroz$&$\onez$&$\oneo$&$\onet$\\
+\midrule
+0&18&12\,605\,472&3\,165\,696&222\,080\\
+1&18&648&1\,256\,320&2\,315\,840\\
+2&256&1\,080&893\,952&1\,125\,120\\
+3&2\,460&2\,376&772\,800&1\,502\,208\\
+4&14\,436&2\,790\,720&1\,025\,920&50\,688\\
+5&42\,408&648&1\,563\,520&580\,608\\
+6&354&1\,080&483\,840&981\,504\\
+\bottomrule
+\end{tabular}
+\diagramlabel{表 5\quad $K_{c,\rho}$ 的取值。若 $d=0$，这一列中的对应项就是最终局面数。}
+\end{center}
+例如 $A_{00}(7n+2)=256$，$A_{00}(7n+6)=354$，而
+\[
+        A_{00}(7n+5)=\frac{589}{10}n^6+O(n^5).
+\]
+
+\subsection{一个不平衡行怎样连接两种序列}
+对最高次数的模板，在相邻长段之间恰有一行费用为一的行。事实上，表 1 的正次数一般已用尽表 2 后的余额。唯一例外是 $\zeroz$、余数为 $3$。此时要是两端只付八，中间的两点费用也跨不过表 4 的距离五。故两端必须付九，仍只余一点。
+
+记 $M_{p,q}$ 为相邻两个长段有序列 $p,q$ 时，中间这行的行号余数与摆法的选择数。表中有起点序列共四十二个。记 $\nu_i(p)$ 为数字 $i$ 在 $p$ 中出现的次数。
+\[
+ M_{p,q}=\begin{cases}
+ 21-\Iv{\nu_0(p)=1}-\Iv{\nu_3(p)=1}, & p=q,\\
+ 1,& \sum |p_i-q_i|=1,\\
+ 0,& \text{其他情形}.
+ \end{cases}\tag{6}
+\]
+
+\newpart{把模板计数化为矩阵乘法}
+\paragraph{式 (6) 的证明}
+若序列相同，在一个周期的二十一颗外围白子中任选一颗改黑。新黑子不破坏既有延伸。若该白子在本列周期中是唯一一颗，才会制造竖向黑七连。这只会发生在最靠里的两侧列。若序列不同，式 (5) 迫使恰有一个位置相差一。该余数的分隔行必须取两行黑格的并集，其他余数的侧格不变。各侧列在两种序列中均有黑有白，且每列只可能变一格。故两种序列对每列都有共同的黑格余数和白格余数。式 (3) 的两个位置若都在变化的余数上，必恰隔七行，经过并集行即可保证。若至多一个位置在该余数，就用对应一侧的序列检验。于是这种转接唯一且可行。
+
+\paragraph{端部向量}
+记 $N(u,t,a;p)$ 为从编号 $u$ 的端部到第一段长段开始以前，补 $t$ 行、付 $a$、接上序列 $p$ 的摆法数。从该端向内计距。先保留八行，每向内多遇到一行不平衡，至多再穿过十三行平衡行才遇到它。故首段起点至多为
+\[
+      L=8+14\bigl(a-e_u(t)\bigr).
+\]
+只需把第一段向内延伸，规定深度 $L$ 到 $L+13$ 为序列 $p$ 的两次重复。对最初 $L$ 行及补行计数。若在深度 $8$ 之后某个不平衡行之前已有连续十四行平衡，则舍弃该摆法。这样每个端部恰好数一次。
+
+\paragraph{合并}
+下端编号若为 $2$，先反射成 $1$ 取向量，再和第 10 页一样转换到全局相位，所得向量记为 $\widetilde N$。对 $s=s_c(35+\rho)$ 有
+\[
+ K_{c,\rho}=\sum_{t}\ \sum_{a+b=5s-d}
+ N(u,t,a)^{\mathsf T}\,M^d\,\widetilde N(v,s-t,b) . \tag{7}
+\]
+矩阵乘法选定相邻长段和分隔行的余数。两端长度、分隔行余数及总高度余数一经确定，每段的长度就唯一落在 $14$ 至 $20$ 之间。每段足够长，使两端的局部条件互不干扰。$d=0$ 时只需两个端部共用同一序列。
+
+\tagline{独立检查}
+\code{ends.cpp} 从已知序列往端部逐行枚举。\code{leading.py} 重算式 (6) 的 $1\,764$ 项并进行式 (7) 的整数运算。另用 \code{cross_count.py} 对 $464$ 项端部请求分别建模，枚举不同的棋子布置，忽略辅助变量。两份统计合计各有 $73\,304$ 个端部样本。
+
+\newpart{有限部分怎样独立复核}\label{sat}
+\subsection{最少补行数的反证}
+固定 $c,h$ 和上下补行数。每个外围格放一个布尔变量，真为黑。若某真窗口的空格不包含任何允许的目标，则其外围格至少一白。完全填满的窗口还需至少一黑。对每个要求的极小目标，枚举投影恰等于它的所有窗口，要求至少有一个窗口的外围全黑。因为投影的极小元必须相同，这些都是必要条件。
+
+每行三对侧格分别相距七列，每对至少一黑。为每对另设缴费变量，双黑就强制它为真；补行中的黑格直接缴费。加强端竖四强制的十二颗单独扣除。用顺序计数器约束费用不超过 $5s$，只需从真值向计数方向的蕴涵，任何合法棋盘都可用实际前缀计数填入辅助变量。
+
+高度 $7$ 至 $13$ 从每个加强端至少三行开始尝试。更高处使用引理~\ref{tariff}。两端同强时，先取上补行数不大于下补行数，$\onet$ 交换上下还要翻转左右。全部参数都由 \code{geometry.py} 生成。
+
+\subsection{增长次数的十四份反证}
+只保留一端。表 2 的八次试验各假设费用比表中少一，只计补行和前八行。另保留第九行供检查斜线，不收该行费用。表 3 的六次试验分别限制费用上界，并规定末十四行平衡且两半相同，再逐个排除所列序列。代码只把表 3 当作候选的上包集。对截断处可能继续延伸的斜线，放宽约束，避免把人工边界当作白子。这些前缀只取自长度足够的棋盘，必要时先延长相应的长段。
+
+\tagline{回放}
+\code{python -B check.py} 从几何重建所有子句。每条推导子句都先假设其文字全假，要求单元传播推出矛盾，再允许加入。最后一条必须为空子句。核验器 \code{rup.cpp} 不调用求解器。随附记录的规模如下。
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+归约 & 实例数 & 推导子句 & 单元传播次数\\
+\midrule
+补行下界&182&298\,982&212\,119\,911\\
+端部费用与序列&14&4\,882&1\,803\,597\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpart{结论的边界与复核入口}
+\tagline{与已有工作的关系}
+Czifra 等~\cite{czifra} 用四列分块与端部目标进行证明数搜索。他们研究的是守方能否在子局中阻止进攻方。本项目的前稿~\cite{cao} 研究同一类四列块在多少轮后可以转用固定配对。本文另问，给定这样的目标族，能否把它原样实现为普通棋盘上一个合法局面的黑方目标，付出的边界代价有多大，最优局面有多少种。
+
+\tagline{为何保留极小元就够}
+设 $D$ 为后续黑方取到的格集。黑方完成一条目标，当且仅当 $D$ 包含投影族某个极小元。每一段历史都满足同一判断。若再固定白方占有的格集，包含白子的目标全部被挡住。非极小目标若未被挡住，它所包含的极小目标也未被挡住。因而剩余目标能否由一个固定配对保护也不变。
+
+\tagline{两个尚未推出的命题}
+最优局面数的有理母函数依赖于可移动的不平衡行总数有上界。这个费用估计没有限制黑白交替走子的历史，故不能据此推出配对期限 $d(h)$ 的母函数有理。本文也没有从一盘带棋子的实现推出空盘上相同高度可守。
+
+\subsection{附件的证明范围}
+\begin{center}
+\small
+\begin{tabular}{p{.34\linewidth}p{.57\linewidth}}
+\toprule
+文件 & 核验的内容\\
+\midrule
+\code{Balanced.lean}、\code{Ridge.lean}&
+定理~\ref{word} 的双向条件、延伸唯一性及周期构造的斜线条件。\\
+\code{Splice.lean}、\code{Budget.lean}&
+相隔 $k$ 行的平衡行相同，增删保留局部判定，费用抽屉论证，以及以可增删为假设的周期定理。\\
+\code{odd.py}、\code{geometry.py}&
+奇数长度样例及七子棋全部基础棋盘。\\
+\code{check.py}、\code{growth.py}&
+反证、增长见证和表 1 的次数比较。\\
+\code{leading.py}、\code{ends.cpp}&
+表 5 的端部枚举、转接和精确首项。\\
+\bottomrule
+\end{tabular}
+\end{center}
+\note{几何规约、模板计数和最简分母由正文证明。曹敦行提出初始配对方法和分块研究方向，建议考察随高度变化的母函数。本文的数学扩展、程序、形式化与撰写由 OpenAI Codex 辅助完成，供作者复核。}
+\begin{thebibliography}{2}\small\setlength{\itemsep}{2pt}
+\bibitem{czifra} D. Czifra, E. Csóka, Z. Zombori, G. Makay.
+\emph{Towards solving the 7-in-a-row game}. IEEE Conference on Games, 2021.
+\href{https://arxiv.org/abs/2107.05363}{arXiv:2107.05363}，第 III 节．
+\bibitem{cao} D. Cao. \emph{Pairing deadlines in seven-in-a-row on strips}.
+\href{https://doi.org/10.5281/zenodo.24989557}{Zenodo, 10.5281/zenodo.24989557}．
+\end{thebibliography}
+\end{document}

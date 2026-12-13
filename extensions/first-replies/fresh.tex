@@ -1,0 +1,1291 @@
+% !TeX program = xelatex
+\documentclass[UTF8,12pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[left=25mm,right=25mm,top=23mm,bottom=24mm,headheight=16pt,headsep=6mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,fancyhdr,needspace}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!45!black,urlcolor=teal!55!black,citecolor=black]{hyperref}
+\definecolor{sea}{RGB}{0,104,95}
+\definecolor{ink}{RGB}{24,50,68}
+\definecolor{muted}{RGB}{77,97,110}
+\definecolor{rust}{RGB}{153,68,24}
+\ctexset{section={format=\large\bfseries\color{ink},beforeskip=2.0ex,afterskip=.65ex},
+subsection={format=\normalsize\bfseries\color{sea},beforeskip=1.5ex,afterskip=.4ex}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}七子棋的预定应手}
+\fancyhead[R]{\small\color{muted}局部进攻与密度下界}
+\fancyfoot[L]{\footnotesize\color{muted}七子棋研究笔记\quad 2026 年 12 月}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\tagline}[1]{\par\smallskip\noindent\textbf{\color{sea}#1}\quad}
+\newcommand{\Iv}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ep}{e_{\mathrm{per}}}
+\newcommand{\dpb}{d_{\mathrm{per}}}
+\newcommand{\limin}{\liminf_{h\to\infty}}
+\newtheoremstyle{myplain}{6pt}{5pt}{\normalfont}{}{\bfseries\color{ink}}{．}{.4em}{}
+\theoremstyle{myplain}
+\newtheorem{theorem}{定理}
+\newtheorem{prop}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\renewcommand{\proofname}{证明}
+\hypersetup{pdftitle={七子棋能提前约定多少应手？}}
+\urlstyle{same}
+\linespread{1.34}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\capb}[1]{C_{#1}}
+\newcommand{\secbox}[1]{\par\smallskip\noindent\colorbox{sea!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{3pt}#1\vspace{3pt}}}\par\smallskip}
+\newcommand{\darkstone}[2]{\filldraw[fill=ink,draw=ink] (#1,#2) circle (.23);}
+\newcommand{\lightstone}[2]{\filldraw[fill=white,draw=ink,line width=.95pt] (#1,#2) circle (.23);}
+\newcommand{\gotoline}[2]{\draw[very thick,sea,-{Stealth[length=1.9mm]}] (#1)--(#2);}
+\newcommand{\gridline}[4]{\draw[step=1,muted!35,thin] (#1,#2) grid (#3,#4);}
+\newcommand{\sublead}[1]{\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\myround}[1]{\textbf{\color{sea}#1}}
+\newcommand{\diagramlabel}[1]{\par\smallskip{\small\color{muted}#1}\par}
+\newcommand{\arrowcell}[1]{\textcolor{rust}{\bfseries #1}}
+\newcommand{\mode}[2]{P_{#1#2}}
+\newcommand{\lowerg}{\mathsf{F}}
+\newcommand{\upperg}{\mathsf{G}}
+\newcommand{\rowg}{\mathsf{H}}
+\newcommand{\dd}{\delta}
+
+\newcommand{\pr}[1]{\langle #1\rangle}
+
+\newcommand{\ind}{\mathcal I}
+\newcommand{\Cut}[2]{#1\!\restriction_{#2}}
+\newcommand{\nline}[1]{\par\medskip\noindent\textbf{\color{sea}#1}\par\nobreak\smallskip}
+\newcommand{\note}[1]{\par\medskip\noindent{\small\color{muted}#1}\par}
+\newcommand{\blue}[1]{{\color{sea}#1}}
+\newcommand{\coreA}{\mathcal A}
+\newcommand{\ThinSep}{\setlength{\tabcolsep}{4pt}}
+\newcommand{\tinyline}[2]{\draw[ink!40,line width=.35pt] (#1)--(#2);}
+\newcommand{\rr}{\rho}
+\setlength{\parskip}{2.7pt}
+\newcommand{\boardsite}[5]{\path[fill=#3!10,draw=white,line width=.7pt] (#1-.5,#2-.5) rectangle (#1+.5,#2+.5);\node[text=#3!66!black,font=\small] at (#1,#2) {$#4_{#5}$};}
+
+\newcommand{\EE}{\mathsf E}
+\newcommand{\WW}{\mathsf W}
+\newcommand{\SSeg}{\mathsf S}
+\newcommand{\Xdir}{\mathcal D}
+\newcommand{\Gc}{\mathcal C}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tx}[1]{\textcolor{rust}{#1}}
+\newcommand{\nc}[3]{\fill[ink] (#1,#2) circle (.29);\node[text=white,font=\scriptsize\bfseries] at (#1,#2) {#3};}
+\newcommand{\wc}[3]{\filldraw[draw=ink,line width=.7pt,fill=white] (#1,#2) circle (.29);\node[text=ink,font=\scriptsize\bfseries] at (#1,#2) {#3};}
+\newcommand{\fc}[2]{\filldraw[sea,fill=white,line width=1pt] (#1,#2) circle (.23);}
+\begin{document}
+\noindent{\bfseries\color{sea}组合博弈\quad /\quad 研究笔记}\hfill{\small\color{muted}含逐手示例与 Lean 4 核验}\par
+\vspace{5mm}
+{\noindent\LARGE\bfseries\color{ink}七子棋能提前约定多少应手？\par}
+\vspace{2mm}
+{\noindent\large\color{muted}从一张预定表，到任意防守都要面对的方向选择\par}
+\medskip
+假设白方写了一张表，黑下到某格，白就在指定的相邻格应手。白还可以加一项很宽松的条件，只有当两格所在的\textbf{整条直线此前一子未落}时，才承诺按表下。若不同格指定的应点互不重复，这张表能覆盖整个平面吗？
+
+\secbox{\textbf{限定第七手成线时，恰须五次黑着。}\quad 从空局出发，黑只需在一个 14 列、8 行的框内行动。白若前五手中凡触发约定都照办，黑能在第七手以内连成真正的七连。白若能守住，必能被迫在前五手中至少一次放弃约定。}
+
+\nline{若预先留出一批格子，允许临场决定呢？}
+设 $M$ 为白保证遵守约定的格子，$F=\ZZ^2\setminus M$。全平面上若存在这样的防守，则任意越来越宽且越来越高的矩形中，$F$ 的比例下极限满足下表。应点可以依格而异。没有假定应手表周期重复。
+\begin{center}
+\renewcommand{\arraystretch}{1.26}
+\small
+\begin{tabular}{@{}clllr@{}}
+\toprule
+记号 & 触发条件（黑落子前） & 应点位置 & 可否重合 & $F$ 的下界\\
+\midrule
+$\SSeg$ & 两点间的闭线段全空 & 任意距离 & 否 & $1/9$\\
+$\EE$   & 两点所在的整条线全空 & 八邻格 & 否 & $4/35$\\
+$\WW$   & 两点所在的整条线无白子 & 八邻格 & 是 & $2/17$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{三个数都是必要条件。} 它们约为 $11.11\%$、$11.43\%$ 和 $11.76\%$。三个模型约束不同，不能只比较分数大小来断定哪类策略更有力。
+
+\nline{如果白根本不用表呢？}
+固定任何一套能守住的策略。在每个空的 $14\times8$ 框中，至少有两格能让同一个黑着在不同历史下引出不同方向的白着。每段历史最多五手。全平面上，这类格子的比例下极限至少为 $147/881$，略大于 $1/6$。\textbf{本文没有判定全平面七子棋的胜负。}
+\note{想看换应实例，可直接翻到第 21、22 页。第 2 至 6 页讲预定表，第 20 页证明期限最优。第 23 至 26 页给出密度证明。第 27 页讨论同一盘棋。第 29 至 34 页回答六格组是否必须辨色，给出七连覆盖率的精确公式。}
+\clearpage
+\section{一盘可以自己摆的棋}
+挑一条横线，把其中八个点从左到右编号 $0,1,\ldots,7$。黑先取中间六格中的五个。图中黑白子上的数字表示轮次，同一轮先黑后白。
+\begin{center}
+\begin{tikzpicture}[x=13.9mm,y=13.9mm]
+\gridline{0}{-1}{7}{1}
+\draw[sea,line width=1.5pt](0,0)--(7,0);
+\foreach \x/\u/\v in {6/7/1,5/5/-1,4/5/1,2/3/-1,1/1/1}{
+\draw[sea,thick,-{Stealth[length=1.6mm]},shorten >=4mm,shorten <=3.9mm] (\x,0)--(\u,\v);}
+\foreach \x in {0,...,7}\node[font=\small,text=muted] at (\x,-1.56){$\x$};
+\foreach \x/\u/\v/\k in {6/7/1/1,5/5/-1/2,4/5/1/3,2/3/-1/4,1/1/1/5}{\nc{\x}{0}{\k}\wc{\u}{\v}{\k}}
+\foreach \x in {0,7}{\fc{\x}{0}}
+\draw[thick,rust,dashed](3,0)circle(.29);
+\node[rust] at (3,.62){\small 下一手};
+\end{tikzpicture}
+\end{center}
+\tagline{这五个约定能否全部执行？}
+可以。坐标第一项为列，第二项为行。中间横线是 $y=0$。最后一列列出应手线，核对时只需把此前的黑白坐标逐一代入。
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}clll@{}}
+\toprule
+轮次 & 黑着 & 白的指定应点 & 黑着前须全空的线\\
+\midrule
+1 & $(6,0)$ & $(7,1)$ & $x-y=6$\\
+2 & $(5,0)$ & $(5,-1)$ & $x=5$\\
+3 & $(4,0)$ & $(5,1)$ & $x-y=4$\\
+4 & $(2,0)$ & $(3,-1)$ & $x+y=2$\\
+5 & $(1,0)$ & $(1,1)$ & $x=1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tagline{接下来白已没有选择}
+黑第六手下 $(3,0)$，得到从 1 到 6 的连续六子。白只能堵住 $(0,0)$、$(7,0)$ 中的一个，黑第七手下另一个。若白下到别处，两端都可取。
+
+\tagline{顺序不可随意打乱}
+若先取 $(1,0)$，白按表占 $(1,1)$，那么 $x+y=2$ 已经有子。黑以后取 $(2,0)$，就无权再指望白走 $(3,-1)$。上图故意让第 4 手先于第 5 手。
+
+\secbox{这个例子只检验了五个指定应点。要证明每张完整的表都会遇到这类问题，还要证明两件事。总能找到合适的六格，而且总能把所需黑着排出一个有效顺序。}
+\clearpage
+\section{把“按表下”写成可检验的条件}
+棋盘为 $\ZZ^2$，也可在说明处取 $h$ 行无限条带。黑先手，每次占一个空格。横、竖及两个斜向的单位步为
+\[
+ H=(1,0),\quad V=(0,1),\quad U=(1,1),\quad D=(1,-1).
+\]
+集合 $\{x+id:0\le i\le6\}$（$d\in\Xdir=\{H,V,U,D\}$）为真七连。黑占满其中一个就胜。白只求阻止黑胜，白自己的连线没有特殊效果。以下采用这种 Maker--Breaker 规则。允许白放弃一手，使下界也适用于必须应手的防守。
+
+\tagline{防守表}
+给 $M$ 中的每个格子 $x$ 指定应点 $p(x)$。触发条件一律在黑下 $x$ \textbf{以前}检查。若满足，白这一轮必须新占 $p(x)$。在 $F$ 上或未触发时白可以自由选择。若一轮触发而白没有新占指定格，称为一次偏离。为免歧义，逐项作如下约定。
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item $\SSeg$ 要求 $p$ 在 $M$ 上单射。只检查直线段 $[x,p(x)]$ 上的格点，包括两个端点。$p(x)$ 可在任意方向。另允许 $p(x)=x$ 作为强制停手的符号。
+\item $\EE$ 要求 $p$ 在 $M$ 上单射，且 $p(x)$ 是 $x$ 的八邻格之一。检查过二者的整条应手线。此前有一子，无论颜色，约定都不生效。
+\item $\WW$ 仍取八邻格，但允许不同的 $x$ 指向同一格。仅当应手线上已有白子时解除约定。应点若已被黑占，线上仍无白子，下一次触发就无法履约。合格的防守必须避免这种情形。
+\end{itemize}
+
+\nline{为什么可以只看一族局面}
+在每轮黑棋出手前记录局面。防守不变量 $\ind$ 含空局面，不含黑已胜的局面。从 $\ind$ 中任一局面，黑下任一合法着，白都有一个符合约定的应手使新局面仍在 $\ind$。若黑已经成线，白不能消除黑子，所以这个条件也检查了黑落子的瞬间。
+
+任何守住并遵约的策略都给出这样的 $\ind$，取该策略面对所有黑方走法时能到达的局面即可。即便策略依赖历史，对每个到达的局面选择一种来历也足够。反过来，在每个黑着后选择一个让局面留在 $\ind$ 的应手就能一直守下去。
+
+\note{白能在 $F$ 临场选择，不代表在 $F$ 每次都偏离某张表。全局可能破例的位置数，与一盘对局中实际偏离的次数，本文分别计算。}
+\clearpage
+\section{为什么总能排出顺序}\label{sorting}
+固定目标所在的直线 $L$。若 $x\in M\cap L$ 而 $p(x)\notin L$，称为横出。先讨论 $\EE$、$\WW$ 的相邻应点。
+\begin{lemma}[排序]\label{sched}
+任取 $L$ 上有限个横出点 $x_i$。若各 $y_i=p(x_i)$ 互异，黑可依次占下全部 $x_i$，使每一手之前相应的整条应手线都全空，除非白此前已偏离。所有白着都落在 $L$ 外。
+\end{lemma}
+\begin{proof}
+记过 $x_i,y_i$ 的线为 $L_i$。若 $i\ne j$ 且 $y_i\in L_j$，画有向边 $i\to j$，表示 $j$ 须先于 $i$。不同黑着不会互扰，因为 $L_j$ 与 $L$ 只交于 $x_j$。只需证明有向图无环。
+
+把点写成 $(u,v)$，选坐标 $n,t$，使 $L$ 上 $n$ 恒定，$t$ 区分线上的点。
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$L$ 的方向 & $H$ & $V$ & $U$ & $D$\\
+\midrule
+$n$ & $v$ & $u$ & $u-v$ & $u+v$\\
+$t$ & $u$ & $v$ & $u+v$ & $u-v$\\
+\bottomrule
+\end{tabular}
+\end{center}
+若有环，只取环上的点。令 $C_i=t(x_i)$，$V_i=t(y_i)$。横出的相邻步使 $|V_i-C_i|\le1$，且深度 $|n(y_i)-n(x_i)|$ 为 1 或 2。深度 2 仅在 $L$ 为斜线、应手线为另一斜向时出现。这样的 $L_j$ 上，除 $x_j$ 外深度不超过 2 的格点只有相邻两点。任一点都只有 $x_j$ 这一个位于 $L$ 上的邻格，故不可能有另一 $i$ 指向 $j$。环上深度全为 1。
+
+若 $i\to j$，应手线上深度 1 的两个不同点 $y_i,y_j$ 关于 $x_j$ 对称，故 $V_i+V_j=2C_j$。取环上最小的 $V_a=m$，看 $k\to a\to b$。由中点式和一步界，$C_a,C_b$ 只能是 $m,m+1$，且互异。中点式也排除了二环。
+
+若 $C_a=m$，则 $V_k=m$，再看进入 $k$ 的边，得 $C_k\in\{m,m+1\}$。若 $C_b=m$，则 $V_b=m$，再看 $b$ 的后继，其中心也只能在此二值中。两种情形都要求三个不同中心共用两个数值，矛盾。按反向拓扑序下子即可。
+\end{proof}
+\note{在 $\WW$ 中若两个横出点指向同一格，黑先占该格。两条应手线仅在该格相交，白至多进入一条。黑再取另一条线的起点，线上仍无白，指定格却已黑，两手就迫出偏离。}
+\clearpage
+\section{五手定理}\label{five}
+\begin{theorem}\label{fiveT}
+在空平面或至少八行的空条带上，给出一张覆盖每个格子的 $\EE$ 或 $\WW$ 表。任取一个 $14\times8$ 矩形。黑有一种只在此框内下子的走法，使白至迟在第 5 手黑棋的应手时偏离，或者黑能在第 7 手以内占成真七连。即使预先排除下面的一个六格候选，仍成立。
+\end{theorem}
+\begin{center}
+\begin{tikzpicture}[x=8mm,y=8mm]
+\fill[sea!7] (0.5,0.5) rectangle (12.5,6.5);
+\gridline{0}{0}{13}{7}
+\draw[sea!55!black,thick,dashed] (.5,.5) rectangle (12.5,6.5);
+\foreach \x/\y/\a/\b in {1/3/1/0,3/1/0/1,6/1/1/1,6/6/1/-1}{
+\draw[line width=1.3pt,sea!65] (\x-\a,\y-\b)--(\x+6*\a,\y+6*\b);
+\foreach \i in {0,...,5}\fill[ink](\x+\i*\a,\y+\i*\b) circle(.102);
+\foreach \i in {-1,6}\filldraw[draw=rust,fill=white,line width=.8pt](\x+\i*\a,\y+\i*\b) circle(.145);}
+\end{tikzpicture}
+\diagramlabel{虚框内有 $12\times6=72$ 格。每个方向只画出一段样例。黑点表示所取六格，空圈表示两端预留点。图中不同方向的样例可以相交。}
+\end{center}
+\begin{proof}
+在中间六行、十二列中，横向每行取两个不重叠的六格段，竖向每列取一个。两种斜向各取全部可从第一行走到第六行的六格段。各方向内互不相交，共
+\[
+              12+12+7+7=38\quad\text{段。}
+\]
+若 $p(x)$ 与 $x$ 的连线平行于某段且 $x$ 在段内，给该段记一分。每格至多计一分，总分不超过 72。即使去掉一段，若其余各段至少两分也要 $74$ 分。故有一段不超过一分。
+
+选这段上五个横出点，余下一格记为 $z$。应点重合时用上页末的两手走法。否则按引理 \ref{sched} 落五子。白若全遵约，这条线上除五个黑子外仍为空。黑第六手下 $z$，第七手取未被堵住的一端即可。所有候选、两端和横出点的相邻应点都在大框内。白的落子范围从未受限。
+\end{proof}
+\secbox{第 20 页会证明，若白遵约时必须保证第七手成线，五手的期限不能缩成四手。若白早已偏离，后续的七连就没有保证。}
+\clearpage
+\section{七行怎么办？能在同一盘棋反复检验吗？}
+\begin{prop}[七行的六手检验]
+高度至少七时，在空棋盘上可以改用七行二十八列的目标区。黑能在六手内迫出一次 $\EE$ 或 $\WW$ 偏离，否则第七手就能占成真七连。
+\end{prop}
+\begin{proof}
+在目标区内，每行把二十八格分为四个不交的七格段。每列取竖七，两种斜向各取全部跨过七行的斜七。共有
+\[
+                 28+28+22+22=100\quad\text{个七格段。}
+\]
+每格在相同方向至多出现一次。总分不超过 $196$，少于 $2\cdot99$。仍可预先排除一段。在得分至多一的另一段中选六个横出点，用引理 \ref{sched} 或重合应点的走法。若白在黑下完六子后仍遵约，黑可立即占第七格。若需先占某个重合应点，黑可能走出目标区一格，但应点一定在棋盘上。
+\end{proof}
+
+\nline{同一盘棋可以反复迫使白改变应手}
+\begin{corollary}\label{restart}
+在全平面上，若白有防守，黑就能在同一盘棋中使白在前 $n$ 次应手里至少偏离 $\fl{n/5}$ 次，对每个 $n$ 同时成立。每次偏离后，允许白重写整张 $\EE$ 或 $\WW$ 表，直到下一次偏离前都按这张表判断。
+\end{corollary}
+\begin{proof}
+任何有限历史中的棋子都在某个 $[-m,m]^2$ 内。设 $k=2m+30$，把进攻框放在
+\[
+       [k-1,k+12]\times[2k,2k+7].
+\]
+框内每一点的 $x,y,x-y,x+y$ 都落在区间 $[-2m,2m]$ 以外。故过框内任一点的四条棋线都避开了旧棋子。白在这些线以外落子，在本次检验中等同停手。五手定理仍适用。白若能守住，就必须在五轮内偏离一次。每次偏离后，按当前局面另选新框。第 $j$ 次偏离至迟在第 $5j$ 轮发生。
+\end{proof}
+
+\tagline{为什么条带要另说}
+若只查应手线上离黑着一定距离内的部分，在条带上也可水平移到所有旧棋子的检查范围外。此时至少八行可得 $\fl{n/5}$ 次，七行可得 $\fl{n/6}$ 次。七行要给目标区的左右两边各多留一列。
+
+若查整条线，有限高度不能用这个论证。举例说，固定 $p(x,y)=(x+1,y)$ 的 $\EE$ 表。每行至多在该行出现第一个棋子时触发一次。一盘棋中触发总数至多为条带高度。
+\clearpage
+\section{把真正的七连投影到一条线上}\label{proj}
+令 $d\in\Xdir$。先将所有 $F$ 格和所有沿 $d$ 指向另一个格子的 $M$ 格标为 $R_d$，称为该方向的保留格。在 $\SSeg$ 中强制停手的格子不属于任何 $R_d$。若记 $r_d(x)=\one_{\{x\in R_d\}}$，有
+\begin{equation}\label{basecap}
+                     \sum_{d\in\Xdir} r_d(x)\le1+3\one_{\{x\in F\}}.
+\end{equation}
+一个 $M$ 格至多沿一个方向，一个 $F$ 格可以在四个方向保留。
+
+\begin{lemma}[预先占去其余各格]\label{load}
+若白能守住且遵守约定，在任一有限直线段中，可从空局走到一个局面，使未保留格全为黑子，保留格全空。此处只要求存在这样一个局面，每次研究另一条线或另一段时都可重新从空局出发。
+\end{lemma}
+\begin{proof}
+对于 $\EE$、$\WW$，所有未保留格都是横出点。前者应点互异，后者出现同一应点会立刻违约。用引理 \ref{sched}。
+
+对于 $\SSeg$，取第 4 页中垂直于目标线的坐标 $n$。先下应点距目标线最远的黑子，再按该距离不增的顺序下其余横出点。此前的黑子在基线上，不会在另一条待查线段内。此前的白子离基线至少和当前应点一样远，因而不能落在当前线段内部。两者应点又不同。最后执行强制停手格，检查区只含该格。故都能按约走完。
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=9mm,y=9mm]
+\gridline{0}{0}{10}{4}
+\draw[sea,very thick](0,0)--(10,0);
+\foreach \x/\u/\v/\k in {1/5/4/1,4/7/3/2,5/3/2/3,8/9/1/4}{
+\draw[sea,thick,-{Stealth[length=1.5mm]},shorten <=2.5mm,shorten >=2.5mm](\x,0)--(\u,\v);
+\nc{\x}{0}{\k}\wc{\u}{\v}{\k}}
+\foreach \x in {0,2,3,6,7,9,10}{\fc{\x}{0}}
+\end{tikzpicture}
+\diagramlabel{$\SSeg$ 中的顺序示例。应点离基线的高度依次为 $4,3,2,1$。目标线上的绿圈都保留为空。第一条线段与第三条线段相交不影响这次安排。}
+\end{center}
+\tagline{直接推论}
+在全平面上，任意连续六格至少有两个 $R_d$ 格。否则预占横出点后，黑至多再下一子就能得到两端都没有白子的连续六子。若某端也预先成了黑子，则已成七连。故白无论如何都防不住。
+\clearpage
+\section{三个有限矩形不等式}\label{rect}
+\begin{theorem}[应手表的密度约束]\label{main}
+在全平面上设白方有遵约的防守。任取 $m$ 列、$n$ 行的矩形 $B$，记 $N=mn$，$f=|F\cap B|$。在三种约定下分别有
+\begin{align}
+ \SSeg\qquad &N\le 9f+12(m+n),\label{segform}\\
+ \EE\qquad &4N\le 35f+48(m+n),\label{eform}\\
+ \WW\qquad &2N\le 17f+28(m+n).\label{wform}
+\end{align}
+这些式子适用于任意平移。两边除以 $mn$，当 $\min(m,n)\to\infty$，即得首页的三个下界。无需假设 $F$ 的自然密度存在。
+\end{theorem}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+矩形 & $\SSeg$ 至少留 & $\EE$ 至少留 & $\WW$ 至少留\\
+\midrule
+$100\times100$ & 845 & 869 & 848\\
+$500\times500$ & 26\,445 & 27\,200 & 27\,765\\
+$1\,000\times1\,000$ & 108\,445 & 111\,543 & 114\,353\\
+\bottomrule
+\end{tabular}
+\end{center}
+\diagramlabel{表中只代入上面三个式子并向上取整。有限方框中边界修正不同，故首行的数值次序与极限下界不完全相同。}
+
+\nline{先用一行计算证明式 \eqref{segform}}
+取一条线在 $B$ 内的 $\ell$ 个格子，设有 $s$ 个保留格。每六格至少留二，故
+\[
+                         3s\ge \ell-4.
+\]
+具体地，写 $\ell=6q+r$。若 $r\le4$，只看 $q$ 个整段即可。若 $r=5$，剩下的连续五格也至少含一个保留格，否则再接一格就会违反六格条件。这一格可以在框外。
+
+四向线各自划分矩形，非空直线数一共是 $m+n+2(m+n-1)$。由式 \eqref{basecap}，
+\[
+       3(N+3f)\ \ge\ 4N-4\,[3(m+n)-2].
+\]
+这甚至比式 \eqref{segform} 少 8 个边界单位。此法对三种模型都成立。要继续改进，就得利用同一格上的多条线共用一手白棋这一事实。
+\note{下文先证 $\EE$，后证 $\WW$。两次分别利用了应点互异和应手线上没有白子这两项不同的假设。}
+\clearpage
+\section{一张每条线都能单独配对的失败表}
+按下图左侧的 $6\times6$ 表向两方向周期延拓。坐标从左下角 $(0,0)$ 起。绿格为 $F$，黑短线给出其余各格的应手方向。方向 $d$ 的保留格为绿格和短线平行于 $d$ 的格子。
+\begin{center}
+\begin{tikzpicture}
+\begin{scope}[x=9.2mm,y=9.2mm]
+
+\foreach \i in {0,...,6}{
+\draw[muted!35,thin](\i-.5,-.5)--(\i-.5,5.5);
+\draw[muted!35,thin](-.5,\i-.5)--(5.5,\i-.5);}
+\foreach \i in {0,...,5}{\node[text=muted,font=\scriptsize] at (\i,-.92){\i};\node[text=muted,font=\scriptsize] at (-.92,\i){\i};}
+\draw[ink,very thick] (0,0)++(-.29,0)--++(.58,0);
+\draw[ink,very thick] (1,0)++(-.29,0)--++(.58,0);
+\draw[ink,very thick] (2,0)++(-.24,-.24)--++(.48,.48);
+\draw[ink,very thick] (3,0)++(-.24,.24)--++(.48,-.48);
+\draw[ink,very thick] (4,0)++(-.24,-.24)--++(.48,.48);
+\draw[ink,very thick] (5,0)++(-.24,-.24)--++(.48,.48);
+\draw[ink,very thick] (0,1)++(-.24,-.24)--++(.48,.48);
+\draw[ink,very thick] (1,1)++(-.24,.24)--++(.48,-.48);
+\fill[sea!14](2-.47,1-.47)rectangle(2+.47,1+.47);\node[text=sea,font=\small\bfseries] at (2,1) {F};
+\fill[sea!14](3-.47,1-.47)rectangle(3+.47,1+.47);\node[text=sea,font=\small\bfseries] at (3,1) {F};
+\draw[ink,very thick] (4,1)++(0,-.29)--++(0,.58);
+\draw[ink,very thick] (5,1)++(-.24,-.24)--++(.48,.48);
+\draw[ink,very thick] (0,2)++(-.24,.24)--++(.48,-.48);
+\draw[ink,very thick] (1,2)++(0,-.29)--++(0,.58);
+\fill[sea!14](2-.47,2-.47)rectangle(2+.47,2+.47);\node[text=sea,font=\small\bfseries] at (2,2) {F};
+\fill[sea!14](3-.47,2-.47)rectangle(3+.47,2+.47);\node[text=sea,font=\small\bfseries] at (3,2) {F};
+\draw[ink,very thick] (4,2)++(0,-.29)--++(0,.58);
+\draw[ink,very thick] (5,2)++(-.24,.24)--++(.48,-.48);
+\draw[ink,very thick] (0,3)++(-.29,0)--++(.58,0);
+\draw[ink,very thick] (1,3)++(0,-.29)--++(0,.58);
+\draw[ink,very thick] (2,3)++(-.24,.24)--++(.48,-.48);
+\draw[ink,very thick] (3,3)++(-.24,-.24)--++(.48,.48);
+\draw[ink,very thick] (4,3)++(-.24,.24)--++(.48,-.48);
+\draw[ink,very thick] (5,3)++(-.29,0)--++(.58,0);
+\draw[ink,very thick] (0,4)++(0,-.29)--++(0,.58);
+\draw[ink,very thick] (1,4)++(-.24,-.24)--++(.48,.48);
+\draw[ink,very thick] (2,4)++(-.24,.24)--++(.48,-.48);
+\draw[ink,very thick] (3,4)++(-.29,0)--++(.58,0);
+\draw[ink,very thick] (4,4)++(-.29,0)--++(.58,0);
+\draw[ink,very thick] (5,4)++(0,-.29)--++(0,.58);
+\draw[ink,very thick] (0,5)++(0,-.29)--++(0,.58);
+\draw[ink,very thick] (1,5)++(-.24,.24)--++(.48,-.48);
+\draw[ink,very thick] (2,5)++(-.24,-.24)--++(.48,.48);
+\draw[ink,very thick] (3,5)++(-.29,0)--++(.58,0);
+\draw[ink,very thick] (4,5)++(-.29,0)--++(.58,0);
+\draw[ink,very thick] (5,5)++(0,-.29)--++(0,.58);
+\node[text=ink,font=\small\bfseries] at (2.5,6.3){周期表};
+\end{scope}
+\begin{scope}[xshift=76mm,yshift=-3mm,x=8.4mm,y=8.4mm]
+\gridline{1}{0}{8}{7}
+\foreach \y in {0,...,7}{\node[text=muted,font=\scriptsize] at (.44,\y){\y};}
+\draw[sea,line width=1.6pt](1,1)--(8,1);
+\draw[sea,line width=1.6pt](1,0)--(8,7);
+\foreach \x/\y/\u/\v/\k in {4/1/4/2/1,5/4/5/5/2,4/3/5/2/3,5/1/4/0/4,6/5/6/4/5,6/1/5/0/6,7/1/6/2/7,7/6/6/6/8}{
+\nc{\x}{\y}{\k}\wc{\u}{\v}{\k}}
+\foreach \x/\y in {1/1,8/1,1/0,8/7}{\fc{\x}{\y}}
+\foreach \x/\y in {3/1,3/2}{\draw[sea,dashed,line width=1pt](\x,\y)circle(.27);}
+\filldraw[fill=rust!10,draw=rust,thick](2,1)circle(.34);
+\node[text=rust,font=\scriptsize\bfseries] at (2,1){9};
+\foreach \i in {1,...,8}{\node[text=muted,font=\scriptsize] at (\i,-.66){\i};}
+\node[text=ink,font=\small\bfseries] at (4.5,7.86){交点处的第九手};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\tagline{怎样读表}
+沿每条线，保留格在模 6 意义下恰为相邻的两个余数。故每个保留格在同线有唯一的相邻保留格。每个非绿格沿短线指向这个邻格。检查一个周期，32 个指定应点模 6 各不相同，延拓后仍为单射。每条线单独看，每隔六步出现一个相邻对，每段七格都包含完整一对。绿格恰占 $4/36=1/9$。
+
+\tagline{两条线同时看}
+按右图依序落子。在每个黑着之前，相应的整条应手线确实全空。以下列出黑着和按表所得的白着，可逐项核对。
+\begin{center}\small
+\begin{tabular}{@{}cll@{\qquad\qquad}cll@{}}
+\toprule
+轮次 & 黑 & 白 & 轮次 & 黑 & 白\\\midrule
+1 & $(4,1)$ & $(4,2)$ & 5 & $(6,5)$ & $(6,4)$\\
+2 & $(5,4)$ & $(5,5)$ & 6 & $(6,1)$ & $(5,0)$\\
+3 & $(4,3)$ & $(5,2)$ & 7 & $(7,1)$ & $(6,2)$\\
+4 & $(5,1)$ & $(4,0)$ & 8 & $(7,6)$ & $(6,6)$\\\bottomrule
+\end{tabular}
+\end{center}
+黑第九手占 $O=(2,1)$。横向还缺 $(3,1)$，斜向还缺 $(3,2)$。两组各有五黑一空，两头全空，且只交于已黑的 $O$。白只能干预一组。黑补另一组的空格，下一手取未堵的一端。即使白在所有绿格都能自由决定，这张表仍然守不住。
+\clearpage
+\section{横、竖两种进攻为何争同一个应点}\label{two}
+以下在 $\EE$ 下证明一般结论。若 $O\in F$，从 $O$ 出发沿四个方向各向两端取六格，一共有八段，都包含 $O$。
+\begin{lemma}\label{tight}
+八段中至少一段含有三个或更多该方向的保留格。
+\end{lemma}
+\begin{proof}
+若不然，每段恰有两个保留格。先看斜线 $U$。若 $O$ 两个邻格都未保留，记左右另一个保留格的下标为 $-a,b$，其中 $2\le a,b\le5$。按引理 \ref{load} 预占 $[-5,5]$ 内所有未保留格，再占 $O$。七格段 $[-5,1]$ 和 $[-1,5]$ 分别只缺 $-a$ 和 $b$，白无法兼顾。因此有一个相邻保留格。旋转半周并平移后，可令 $O=(0,0)$，此邻格为 $(1,1)$。
+\begin{center}
+\begin{tikzpicture}[x=7.8mm,y=7.8mm]
+\gridline{-6}{-2}{6}{6}
+\draw[sea,line width=1.8pt](-1,-1)--(6,6);
+\draw[ink,line width=1.4pt](-6,0)--(1,0);
+\foreach \i in {2,...,5}{\darkstone{\i}{\i}}
+\foreach \i in {-5,-4,-2,-1}{\darkstone{\i}{0}}
+\foreach \x/\y in {-6/0,1/0,1/1,-3/0,6/6}{\fc{\x}{\y}}
+\node[fill=white,draw=ink,circle,inner sep=1.2pt,font=\scriptsize] at (0,0){$O$};
+\foreach \i in {-1,-2}{\draw[rust,thick,-{Stealth[length=1.5mm]},shorten <=2.1mm,shorten >=2.1mm](\i,0)--(-1,-1);}
+\filldraw[rust,fill=white,line width=1pt](-1,-1)circle(.22);
+\node[rust,anchor=west,font=\small] at (-.5,-1.15){唯一可能的干扰点};
+\node[ink,align=left,anchor=west,font=\small] at (-5,4.6){横线先下四子\\斜线再下四子};
+\end{tikzpicture}
+\diagramlabel{图中横向空格以 $(-3,0)$ 为例。箭头标明两种可能的干扰来源，实际只须其中一个。把横线改成向下的竖线，干扰点仍为 $(-1,-1)$。}
+\end{center}
+先在 $(-i,0)$（$1\le i\le5$）中占去四个横出点，再在 $(j,j)$（$2\le j\le5$）占四个横出点。两组内部各按引理 \ref{sched} 排序。后一组的应手线只可能为 $x=j$、$y=j$ 或 $x+y=2j$，前一组的黑白子都够不到。后一组的应点也落不到横轴上。
+
+前一组的应点若落到斜线上，只能是 $(-1,-1)$，因为横出应点不能落在横轴上。若没有这个应点，黑再占 $O$ 就得到第 9 页的双重进攻。于是必须有某个负横轴点预定应到 $(-1,-1)$。将负横轴换成负纵轴，得到同一要求。两点不同，违反单射性。
+\end{proof}
+\clearpage
+\section{从一个交点到整张表}\label{gaps}
+为同时处理两种邻格约定，先把一条线的保留格按先后次序列出。在一个保留格 $x$ 的前后各取两个保留格，四个相邻间距依次记作 $a,b,c,e$。
+\begin{center}
+\begin{tikzpicture}[x=9mm,y=9mm]
+\draw[muted!60,thick](-7,0)--(7,0);
+\foreach \i in {-7,...,7}{\fill[muted!45](\i,0)circle(.07);}
+\foreach \x/\t in {-6/{-a-b},-2/{-b},0/0,3/c,6/{c+e}}{
+\fc{\x}{0}\node[below,font=\small] at (\x,-.23){$\t$};}
+\foreach \x/\y/\t in {-6/-2/a,-2/0/b,0/3/c,3/6/e}{
+\draw[sea,|<->|,>=Stealth] (\x,.6)--(\y,.6) node[midway,above]{$\t$};}
+\end{tikzpicture}
+\end{center}
+任意连续六格至少两个保留格，故
+\begin{equation}\label{pair}
+    a,b,c,e\ge1,\qquad a+b\le6,\qquad b+c\le6,\qquad c+e\le6.
+\end{equation}
+例如从 $x$ 的下一格起数六格，必包含右侧第二个保留格，给出 $c+e\le6$。若 $b+c\ge7$，两邻点之间就有含 $x$ 而无其他保留格的连续六格。
+
+\nline{给每个方向计算多出来的格数}
+取
+\[
+ Q_d(x)=(6-a-b)+(6-c-e)
+\]
+于保留格，其他点取零。由式 \eqref{pair} 它非负。若从 $x$ 往左或往右的六格中至少有三个保留格，$Q_d(x)\ge1$。由引理 \ref{tight}，$\one_{\{x\in F\}}\le\sum_d Q_d(x)$。
+
+在保留格上定义 $\Phi_d(x)=a+2b-c$。其余点处，从前方最近的保留格取值，再减去四倍距离。由于退回的步数至多 $b-1$，处处有 $-6\le\Phi_d\le10$。记 $\Delta_d\Phi_d(x)=\Phi_d(x+d)-\Phi_d(x)$。则
+\begin{equation}\label{weak}
+            Q_d(x)=12r_d(x)-4+\Delta_d\Phi_d(x).
+\end{equation}
+在未保留格上，差分正好为 4。在保留格上，下一保留格的三元组从 $(a,b,c)$ 变为 $(b,c,e)$，故差分为 $(b+2c-e)-(a+2b-c)-4(c-1)$，代入即可。
+
+\tagline{式 \eqref{eform} 的证明}
+逐线累加差分只剩首尾，单线至多贡献 16。四向最多 $3(m+n)$ 条线。用式 \eqref{basecap}，得
+\[
+ f\le\sum_{x\in B,d} Q_d(x)
+ \le12(N+3f)-16N+48(m+n).
+\]
+移项得 $4N\le35f+48(m+n)$。这一论证没有对 $F$ 作任何周期假设。
+\clearpage
+\section{无白条件下还能再去掉哪些格子}\label{strong}
+余下讨论 $\WW$。这时允许多个格子指定同一应点，不能使用第 10 页的单射矛盾。但即使线上已有黑子，约定仍可能生效。
+
+\begin{lemma}\label{hit}
+若 $x\in M$ 指向 $O$，黑下 $O$ 前 $x$ 仍空且直线 $xO$ 上无白子，那么白须在这条线上应一手。
+\end{lemma}
+\begin{proof}
+否则黑下一手取 $x$，白仍须新占已经为黑的 $O$，矛盾。
+\end{proof}
+从空局先取 $O$ 即知，所有指向 $O$ 的约定必须共线。若 $O\in M$，则 $O$ 自己的应手方向也只能沿此线。下文称有斜向箭头指向的 $F$ 格为 $J$ 格，记 $j=|J\cap B|$。
+
+\nline{修改两个斜向的保留格}
+对角线方向 $d$ 上，删去原 $R_d$ 中所有收到\textbf{另一斜向}箭头的 $J$ 格。横、竖方向不变。仍用 $R_d$ 记修改后的集合。每个 $J$ 格恰少算一次，故
+\begin{equation}\label{capW}
+            \sum_d r_d(x)\le 1+3\one_{\{x\in F\}}-\one_{\{x\in J\}}.
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=8.4mm,y=8.4mm]
+\gridline{-3}{-2}{6}{4}
+\draw[sea,very thick](-2,-2)--(4,4);
+\foreach \i in {0,2}{\draw[rust,thick](\i-2,\i+2)--(\i+2,\i-2);
+\draw[thick,rust,-{Stealth[length=1.6mm]},shorten >=2.2mm](\i+1,\i-1)--(\i,\i);
+\fc{\i}{\i}}
+\darkstone{1}{1}\lightstone{1}{2}
+\draw[ink,thick,->,shorten <=2mm,shorten >=2mm](1,1)--(1,2);
+\node[anchor=west,text=rust,font=\small] at (4.6,3.1){平行的应手线};
+\node[anchor=west,text=sea,font=\small] at (4.6,2){待分析的斜线};
+\node[anchor=west,text=ink,font=\small] at (4.6,.9){先按表应到线外};
+\end{tikzpicture}
+\end{center}
+\tagline{为什么可以一起删}
+先按原定义预占同一斜线 $L$ 上的所有横出点。过每个待删 $J$ 格的另一斜线仍全空。以 $L$ 为 $y=x$ 为例，另一斜线为 $x+y=2k$。从 $(i,i)$、$i\ne k$ 走一步想落在这条线上，只有 $|i-k|=1$ 时可能，而且只能落在 $(k,k)$，这与横出矛盾。
+
+随后黑逐个占这些 $J$ 格。由引理 \ref{hit}，白每次都必须落在相应的另一斜线上。它们彼此平行，只在已黑的交点处遇到 $L$，故互不干扰。引理 \ref{load} 对修改后的集合仍成立。
+\clearpage
+\section{四个间距能记录什么}\label{quad}
+仍以保留格 $x$ 为下标零，前后四个间距为 $a,b,c,e$。除式 \eqref{pair} 外，还有一个把真七连与六格条件区分开的限制。
+\begin{lemma}\label{sum7}
+每处必有 $a+b+c\le7$ 或 $b+c+e\le7$。
+\end{lemma}
+\begin{proof}
+若两个和都至少 8，先预占 $[-6,6]$ 中全部未保留格，随后黑取 $x$。考虑两个下标区间
+\[
+           [1-a-b,7-a-b],\qquad [1-b,7-b].
+\]
+它们都含零，各有七格。第一段紧接 $-a-b$，在 $c$ 以前结束，除零外只含保留格 $-b$。第二段紧接 $-b$，在 $c+e$ 以前结束，除零外只含保留格 $c$。白现在必须同时取 $-b$ 和 $c$，矛盾。
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[x=9.5mm,y=9.5mm]
+\draw[muted!60,thick](-6,0)--(6,0);
+\foreach \i in {-6,...,6}{\fill[muted!45](\i,0)circle(.065);\node[font=\scriptsize,text=muted] at (\i,-.7){$\i$};}
+\foreach \i in {-6,-2,2,6}{\fc{\i}{0}}
+\foreach \i in {-5,-4,-3,-1,0,1,3,4,5}{\darkstone{\i}{0}}
+\draw[sea,thick,|-|](-5,.58)--(1,.58)node[midway,above,font=\small]{只缺 $-2$};
+\draw[rust,thick,|-|](-1,-1.2)--(5,-1.2)node[midway,below,font=\small]{只缺 $2$};
+\end{tikzpicture}
+\diagramlabel{取 $(a,b,c,e)=(4,2,2,4)$。它通过了相邻两间距之和的检查，却在中点遭到两条真七连的同时攻击。}
+\end{center}
+
+\nline{给每个保留格定义一项费用}
+这里的费用只是用于求和的整数。未保留格取零。横向、竖向使用
+\[
+ C_{\rm ax}(a,b,c,e)=2\one_{\{c=2\ \text{或}\ c=e=1\}} .
+\]
+也就是从此处正向走两格仍是保留格时记 2。两个斜向使用
+\[
+ C_{\rm diag}(a,b,c,e)=
+ \one_{\{(b>1\ \text{且}\ c>1)\ \text{或}\ a=b=1\ \text{或}\ c=e=1\}}.
+\]
+也就是此点两边都没有相邻保留格，或从此点向一侧有三个连续保留格时记 1。第 15 页会说明为何这两项费用足以计入每个自由格。
+\clearpage
+\section{一张可逐项核验的势函数表}\label{price}
+对每个允许的三元组 $(a,b,c)$，在下表相应行按 $c=1,\ldots,6-b$ 依次取值。用 $P$ 表示所在方向的那一列。判断局部间距时不需要猜测防守者如何换应。
+\begin{center}
+\small\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}cc@{\qquad}l@{\qquad\qquad}l@{}}
+\toprule
+$a$ & $b$ & 横竖用 $P_{\rm ax}$ & 斜向用 $P_{\rm diag}$\\
+\midrule
+1&1&$4\quad 2\quad 2\quad 2\quad 2$&$2\quad 1\quad 1\quad 1\quad 1$\\
+2&1&$4\quad 2\quad 2\quad 2\quad 2$&$2\quad 1\quad 1\quad 1\quad 1$\\
+3&1&$4\quad 2\quad 2\quad 2\quad 2$&$3\quad 2\quad 2\quad 2\quad 2$\\
+4&1&$6\quad 4\quad 4\quad 4\quad 4$&$5\quad 4\quad 4\quad 4\quad 4$\\
+5&1&$6\quad 4\quad 4\quad 4\quad 4$&$5\quad 4\quad 4\quad 4\quad 4$\\
+1&2&$4\quad 4\quad 4\quad 4$&$2\quad 2\quad 2\quad 2$\\
+2&2&$6\quad 6\quad 6\quad 6$&$4\quad 4\quad 4\quad 4$\\
+3&2&$6\quad 6\quad 6\quad 6$&$5\quad 5\quad 5\quad 5$\\
+4&2&$6\quad 6\quad 6\quad 6$&$5\quad 5\quad 5\quad 5$\\
+1&3&$4\quad 4\quad 4$&$4\quad 4\quad 4$\\
+2&3&$6\quad 6\quad 6$&$6\quad 6\quad 5$\\
+3&3&$6\quad 4\quad 4$&$6\quad 5\quad 5$\\
+1&4&$6\quad 6$&$6\quad 6$\\
+2&4&$8\quad 6$&$8\quad 6$\\
+1&5&$8$&$8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+逐行可核实 $2b-2\le P(a,b,c)\le8$。对满足式 \eqref{pair} 和引理 \ref{sum7} 的四元组，表还满足
+\begin{equation}\label{money}
+ C(a,b,c,e)\le 6-2c+P(b,c,e)-P(a,b,c).
+\end{equation}
+\tagline{复核方法}
+令四个变量各从 1 取到 5，删去相邻两数和大于 6 或前后三数和都大于 7 的项。剩下 175 项，每项代入两个方向各一次。例取 $(2,3,3,1)$，斜向费用为 1，右端为 $6-6+6-5=1$。所有不等式都由 Lean 内核计算核实。
+
+\tagline{如何找到这张表}
+把三元组看作顶点，每个合法四元组对应从 $(a,b,c)$ 到 $(b,c,e)$ 的有向边。初值取 $2b-2$，若式 \eqref{money} 失败，就把终点值提高到 $P(a,b,c)+C+2c-6$。依次重复。表格本身就是可核对的证书，证明无需依赖生成它时的更新顺序。
+
+\tagline{从保留格延伸到所有格}
+保留格取 $\Psi_d=P$。向后填空格时，每退一步减 2，直到上一保留格为止。最多退 $b-1$ 步，所以始终在 $[0,8]$。式 \eqref{money} 等价于逐格不等式
+\begin{equation}\label{per}
+ C_d(x)\le6r_d(x)-2+\Delta_d\Psi_d(x).
+\end{equation}
+在保留格上差分为 $P(b,c,e)-P(a,b,c)-2(c-1)$。未保留格的两边都为零。
+\clearpage
+\section{把两种费用加在一起}\label{pool}
+\sublead{每个没有收到斜向箭头的自由格怎样计入}
+取 $O\in F\setminus J$。此格在两个斜向都保留。分下列两种情形。
+
+\tagline{一种斜向没有相邻的自由格}
+若两侧邻格都未保留，则 $b,c>1$，斜向费用为 1。否则某个相邻格 $y$ 属于 $M$ 且保留，它的应点沿该斜向。它不能指向 $O$，因为 $O\notin J$，故指向下一格 $z$。若 $z\in M$，由引理 \ref{hit}，$z$ 的方向与 $y$ 一致。若 $z\in F$，指向它的箭头不能另有垂直斜向。这两种情形下 $z$ 都保留。于是 $O,y,z$ 三格连续，费用仍为 1。
+
+\tagline{两个斜向各有相邻的自由格}
+在每个方向各选一个这样的邻格。它们必在同一行或同一列，相距两格。两端都属 $F$，在横竖方向上都保留，故从较小坐标的端点正向计算，费用为 2。同一对至多会被两个不同的中心选中。
+\begin{center}
+\begin{tikzpicture}[x=11mm,y=10.5mm]
+\gridline{-1}{-1}{3}{3}
+\draw[sea,very thick](0,1)--(2,1);
+\draw[ink,thick](0,1)--(1,2)--(2,1);
+\draw[rust,thick,dashed](0,1)--(1,0)--(2,1);
+\foreach \x/\y/\s in {0/1/A,2/1/B,1/2/O,1/0/O'}{
+\node[circle,fill=white,draw=sea,inner sep=2.1pt,font=\small] at (\x,\y){$\s$};}
+\node[anchor=west,align=left,text=ink,font=\small] at (3.7,1.05){同一横向点对 $A,B$\\最多对应上下两个中心。\\因此一对记 2 足够。};
+\end{tikzpicture}
+\end{center}
+
+\sublead{边界与合计}
+若中心在框内，而计费端点在框外，它相对中心的位移只可能是 $(\pm1,\pm1)$ 之一。对每个位移，移出框的中心不超过 $m+n$ 个，故
+\[
+ f\le j+\sum_{x\in B,d}C_d(x)+4(m+n).
+\]
+将式 \eqref{per} 沿每条线相加，差分至多贡献 $8\cdot3(m+n)$。再代入式 \eqref{capW}，得
+\[
+ f\le j+6(N+3f-j)-8N+28(m+n).
+\]
+即 $2N+5j\le17f+28(m+n)$。舍去 $5j$ 即得式 \eqref{wform}。定理 \ref{main} 证毕。
+\secbox{若 $F$ 中每格都被斜向的固定箭头指到，则 $j=f$，故 $2N\le12f+28(m+n)$。在这个附加条件下，自由格比例的下极限至少为 $1/6$。}
+\clearpage
+\section{回到条带，这是实际防守必须付出的代价}
+上文的全平面不等式允许黑在框外继续下。把框裁成有限高度的棋盘后，有些六格段不再有两个可用端点。下列结论直接在条带上成立，不借用全平面有防守这个假设。
+
+\begin{prop}\label{strip}
+对于 $\SSeg,\EE,\WW$ 任一种约定，若白能守住高度至少八的条带，取任意连续六行，要求上方和下方各至少还留一行。在其中任意 $m\ge6$ 列连续区域内，自由格数 $f_6$ 满足
+\[
+                    3 f_6\ge12\fl{m/6}-20.
+\]
+宽度趋于无穷时，这六行整体的自由格比例下极限至少为 $1/9$。
+\end{prop}
+\begin{proof}
+仍取第 7 页最初的保留格定义。在六行内选 $6\fl{m/6}$ 个横段、$m$ 个竖段以及每个斜向各 $m-5$ 段，长度都是六。它们两端都在条带中，每段至少有两个保留格。每个格子在同方向至多计一次。故
+\[
+          6m+3f_6\ge2\,[6\fl{m/6}+m+2(m-5)] .
+\]
+移项并除以 $6m$ 后取极限即可。
+\end{proof}
+
+\tagline{恰好七行}
+把竖段和斜段改取真正的七连，每段仍至少要保留两格，否则预占后黑立即补齐。横段仍用六格，因左右能延伸。若 $f_7$ 表示全七行中 $m$ 列内的自由格数，则
+\[
+            7m+3f_7\ge2\,[7\fl{m/6}+m+2(m-6)] .
+\]
+令 $m$ 趋于无穷，比例下极限至少为 $4/63$。
+
+\tagline{代入已有条带结果}
+例如在 28 行的条带中，去掉最上和最下各一行后，可取四个不相交的六行区域。每组取 1000 列，分别至少留 $\ce{(12\cdot166-20)/3}=658$ 格，故整块至少留 2632 格。这里统计的是一张表对所有合法走法都能兑现的范围。
+
+\secbox{条带的可守性来自另行核验的端块拼接。这里用真实七连反过来限制所有遵约防守，包括不采用端块的方法。}
+\clearpage
+\section{完整的远距离应手表与固定配对}\label{append}
+不妨把目标换成 $\ZZ^2$ 上任一可数族的有限区间，每个区间位于四个方向之一的格线上。固定配对是两两不共用格子的无序点对族，要求每个目标内至少有一对。
+\begin{theorem}\label{iff}
+允许白停手时，存在覆盖全棋盘的 $\SSeg$ 型遵约防守，当且仅当存在固定配对。应点不必是相邻格，也不要求预先规定 $p(p(x))=x$。
+\end{theorem}
+\begin{proof}
+有配对时，配对端点互指，未配格指向自己。黑先占某一端时，白取另一端。这能阻止黑占满目标。
+
+反之，取目标的一条承载线 $L$，将沿 $L$ 指向其他点的格子留给它。因每个非零箭头至多平行于一个方向，不同线留下的格子互不相交。对任意有限批目标，在每条涉及的线上取一段足以容纳它们的有限线段。用引理 \ref{load} 的距离排序，预占段内所有未留下的格子。这个论证与目标长度无关。
+
+只在剩余格上继续下。对段外的白着记作停手，每个目标缩为其留下的格子。若黑占满某个缩后目标，就连同预占点一起占满原目标，故白仍可守。缩后各目标在保留的序列中仍为区间。
+
+\tagline{有限区间可守就可配对}
+按点数归纳。可守排除了空目标和单点目标。若所有目标长至少三，按顺序配第 1、2 点，第 3、4 点，依此类推，每个目标都含一对。若有二点目标 $xy$，其中 $x$ 在 $y$ 左边，则黑先取 $x$ 迫使白取 $y$。这时所有只到 $x$ 为止的目标去掉 $x$ 后仍可守。反过来先取 $y$ 处理右侧。对子 $xy$ 负责所有跨过切口的区间，左右各自归纳即可。
+
+把各线的对子合并，得到有限批目标的配对。最后枚举所有目标，每次为新目标指定一个内部点对，始终保持对任意有限个后续目标仍可扩充。若本步无选择，每种候选都有一个有限失败见证。候选只有有限个，将见证合并便与上一步的可扩充性矛盾。取全部指定对的并，即得所求配对。
+\end{proof}
+\note{结论只说完整的表若存在，就能另找一套固定配对。没有说给出的有向表本身必须互指。若把触发范围扩张到任意远距离的整条直线，线段的距离排序不能直接照搬。}
+\clearpage
+\section{只盯一个黑子，允许同时查看多少格？}
+一个禁形 $(A,S)$ 由有限集合 $A\subseteq S$ 指定。它出现是指 $A$ 中每格均为黑且整个 $S$ 无白。此处允许任何有限形状的 $S$，也允许无限多条禁形。若避开所有禁形的局面恰构成一个防守不变量，就称为一个禁形证明。
+
+\begin{theorem}\label{unary}
+在定理 \ref{iff} 的区间目标上，存在每条禁形至多要求一个黑子的禁形证明，当且仅当存在固定配对。对任意可数的区间目标族，只要异线至多交于一点，同一结论仍成立。
+\end{theorem}
+\begin{proof}
+由固定配对，把每对端点中一端为黑、另一端不为白的情形全部禁止就够了。反之，每条禁形恰要求一个黑子，否则空局面已触发它。
+
+若有禁形 $(\{x\},S)$ 且 $S\subseteq L$，则把 $x$ 分配给 $L$。从空局黑先取 $x$，白必须应在 $S$ 内。若 $x$ 同时分给另一条线，白只能落在交点 $x$，不可能。故分配互不相交。
+
+对一条线上任意有限批目标，取含它们的有限有序段 $K$，把 $K$ 中未分给该线的点全置黑，$K$ 外全置白，余处留空。此局面避开所有禁形。否则触发的禁形必在 $K$ 内，其必黑点应已分给该线，与构造矛盾。从该局面继续防守，投影到分配点，再用第 17 页的有限区间归纳与可数扩充即可。
+\end{proof}
+
+\nline{为什么要求区间}
+在五点环 $\ZZ/5\ZZ$ 上取五个循环三元组 $S_i=\{i,i+1,i+2\}$ 为目标。对每个 $i$，禁止 $S_i$ 无白且 $i$ 或 $i+1$ 中指定的一个为黑。这是两条单黑禁形。黑下 $x$ 后只需处理 $S_x,S_{x-1}$。若 $x+1$ 空，白取之。若它已白，两者都安全。若它已黑，则 $S_x$ 先前就有白。此时若 $S_{x-1}$ 无白，$x-1$ 必空，白取之。这样可以守住。任何一对至多属于两个目标，五个格子至多配两对，故无固定配对。
+
+\secbox{这个限制在已知可守的棋盘上有精确例子。七子棋的七行和八行条带、八子棋的整个平面，都需要且只需每条禁形至多两个必黑点。上界的具体局部规则可在附包的 \code{Pressure.lean} 及其引用模块中核对。}
+\clearpage
+\section{回到原问题，什么样的局部证明值得寻找？}
+一张完整预定表受到定理 \ref{iff} 的限制。更宽的一类证明可以让白同时考虑若干个黑子的组合。下面给出一条可直接用来检验候选策略的规则，它只依赖真正的目标和局面。
+
+\nline{黑占交点后，白能否用一手应付所有新威胁？}
+设一族禁形为 $\mathcal P$。取其中任意非空有限子族 $(A_i,S_i)$，其中所有 $A_i$ 都含同一个点 $x$。令
+\[
+ A_*=\left(\bigcup_i A_i\ \cup\ \bigcap_i S_i\right)\setminus\{x\},
+ \qquad S_*=\bigcup_i S_i .
+\]
+若 $\mathcal P$ 中总有一个 $(A,S)$ 满足 $A\subseteq A_*$、$S\subseteq S_*$，就说它通过了这次合并检验。
+
+\begin{prop}
+避开 $\mathcal P$ 的局面能在每个黑着后用至多一手白棋恢复，当且仅当所有这样的合并检验都通过。
+\end{prop}
+\begin{proof}
+检验失败时，在 $A_*$ 全放黑子，$S_*\setminus A_*$ 留空，外面全放白子。没有禁形出现。黑下 $x$ 后，所选禁形同时成立，公共区域却已全黑，白一手无解。
+
+反之，黑占 $x$ 后新成立的禁形都要求 $x$ 为黑。若有共同空位就下在那里。若没有，先选一条新禁形，对它范围内的每个空位各选一条不含该空位的新禁形。这个有限子族的公共范围全黑。于是黑着前 $(A_*,S_*)$ 就已出现，与通过检验且原局面避开所有禁形矛盾。
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,box/.style={draw=sea!65,rounded corners=2pt,fill=sea!5,inner sep=5pt,align=center,font=\small}]
+\node[box] (a) at (0,0){每条真七连\\内部有禁形};
+\node[box] (b) at (46,0){同一黑着触发\\哪些联合威胁};
+\node[box] (c) at (94,0){逐项检查\\白能否一手恢复};
+\draw[->,thick,sea](a)--(b);\draw[->,thick,sea](b)--(c);
+\end{tikzpicture}
+\end{center}
+
+若每条禁形至少要一个黑子，空局面即合格。若每条真七连内部都有禁形的整个范围，就能排除黑胜。再通过上面的合并检验便得到防守。对有限多个按二维周期重复的模板，只需逐个检查周期内的黑着代表及触发它的有限多个模板平移。
+
+\secbox{找到一份通过全部检验的表，足以证明全平面可守。一份候选表失败，只说明这一组规则不能这样维持。更高的单端块同样值得求，但单个新高度不能代替任意高度的统一论证。}
+\clearpage
+\section{若第七手必须成线，五手、六手都是精确值}
+给定一张空局前就已公布的完整表，白只需在前 $t$ 轮遵约，后面可以自由应手。求最小的 $t$，使得对每张这样的表，黑都能在前 $t$ 轮迫出一次偏离，或在前七手内成线。称这个数为 $\tau$。白可停手，棋盘上原本无子。
+
+\begin{theorem}\label{race}
+对 $\EE$、$\WW$ 两种表，都有
+\[
+        \tau(\ZZ^2)=5,\qquad
+        \tau(S_h)=
+        \begin{cases}
+            5,&h\ge8,\\
+            6,&h=7.
+        \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+上界已经在第 5、6 页给出。下界只需给出一张表，并说明在少承诺一轮时白怎样守到黑第七手结束。
+
+\tagline{共用的横向表}
+每格都指向右邻格。若黑下在一条此前没有白子的横线上，白就取它右边一格。已有白子的行不再触发约定。这样每逢轮到黑下，有黑子的行必已有白子，所以需要照表应手时，右邻格一定还空。白在其余轮次可以停手。
+
+\tagline{四轮不够}
+前四轮照表。黑若要在七手内取胜，七个黑子必须全部落在同一段真七连中。黑下完第五手，若仍有候选七连，这五子就确定了唯一一条直线。沿此线选定正向，找最靠前的黑子 $z$。白第五手取其正前方相邻格。若该格已白或在棋盘外，白可停手。
+
+这样，仍可能取胜的七格段必须以 $z$ 为终点，至多剩一段。黑第六手落完，若此段仍可能取胜，必有一格空着。白第六手占它即可。
+\begin{center}
+\begin{tikzpicture}[x=9.6mm,y=9.6mm]
+\draw[muted!50,thick](-2,0)--(9,0);
+\foreach \i in {-2,...,9}{\fill[muted!60](\i,0)circle(.073);}
+\draw[sea,very thick,|-|](0,.55)--(6,.55) node[midway,above,font=\small]{唯一可能的七格段};
+\foreach \i in {0,1,3,5,6}\darkstone{\i}{0}
+\foreach \i in {2,4}\fc{\i}{0}
+\wc{7}{0}{5}
+\node[below,font=\small] at (6,-.25){$z$};
+\node[anchor=west,font=\small,text=rust] at (7.47,.28){白第五手};
+\end{tikzpicture}
+\end{center}
+\tagline{恰好七行时五轮也不够}
+改为前五轮照表。黑第五手以后，非横向的候选七连必须跨过全部七行，在已确定的线上至多一段。若五子都在同一横行，最早的黑子右边已经有白子，候选七连只能以该黑子为右端。两种情形都可在第六轮堵掉最后的可能。
+\end{proof}
+\note{这个精确值取决于七手成线的要求。若取消该要求，后面可以再用多少手迫使白偏离，不能由本定理直接推出。}
+\clearpage
+\section{把应手表拿掉，直接观察白方}\label{experiment}
+固定白的一套防守。它可以记忆整个历史，可以跨越任何距离落子，也可以停手。每次试验都回到同一个起始局面，白的内部状态也恢复原样。我们只要求白能防住真正的七连。
+
+\tagline{一次试验}
+选连续八格，编号 $-1,0,\ldots,5,6$，开始时八格皆空。黑在中间六格中略去一格，依次取其余五格。白第一次落入这八格就停止，记录\textbf{刚才黑落在哪一格}和这八格所在的方向。一旦白入内，就不再要求黑能走完原计划。
+\begin{center}
+\begin{tikzpicture}[x=11mm,y=11mm]
+\foreach \r in {0,1}{
+\draw[muted!45](-1,-1.22*\r)--(6,-1.22*\r);
+\foreach \i in {-1,...,6}{\fc{\i}{-1.22*\r}}}
+\foreach \i in {-1,...,6}\node[above,muted,font=\small] at (\i,.24){$\i$};
+\foreach \x/\k in {1/1,2/2,3/3}{\nc{\x}{0}{\k}}
+\wc{4}{0}{3}
+\foreach \x/\k in {0/1,1/2}{\nc{\x}{-1.22}{\k}}
+\wc{2}{-1.22}{2}
+\node[anchor=west,font=\small] at (6.6,0){略过 0，记下 3};
+\node[anchor=west,font=\small] at (6.6,-1.22){略过 3，记下 1};
+\end{tikzpicture}
+\diagramlabel{两次试验的示意图。未画出的白着都在所取八格外。第二局略去第一局记下的位置，所以两次记录必定不同。}
+\end{center}
+\begin{lemma}\label{hitreal}
+任意这样的试验至迟在黑第五手后得到记录。对同一段，按递增顺序走，只做两次试验就能得到两个不同位置。
+\end{lemma}
+\begin{proof}
+若白前五次都落在八格外或停手，黑第六手补上略过的一格。两端均空，下一手便能成七。故一定先有记录。第一次略过 0，第二次略过刚记下的位置即可。
+\end{proof}
+
+\nline{任意一套防守都会出现的换应}
+若同一格在两个不同方向被记录，称为多向格。白的两次应点一定不同，两条棋线只在黑刚占下的那格相交。
+
+取第 5 页的 38 段及两端。每段做两次，得到 $76$ 条记录。它们来自中间的 72 格。一个格在同方向至多记一次，因而若只有一个多向格，至多能记 $71+4=75$ 次。故至少有两个多向格。
+
+\secbox{这个结论对任意空的 $14\times8$ 框成立，框外可以有旧棋子。所比较的是同一策略面对两段不同短历史的实际应手。没有说任一局面都有两个合法的保胜应点。}
+\clearpage
+\section{同样下在 \texorpdfstring{$(4,4)$}{(4,4)}，白为什么换边？}\label{realexample}
+用附包 \code{check.py} 中的八行防守，取列 $0$ 到 $13$、行 $0$ 到 $7$，左下角为 $(0,0)$。下面是第 21 页 76 次试验中的两次。数字是轮次，黑白同号。每局只画所用的九列。
+\begin{center}
+\begin{tikzpicture}[x=7.6mm,y=7.6mm]
+\foreach \offset/\mode in {0/0,10.75/1}{
+\begin{scope}[shift={(\offset,0)}]
+\gridline{0}{0}{8}{7}
+\foreach \i in {0,...,8}{\node[font=\scriptsize,muted] at (\i,-.65){$\i$};}
+\foreach \i in {0,...,7}{\node[font=\scriptsize,muted] at (-.59,\i){$\i$};}
+\ifnum\mode=0
+\draw[sea,very thick](0,0)--(7,7);
+\node[font=\small\bfseries,text=ink] at (4,7.95){甲局\quad 斜向上};
+\nc{1}{1}{1}\wc{2}{1}{1}\nc{3}{3}{2}\wc{2}{4}{2}
+\draw[rust,very thick,-{Stealth[length=1.8mm]},shorten >=3mm,shorten <=3mm](4,4) to[bend right=29] (2,2);
+\wc{2}{2}{3}\fc{8}{0}
+\else
+\draw[sea,very thick](1,7)--(8,0);
+\node[font=\small\bfseries,text=ink] at (4,7.95){乙局\quad 斜向下};
+\nc{2}{6}{1}\wc{1}{1}{1}\nc{3}{5}{2}\wc{2}{4}{2}
+\draw[rust,very thick,-{Stealth[length=1.8mm]},shorten >=3mm,shorten <=3mm](4,4)--(8,0);
+\wc{8}{0}{3}\fc{2}{2}
+\fi
+\nc{4}{4}{3}
+\end{scope}}
+\end{tikzpicture}
+\diagramlabel{绿色线段是本次检查的八格，绿色空圈是另一局的应点。白第三手前，$(2,2)$ 和 $(8,0)$ 在两局中都还空着。}
+\end{center}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}cll@{\qquad}ll@{}}
+\toprule
+轮次 & 甲局黑 & 甲局白 & 乙局黑 & 乙局白\\
+\midrule
+1 & $(1,1)$ & $(2,1)$ & $(2,6)$ & $(1,1)$\\
+2 & $(3,3)$ & $(2,4)$ & $(3,5)$ & $(2,4)$\\
+3 & $(4,4)$ & $\mathbf{(2,2)}$ & $(4,4)$ & $\mathbf{(8,0)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tagline{两个应点都空，为何要换？}
+该防守有一组六格，其中 $a=(1,1)$，$z=(2,2)$，$u=(4,4)$，$v=(2,6)$，$w=(8,0)$。白同时守这组内的 $azu$ 和 $uvw$。甲局已有黑 $a$，再见黑 $u$ 就必须取 $z$ 才能守住 $azu$。乙局已有黑 $v$，再见黑 $u$ 就要取 $w$ 才能守住 $uvw$。这说明了该策略为何这样走。其他守法可放弃这些组内短目标。
+
+\tagline{共有多少处换向}
+76 次记录在 72 格中的分布为 15 格没有记录、38 格一个方向、19 格两个方向。检验为 $38+2\times19=76$。允许黑指定起手，做完 $38\times30=1140$ 次试验后，这套策略在同一框内可观察到 29 个多向格。19 和 29 都是实测数，不能当作所有策略的下界。
+\clearpage
+\section{允许指定第一手，多向格至少占六分之一}\label{sixth}
+对每个空的八格段，仍从中间六格略去一格。黑可任选其余一格作第一手，再从小到大走剩下四格。每段共 $6\times5=30$ 次试验，均在白第一次入段时停止。对每格 $x$、每方向 $d$，定义
+\[
+ r_d(x)=\Iv{\text{有试验在 }x\text{ 记下方向 }d},\qquad
+ b_d(x)=\Iv{\text{有这样的记录出现在第一手}} .
+\]
+每轮试验从同一状态开始，故 $\sum_d b_d(x)\le1$。记 $\nu(x)=\sum_d r_d(x)$，$G=\{x:\nu(x)\ge2\}$。本节的 $G$ 是多向格集合，与前文的自由格 $F$ 区分。
+
+\begin{lemma}\label{weighted}
+令 $w_d(x)=2r_d(x)+b_d(x)$。在两端各有一空格的空六格段 $L$ 上，沿该段方向计分有
+\[
+                 \sum_{x\in L}w_d(x)\ge6.
+\]
+\end{lemma}
+\begin{proof}
+由引理 \ref{hitreal}，至少有两格被记录。若至少三格，每格有两分，已够。若恰好两格 $x,y$，略去 $y$ 并先下 $x$，这次只能记录 $x$，故白第一手必须入段。将两格互换可知 $y$ 也能在首手记下。两格各得三分。
+\end{proof}
+
+\begin{theorem}\label{sixthT}
+对全平面空局的任何防守，任取 $m\times n$ 矩形 $B$，令 $g=|G\cap B|$，则
+\begin{equation}\label{unbound}
+                        mn\le 6g+12(m+n).
+\end{equation}
+若框内每格至多记录两个方向，右端的 $6g$ 可换成 $2g$。两式在矩形连同四周两圈格子都空且都在棋盘内时也成立，允许更远处有旧棋子。
+\end{theorem}
+\begin{proof}
+沿每个方向，每六格至少六分，每格至多三分。一条线在框内有 $\ell$ 格，至少得 $\ell-4$ 分。只需注意末尾余五格时，向外补一格即可知这五格至少三分。四向共有不超过 $3(m+n)$ 条线，故总分至少 $4mn-12(m+n)$。
+
+另一面，每格总分至多 $2\nu(x)+1$。普通格至多三分，多向格至多九分，所以总分至多 $3mn+6g$。若至多记录两个方向，多向格至多五分。比较即得。
+\end{proof}
+\secbox{例如 $1000\times1000$ 框内至少有 162\,667 个多向格。长宽同时趋于无穷，比例下极限至少 $1/6$。若每格最多记录两个方向，比例下极限至少 $1/2$。}
+\clearpage
+\section{六分之一还能严格加强}\label{strict}
+\begin{theorem}\label{strongT}
+在定理 \ref{sixthT} 的全平面空局条件下，多向格比例的下极限至少为
+\[
+             \frac{147}{881}=\frac16+\frac1{5286}.
+\]
+\end{theorem}
+\begin{proof}
+给每格指定一个主方向。优先选能在首手记下的方向，若无则从能记下的方向任选一个，若没有记录则任取。主方向记 3 分。多向格其余三个方向各记 2 分，其他格其余方向都记 0 分。这只会增加或保持旧分值。每格新总分恰为 $3+6\one_G(x)$。
+
+取方向 $d$ 上任意六格，记主方向为 $d$ 的格数为 $A$，另有 $U$ 个多向格的主方向与 $d$ 不同。由引理 \ref{weighted}，超出六分的部分
+\[
+               q=3A+2U-6\ge0,\qquad Z=\Iv{A=0}
+\]
+满足下列不等式。
+\begin{equation}\label{costs}
+ A\le2+\tfrac13q,\qquad U>0\ \Longrightarrow\ A\le q,
+ \qquad U\le3Z+2q .
+\end{equation}
+第一式直接成立。若 $A=0$，有 $q=2U-6$。若 $A=1$，则 $U\ge2$ 且 $q=2U-3$。若 $A\ge2$，则 $q\ge2U$，且 $U\ge1$ 时 $q\ge3A-4\ge A$。分这三种情形即得。
+
+\nline{在一条横向连续 72 格上计数}
+先假定这 72 格中没有一个主方向为横向。把它放在 $y=0$，列为 $0,\ldots,71$。分成十二段六格，每段至少有三个多向格，故这一行至少有 36 个多向格。考虑行号为 $-2,-1,0,1,2,3$ 的 $72\times6$ 矩形。统计格子的主方向，每格恰计一次。
+
+\tagline{横向}
+其余五行各分成十二段，主方向横向的格数至多为
+$120+\frac13\sum_{\text{横}}q$。这里求和只含这 60 段。
+
+\tagline{竖向与两种斜向}
+过中央行每一点，各取跨六行的这三条六格段。共 216 段。式 \eqref{costs} 通常给每段 $2+q$ 的上界。遇到中央行的一个多向格，三段里有两段在该格记 2 分，故这两段可各把上界降为 $q$。这样计入的主方向格数至多为
+\[
+                  2\cdot216-4\cdot36+\sum_{\text{其余}}q=288+\sum_{\text{其余}}q .
+\]
+\noindent\textcolor{muted}{\small 斜向穿出矩形所漏的部分在下一页单独补计。}\par
+
+\clearpage
+\sublead{定理 \ref{strongT} 的证明（续）}
+\tagline{斜向边界}
+每个斜向在第 $t$ 行覆盖的 72 列比原范围平移了 $|t|$ 格。因此每个斜向在矩形内至多漏算 $2+1+0+1+2+3=9$ 格。矩形外多计的主方向只会抬高上界。把两个斜向和横竖合起来，得到
+\[
+       432\le120+288+18+\tfrac13\sum_{\text{横}}q+\sum_{\text{其余}}q .
+\]
+所以横向 72 格全无主方向横向时，必有
+\begin{equation}\label{taxsix}
+               6\le \tfrac13\sum_{\text{横}}q+\sum_{\text{其余}}q .
+\end{equation}
+
+\tagline{把长段估计用到任意六格段}
+把一段横六格放在这 72 格正中，左右各有 33 格。若中间 $Z=1$，但长段中有横向主方向，则从中间向左或右平移六格窗口，首次遇见这样的格子时，窗口只在刚进入的一端有一个横向主方向。它的 $A=1$，故 $q\ge1$。左端唯一和右端唯一这两种事件在同一窗口上互斥。
+
+取一列长宽均趋于无穷的矩形，使多向格比例趋于下极限 $p$。再取子列，使所用有限多种局部量的平均值都收敛。各量有界，固定平移只影响边界，故不改变极限。用 $Q_d,Z_d$ 表示方向 $d$ 上 $q,Z$ 的平均极限。记 $Q_A=Q_H+Q_V$，$Q_{\rm diag}=Q_U+Q_D$。
+
+对每个 $j=1,\ldots,33$，右移 $j$ 步时看仅右端有标记的事件，左移 $j$ 步时看仅左端有标记的事件。平移不改变平均，二者在同一窗口互斥且均要求 $q\ge1$，故总平均次数至多 $33Q_H$。若长段全无横向主方向，改用式 \eqref{taxsix} 除以 6。合计得
+\[
+ Z_H\le33Q_H+\frac{60}{18}Q_H+\frac{72}{6}(Q_V+Q_{\rm diag}).
+\]
+交换横竖再相加，得 $Z_H+Z_V\le\frac{145}{3}Q_A+24Q_{\rm diag}$。
+
+每个多向格至少在一条轴向线上被计入 $U$，每方向含该格的六格段恰有六段。由式 \eqref{costs}，
+\[
+               6p\le3(Z_H+Z_V)+2Q_A\le147Q_A+72Q_{\rm diag}.
+\]
+每格总分为 $3+6\one_G$，故 $Q_A+Q_{\rm diag}=6(3+6p)-24=6(6p-1)$。于是 $p\le147(6p-1)$，即 $881p\ge147$。
+\end{proof}
+\note{下一页直接对有限矩形求和，给出 Lean 已核验的不等式。$147/881$ 是否可达到仍未知。}
+\clearpage
+\section{在有限矩形里计算边界误差}\label{finiteaxis}
+\begin{theorem}
+在定理 \ref{strongT} 的条件下，任取 $m\times n$ 矩形 $B$，令 $N=mn$，$L=m+n$，$g=|G\cap B|$。则
+\begin{equation}\label{sharpfinite}
+                147N\le881g+47\,947L .
+\end{equation}
+\end{theorem}
+\begin{proof}
+用 $\widehat Q_d,\widehat Z_d$ 表示以 $B$ 内每格为六格段起点时 $q,Z$ 的总和，允许段伸出 $B$。下标 $A$ 表示两轴之和，$\Delta$ 表示两斜向之和，$\widehat Q$ 表示四向之和。若 $0\le f\le k$，把求和框沿横、竖各平移至多 $t$ 格，总和改变量的绝对值至多为 $ktL$。这是因为平移时每步只换掉一行或一列。
+
+\tagline{从中央六格向两端看}
+让 72 格的起点遍历 $B$。把第 25 页对 $Z_H$ 的估计乘 18，逐项使用平移估计。下表各项都已乘上相应权重。最后一列给出误差除以 $L$ 的上界。
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+所计的量 & 平移回原框后的量 & 误差系数\\
+\midrule
+中央段的指示量 & $18\widehat Z_H$ & $18\cdot33$\\
+两端各 33 个首次遇见的候选位置 & $\le18\cdot33\widehat Q_H$ & $18\cdot66\cdot66$\\
+其余五行的 60 段 & $60\widehat Q_H$ & $60\cdot12\cdot69$\\
+三个交叉方向的 216 段 & $216(\widehat Q_V+\widehat Q_\Delta)$ & $3\cdot216\cdot12\cdot74$\\
+\bottomrule
+\end{tabular}
+\end{center}
+这里 $0\le q\le12$。其余行的平移距离至多 $66+3$，交叉段至多 $71+3$。四项误差系数相加为 $704\,106$，故
+\[
+18\widehat Z_H\le654\widehat Q_H+216(\widehat Q_V+\widehat Q_\Delta)+704\,106L .
+\]
+加上交换横竖后的式子，再除以 6，得
+\[
+3(\widehat Z_H+\widehat Z_V)\le145\widehat Q_A+72\widehat Q_\Delta+234\,702L .
+\]
+\tagline{把多向格数和总分联系起来}
+式 \eqref{costs} 中的 $U$ 按格求和，两个轴向各有六次平移，误差至多 $2\cdot6\cdot5L$。因此
+\[
+6g\le3(\widehat Z_H+\widehat Z_V)+2\widehat Q_A+60L\le147\widehat Q+234\,762L .
+\]
+每方向单格至多三分，四向六次平移的误差至多 $4\cdot6\cdot3\cdot5L$。故 $\widehat Q\le36g-6N+360L$。代入整理即得式 \eqref{sharpfinite}。
+\end{proof}
+\note{两边除以 $N$，让短边趋于无穷，就得到定理 \ref{strongT}。对较小的框，第 23 页的式 \eqref{unbound} 往往更强。}
+\clearpage
+\section{同一盘棋里，能否迫使白反复换应？}\label{sameplay}
+多向格的密度来自许多次从头开始的试验。下面只沿一盘棋往下走。每段开始时，预测者可以查看当前全部历史，给每个空格 $x$ 指定一条通过它的横线、竖线或斜线，记作 $\ell(x)$。这一段内不改预测。
+
+\begin{theorem}\label{oneplay}
+在全平面或高度至少八的无限条带上，固定任一能守住的白方策略。从任意有限对局历史出发，黑看到预测后，能在至多五手内迫使白在某次黑着 $x$ 后换方向。具体地，白会在距 $x$ 一至六步的某条棋线上落子，且该线不同于 $\ell(x)$。下一段可重新预测，黑仍能如此行棋。
+\end{theorem}
+\begin{proof}
+取一片空的 $14\times8$ 区域。仍用第 5 页的 38 段。这次在每个中间格上，只给平行于预测线的段记一分。总分至多 72，故有一段至多一分。若有得分格就略去它，否则随便略去一格。其余五格按顺序走。
+
+白首次落入这段连同两端的八格时，刚才的黑着 $x$ 一定是未得分格。实际应手在本段方向上，距 $x$ 至多六步，故预测线没有命中。由引理 \ref{hitreal}，至迟在第五轮就会发生。此后已占格仍是有限个，另取一片空区域即可继续。黑只需知道当段的预测。
+\end{proof}
+
+\sublead{用守方自己的首应做预测}
+段首对每个 $x$ 考虑一次假想落子。假如黑现在就下 $x$，这套策略会应在哪里？若应点沿某个棋线方向且不超过六步，就把这条线选作 $\ell(x)$。若停手、距离太远或不共线，就任取一条。
+
+用上述预测，段末的实际白着必与在段首直接下同一格所得到的应手不同。第一轮不可能已有这种差异。因此同一盘棋可以分成连续的若干段，每段两至五轮，段末都有一次可核对的差异。前 $N$ 轮至少完成 $\lfloor N/5\rfloor$ 段。这是黑可以迫出的走法，不要求任意一盘都出现这种频率。
+
+\tagline{八行条带上的实测}
+采用第 22 页的守法，第一段黑依次落在 $x=1$ 列的 $y=2,3,4,5$ 四格。若开头就下 $(1,5)$，白会取 $(0,5)$。实际第四轮白取 $(1,6)$。连续 72 段共 264 轮，其中长度为 2、3、4、5 的分别有 11、18、27、16 段。
+\secbox{这 72 段里，原应点到了段末都已被占。定理保证能迫出不同的实际应手，没有要求两个应点当时同时可下。第 22 页则比较两局，两处应点都空。}
+\clearpage
+\section{哪些结论能在确实可守的棋盘上看到？}
+\sublead{七子棋的有限高度条带}
+任取上下各留一行的六行区域，在其中连续 $m\ge6$ 列里统计多向格。沿用第 16 页的六格段，每段可做第 23 页的全部试验。同一方向的段不相交，故每格每方向只计一次。由引理 \ref{weighted}，
+\[
+  18m+6g\ge6\,[6\fl{m/6}+m+2(m-5)],\qquad
+  g\ge6\fl{m/6}-10.
+\]
+所以在这六行中，宽度趋于无穷时多向格比例下极限至少 $1/6$。在已经有防守证书的 28 行条带中，取四个互不重叠的这样的区域，宽度 1000 列。每区至少 986 格，整个矩形至少 3944 格。
+
+恰好七行时，横段照旧。竖段和斜段改取真正的七格，略去一格，最多走六手。白若始终在外面应手，黑就能补齐七格。仍可先指定任一黑着，故每段也至少得六分。这样定义的多向格数满足
+\[
+            21m+6g\ge6\,[7\fl{m/6}+m+2(m-6)]
+\]
+（$m\ge7$）。比例下极限至少为 $2/21$。
+
+\sublead{全平面上改成连 $k$ 子}
+设 $k\ge3$。取中间 $k-1$ 格，两端各留一格。用同样的试验，白最迟要在第 $k-2$ 次应手时入段。每段仍至少六分。每条线分成不交的 $k-1$ 格段，四个方向共有 $4mn/(k-1)+O(m+n)$ 段，故多向格比例下极限至少为
+\[
+                         \frac{9-k}{2(k-1)} .
+\]
+当 $k=8$ 时，全平面可守 [2,3]，每套防守都至少有 $1/14$ 的格子需要换向。$k=9$ 时下界变为零，已有全平面配对 [1]。执行固定配对时，每个格子的应点固定，未配格可停手，确实可以没有多向格。
+
+\secbox{第 16 页数的是预先约定的例外，第 23 至 26 页和本页数的是一套防守在不同试验中表现出的方向。第 27 页数的是单局中与段首预测有差异的应手。}
+\clearpage
+\section{空格完全相同，白还得换应吗？}\label{colour}
+第 27 页的实验留下一个疑问。原应点被占后改下别处，光看哪里还空着就能做到。有没有两次面对同一个黑着时，棋盘上的空格一模一样，白却非得下在两个不同的地方？
+
+\sublead{先看一个两轮的例子}
+取第 22 页那组棋子。记 $a=(1,1)$，$b=(2,1)$，$z=(2,2)$，$u=(4,4)$，$v=(2,6)$，另一个点这次用不到。白要阻止黑占满下面三个组内目标
+\[
+                    ab,\qquad azu,\qquad bzv .
+\]
+\begin{center}
+\begin{tikzpicture}[x=9mm,y=8.2mm]
+\foreach \off/\which in {0/0,8.5/1}{
+\begin{scope}[shift={(\off,0)}]
+\gridline{0}{0}{5}{6}
+\draw[sea,thick](1,1)--(4,4);
+\draw[sea,thick](2,1)--(2,6);
+\draw[sea,thick](1,1)--(2,1);
+\foreach \x/\y/\t in {1/1/a,2/1/b,2/2/z,4/4/u,2/6/v}
+  \node[anchor=west,fill=white,inner sep=1pt] at (\x+.34,\y){$\t$};
+\ifnum\which=0
+\nc{1}{1}{1}\wc{2}{1}{1}\wc{4}{4}{2}\fc{2}{6}
+\node at (2.5,6.93){黑先占 $a$，白要守 $azu$};
+\else
+\wc{1}{1}{1}\nc{2}{1}{1}\fc{4}{4}\wc{2}{6}{2}
+\node at (2.5,6.93){黑先占 $b$，白要守 $bzv$};
+\fi
+\nc{2}{2}{2}
+\end{scope}}
+\end{tikzpicture}
+\diagramlabel{两局第二轮的黑着都是 $z$。白第二手前，已占格同为 $\{a,b,z\}$，应点 $u,v$ 均空。}
+\end{center}
+黑先占 $a$，白只得应 $b$，黑再占 $z$，白只得应 $u$。交换 $a,b$ 的先后归属，白第二手就只得应 $v$。这里的“只得”源于这三个组内目标。只防真七连时，白可以选择别的防守办法。
+
+\sublead{怎样判断这种现象是不是所选方案的巧合}
+把棋盘分成互不相交、各至多六格的组，允许闲置格。把想保护的每条真连线 $G$ 分给某一组 $X$。该组单独负责阻止黑占满 $G\cap X$，白可以停手。称其为\textbf{独立分组}。各组可用不同策略。
+
+有些组只允许依据组内哪些格子已占和当前黑着应手，不许用棋子颜色、此前的次序或隐藏状态。其他组允许使用全部局部历史。上例说明，若某组负责这三个目标，它必须属于后者。后文把这种含有 $ab,azu,bzv$ 的结构称为\textbf{必须辨色的情形}，五个字母代表不同格子。
+\secbox{下面的结论限定每组至多六格、目标事先分派。第 21 至 27 页没有这两项限制。}
+\clearpage
+\section{至多六格时，只需讨论三种情况}\label{classsix}
+只考察有限矩形内的真目标。将各组截到矩形内，忽略外面的白着。所分派目标与组的交没有变。只保留这些交中按包含关系极小者，称为局部目标。每个局部目标是某一棋线上组内格子排成的序列中的区间。可守排除了空目标和单点目标。
+
+\begin{lemma}\label{parts}
+若一组可守，以下至少一种情况成立。
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item 有一套固定配对覆盖全部局部目标。
+\item 六个格上有四个三元目标，任意两个恰交于一点，每个格恰属两个目标。
+\item 局部目标中有 $ab,azu,bzv$。若还有一格 $w$，其余局部目标至多再有一个，且只能是 $uvw,avw,buw,zuw,zvw$ 之一。
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+二元目标两两不交，否则黑首占交点即可得胜。若有至少两对，将它们保留，再将剩余至多两点尽量配上。若有未覆盖的目标，黑可以依次拿所需的各对中的一端，每次迫白取另一端，此后至多还差一格。矛盾。
+
+没有二元目标时，若一条线上有至少四格，则其余至多两格。异线目标必须包含这两格，把它们配对。原线上逐次相邻配对即可命中每个长至少三的区间。若任一线至多三格，则局部目标全是三元组，任两组至多共一点。每点至多出现两次，故至多四组。至多三组时，可为每组各选两个互异代表，因为任一、二、三组的并至少有三、五、六点，复制每组两次即满足 Hall 条件。若有四组，六个点各出现两次，恰好给出全部六对交点。
+
+只剩一个二元目标 $ab$ 时，黑先取 $a$ 迫白取 $b$。含 $a$ 的三元目标删去 $a$ 后必须两两不交，交换 $a,b$ 也成立。若这两个匹配合起来仍是匹配，就在剩下至多四点上补到最大，再加 $ab$。其他目标中至少有三个剩余点，必含一对。否则必有 $azu,bzv$。五点若共线，可将 $ab$ 切开并用第 17 页的区间论证配对，因而可假定这两条三元线不同。
+
+五点中共线的三点只有 $azu,bzv$。故额外的极小目标只能是含 $w$ 的三元组。排除含 $ab$ 或破坏上述任一匹配的情形，余下正是所列五种。若有 $zuw$ 或 $zvw$，$w$ 所在线即已确定，其他四种均不可能。$uvw$ 与 $avw$ 或 $buw$ 并存会迫使两条原三元线重合。最后，$avw$ 与 $buw$ 若并存，就有五条两两相交且互异的线，却只有四个方向。
+\end{proof}
+\note{截取后若发现情形 3，原组也必须辨色。黑先占 $a$ 或 $b$ 时，白第一应已经被迫在框内，无法利用框外格子记下次序。}
+\clearpage
+\section{看颜色能多保护多少条真七连？}\label{colourtrade}
+令 $B_N=\{0,\ldots,N-1\}^2$。设 $s_N$ 是框内属于可用颜色和历史的组的格数。给定 $0\le\theta\le1$，要求 $\limsup s_N/N^2\le\theta$。空闲格不用额度。记 $R_k(\theta)$ 为在这一条件下，第 29 页独立分组所能保证的真 $k$ 连覆盖率的上确界。覆盖率用框内已分派目标在全部真 $k$ 连中的比例的上极限计算。
+
+\begin{theorem}\label{trade}
+对七连，精确值为
+\[
+                      \boxed{R_7(\theta)=\frac34+\frac{\theta}{8}} .
+\]
+更一般地，令 $(r)_+=\max(0,r)$，则
+\[
+\begin{aligned}
+R_k(\theta)&=\frac{k-1}{8}+\frac{(k-4)_+}{24}\theta &&(2\le k\le7),\\
+\frac78+\frac{\theta}{8}\ &\le R_8(\theta)\le\min\left(1,\frac78+\frac{\theta}{6}\right),\\
+R_k(\theta)&=1 &&(k\ge9).
+\end{aligned}
+\]
+这里没有确定 $0<\theta<1$ 时八连的精确值。
+\end{theorem}
+\begin{proof}[上界证明]
+设 $2\le k\le8$。在线上首末相距 $s$ 步的片段至多能负责 $k-s$ 个窗口。对每组记截取后格数为 $n$，其中获准使用颜色的格数为 $c$，所负责窗口数为 $g$。证明
+\begin{equation}\label{groupupper}
+                   6g\le3(k-1)n+(k-4)_+c .
+\end{equation}
+情形 1 中每对至多覆盖 $k-1$ 个窗口，立即可得。
+
+情形 2 的四条线各占一个方向。取横竖交点为原点。两斜线与横线的交点横坐标记为 $a,b$，则它们与竖线的交点纵坐标为 $-a,b$。两数均非零、绝对值不同，且交点横坐标 $(a+b)/2$ 为整数。因此最大绝对值至少三。横竖跨度一个至少三，另一个至少四，两斜线各至少二。所以 $g\le4k-11\le3(k-1)$。
+
+情形 3 必有 $c=n$。五点时 $g\le(k-1)+2(k-2)=3k-5$，六点时 $g\le(k-1)+3(k-2)=4k-7$，代入都满足式 \eqref{groupupper}。
+
+各组相加，利用 $\sum n\le N^2,\ \sum c=s_N$（若忽略未分派组则取 $\le$）。窗口总数为 $2N(N-k+1)+2(N-k+1)^2$。相除并取上极限得证。
+\end{proof}
+\note{只看空位时，七连最多保护四分之三。若要达到八分之七，允许用颜色的组必须在一列越来越大的方框中占据几乎全部格子。}
+\clearpage
+\section{两张周期表与中间比例的构造}\label{twotables}
+\begin{proof}[定理 \ref{trade} 的下界证明]
+\textbf{只看空位。} 按下表给每条线指定配对起点。左列给出线编号，第二列给出沿线参数。后八列按线编号模 8 查出起点参数的余数。每个起点和参数加一的点配对。
+\begin{center}
+\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}cc*{8}{c}@{}}
+\toprule
+线编号 & 参数 & 0 &1&2&3&4&5&6&7\\\midrule
+$y$ & $x$ & 0&0&1&1&2&2&3&3\\
+$x$ & $y$ & 2&4&0&0&0&1&2&1\\
+$y-x$ & $x$ & 3&5&5&5&7&1&4&3\\
+$x+y$ & $x$ & 1&4&5&6&6&7&7&7\\
+\bottomrule
+\end{tabular}
+\end{center}
+模 8 的 64 个端点互异。每条线上每八步有一对，故覆盖率为 $\min(1,(k-1)/8)$。黑下某格时，另一端若空便取，否则停手。此规则只用空位信息。
+
+\tagline{允许用颜色}
+把下表每一组平移所有 $(6i,6j)$，$i,j\in\ZZ$。36 个点模 6 互异。每组都保护 $ab,azu,bzv$。T 组另保 $uvw$，F 组另保 $avw$。
+\begin{center}
+\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}cc*{6}{c}@{}}
+\toprule
+组 & 类 & $a$ & $b$ & $z$ & $u$ & $v$ & $w$\\\midrule
+$A$ & T & $(0,4)$ & $(-1,5)$ & $(-1,4)$ & $(1,4)$ & $(-1,6)$ & $(0,5)$\\
+$B$ & T & $(2,0)$ & $(3,1)$ & $(2,1)$ & $(2,-1)$ & $(4,1)$ & $(3,0)$\\
+$C$ & F & $(3,2)$ & $(4,3)$ & $(5,2)$ & $(4,2)$ & $(3,4)$ & $(3,3)$\\
+$D$ & F & $(0,3)$ & $(1,2)$ & $(2,3)$ & $(1,3)$ & $(0,1)$ & $(0,2)$\\
+$E$ & F & $(0,0)$ & $(1,0)$ & $(1,1)$ & $(2,2)$ & $(1,-1)$ & $(-1,1)$\\
+$F$ & F & $(3,5)$ & $(4,5)$ & $(4,6)$ & $(2,4)$ & $(4,4)$ & $(5,3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+下表按黑首着查白首应及其后配对。例如 $b/zu,vw$ 表示先应 $b$，此后守 $zu$ 和 $vw$ 两对。逐项可见，四个目标各含白首应或完整的一对。
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+黑先占 & $a$ & $b$ & $z$ & $u$ & $v$ & $w$\\\midrule
+T & $b/zu,vw$ & $a/zv,uw$ & $a/bv,uw$ & $a/bz,vw$ & $b/az,uw$ & $u/ab,zv$\\
+F & $b/zu,vw$ & $a/zv$ & $a/bv$ & $a/bz$ & $a/bz$ & $a/bz$\\
+\bottomrule
+\end{tabular}
+\end{center}
+四个方向各有六种线编号模 6。核对坐标，24 个目标在这 24 类上各出现一次，每条线每六步重复一个相邻对或连续三格。因此 $2\le k\le7$ 时，覆盖率为 $[6(k-1)+18(k-2)]/144=(4k-7)/24$。八连全部受到保护。
+
+\tagline{中间比例}
+用竖条带反复拼接两张表。取大周期 $L$，前 $\lfloor\theta L\rfloor$ 列用第二张，其余用第一张。丢弃跨界的组及其所分目标，边界损失为 $O(1/L)$。令 $L$ 增大便得到两端覆盖率的加权平均作为下界。$k\le4$ 时全用第一张表即可。
+\end{proof}
+\clearpage
+\section{普通条带上有多少个必须辨色的组？}\label{coststrip}
+仍限独立小组，每组至多六格，目标这次包括条带上\textbf{所有}真七连。取连续 $h$ 行和连续 $N\ge7$ 列组成的框。只看框内目标，按第 30 页截取各组。记 $r$ 为出现情形 3 的组数，$c$ 为这些组在框内的总格数。显然 $c\le6r$。
+
+\begin{theorem}\label{forcecolour}
+若有上述防守，则有下表中的必要条件。
+\begin{center}
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+行数 & 组数 & 格数 & 足以保证 $r\ge1$ 的列数\\\midrule
+7 & $27r\ge4N-762$ & $9c\ge8N-1524$ & 191\\
+8 & $9r\ge7N-492$ & $3c\ge14N-984$ & 71\\
+9 & $6r\ge7N-366$ & $c\ge7N-366$ & 53\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+\begin{proof}
+每格给定额 $C_y$，横七计权 $H_y$，竖七和每种斜七分别计权 $V_y,D_y$。非横方向用七连最下端的行号 $y$。向量从下到上排列。
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+$h$ & 类别 & 数值\\\midrule
+7 & $C$ & $114,120,162,132,162,120,114$\\
+  & $H$ & $38,39,54,44,54,39,38$\\
+  & $V,\ D$ & $(186),\ (228)$\\
+8 & $C$ & $3,30,30,30,30,30,30,3$\\
+  & $H$ & $1,9,9,9,9,9,9,1$\\
+  & $V,\ D$ & $(18,18),\ (27,27)$\\
+9 & $C$ & $0,18,36,36,42,36,36,18,0$\\
+  & $H$ & $0,6,10,10,11,10,10,6,0$\\
+  & $V,\ D$ & $(18,24,18),\ (18,24,18)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+下一页核对每组能负责的总权。情形 1、2 不超过组内总定额。情形 3 每格额外增加 $e_h$ 后也不超过，其中 $e_7=27$，$e_8=e_9=3$。对全部组求和，用竖七每个起始行有 $N$ 条、横七及每种斜七各有 $N-6$ 条，得
+\[
+\begin{array}{rl}
+948N-4572&\le924N+27c,\\
+200N-984&\le186N+3c,\\
+243N-1098&\le222N+3c .
+\end{array}
+\]
+由 $c\le6r$ 即得。三式依次对应七、八、九行。
+\end{proof}
+\secbox{例如八行条带中，$c/(8N)$ 的下极限至少为 $7/12$。这批格子属于必须辨色的组。真正迫使白在两个空位间选择的交点，每组只需数一个。}
+\clearpage
+\section{怎样复核条带上的每一笔计数？}\label{listweights}
+给定一个至少两点的局部目标 $P$，记 $\mathcal W(P)$ 为条带上所有包含 $P$ 的真七连。对组内全部极小目标，取这些集合的并，每条七连只计一次。框内分派给该组的每个目标都被计入。允许向框外延伸只会增加总权。
+
+\tagline{列出窗口}
+从 $P$ 中一个点出发，逐一选定四种方向和该点在七格中的位置。这至多产生 28 个候选。删掉越出上下边界的窗口，再与对其余各点得到的候选集取交。这一做法不需要知道某条七连最终分给了谁。
+
+\tagline{列出摆法}
+同一方向上共同属于真七连的两点，沿线相差至多六步。用水平平移把第一个点移至第 0 列，枚举它的行号。下列三步涵盖引理 \ref{parts} 的所有情况。
+
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item 每一对从第一点出发沿四方向各取正负一至六步，求所含窗口总权。能配对的组把这些上界相加即可。
+\item 四个三元目标时，四条承载线两两相交。先取横线与竖、正斜、负斜线的三个交点。其余三点由这三条非横线相交得到。若交点不是整格或任一三元组装不进七连，便跳过。
+\item 有 $ab,azu,bzv$ 时，先定 $ab$，从剩余方向里另取两个方向，由 $a,b$ 分别出发求交得 $z$。沿两线枚举 $u,v$。若有第六点，在 $uv,av,bu,zu,zv$ 中挑一对，沿该线枚举能同处一条七连的 $w$。对相同的 $w$，程序把所有候选三元组一起计入，宁可多算。没有额外目标时，五点上界就已足够。
+\end{enumerate}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+行数 & 有序点对 & 四个三元组 & 五点 & 另加第六点\\\midrule
+7 & 210 & 56 & 26\,760 & 330\,624\\
+8 & 258 & 80 & 39\,264 & 517\,896\\
+9 & 306 & 104 & 52\,292 & 721\,856\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent 上表是程序实际核验的有序摆法数，保留了对称重复。各行依次按四栏列出的最小剩余定额为 $(0,0,65,0)$、$(0,0,12,0)$ 和 $(0,2,9,0)$。全部非负。
+\note{运行 \code{python -B colours.py} 即可复核。七行、八行有具体独立分组防守，可运行 \code{check.py} 检查。九行这一行是必要条件，不能凭它推出九行存在这样的六格分组。}
+\clearpage
+\section{核验范围与研究分工}
+\sublead{哪些命题已有形式化证明}
+附包使用 Lean 4.34.0-rc2。下列定理的文件名与运行步骤见包内说明。
+\begin{center}
+\small\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean 入口 & 可复核的内容\\
+\midrule
+\code{schedule}, \code{fillExact} & 整线排序与有限点集的预占\\
+\code{forceFive}, \code{forceSix} & 两个目标区的偏离或成线威胁\\
+\code{planeFive}, \code{stripFive}, \code{stripSix} & 限定七手成线时的精确期限\\
+\code{freshFive}, \code{many} & 全平面从任意有限历史连续检验\\
+\code{fourteen}, \code{changed} & 两个多向格与不同的实际应点\\
+\code{total}, \code{sixth}, \code{half} & 六格计分与定理 \ref{sixthT} 的有限不等式\\
+\code{transversalBound}, \code{manyDirections} & 交叉计数与式 \eqref{sharpfinite}\\
+\code{execute}, \code{repeated}, \code{inOnePlay} & 同一盘内的分段换应，见第 27 页\\
+\code{Colours.swap}, \code{Colours.allGroups} & 辨色分歧、给定各组上界后的求和\\
+\code{segmentNinth} & 线段全空，式 \eqref{segform}\\
+\code{noTight}, \code{fourThirtyFifths} & 三线冲突与式 \eqref{eform}\\
+\code{remove}, \code{checkFour} & 斜向删点与四间距条件\\
+\code{priceOK}, \code{withIncoming} & 势表与带 $5j$ 的加强式\\
+\code{twoSeventeenths} & 无白条件，式 \eqref{wform}\\
+\code{segmentIff}, \code{unaryIff} & 两个与固定配对等价的条件\\
+\code{doubled}, \code{staticTest} & 三个棋盘的两黑结论与合并判据\\
+\bottomrule
+\end{tabular}
+\end{center}
+\code{arrows.py}、\code{directions.py} 复核局部计数。\code{probes.py} 回放第 22、27、29 页。\code{mix.py} 核验两张周期表，\code{colours.py} 枚举第 34 页的摆法。分组分类、覆盖率极值、极限与第 28 页推广由正文证明。Lean 中 \code{Colours.totals} 以局部估计求和后的三式为前提。28 行证书另存。
+
+\sublead{与已有研究的关系}
+固定配对已有系统研究 [1]。Uiterwijk [2,3] 给出了组内自适应防守，Czifra 等 [4] 研究分块与搜索。本文研究预定应手的局限与可实测的换向。第 32 页的 T 组与文献 [2] 第 4.1 节的 Triangle/Line 同构。这里不主张首先提出组内换应或首先证明八连可守。
+
+{\footnotesize\linespread{1.13}\selectfont
+\noindent [1] L. Gy\H orffy, G. Makay, A. Pluh\'ar. \href{https://doi.org/10.26493/1855-3974.1350.990}{The pairing strategies of the 9-in-a-row game}. \textit{Ars Math. Contemp.} 16 (2019), 97--109.\par
+\noindent [2] J. W. H. M. Uiterwijk. \href{https://arxiv.org/abs/1703.10678}{Set Matching: An Enhancement of the Hales--Jewett Pairing Strategy}. arXiv:1703.10678 (2017), \S\S4--5.\par
+\noindent [3] J. W. H. M. Uiterwijk. \href{https://doi.org/10.3233/ICG-180053}{Set Matching with applications: An enhancement of the Hales--Jewett pairing strategy}. \textit{ICGA Journal} 40 (2018), 129--148.\par
+\noindent [4] D. Czifra, E. Cs\'oka, Z. Zombori, G. Makay. \href{https://arxiv.org/abs/2107.05363}{Towards solving the 7-in-a-row game}. IEEE Conference on Games (2021).\par}
+\note{研究分工\quad Dunxing Cao 提出项目最初的配对方法与研究方向，完成前期尝试及多轮核验。\mbox{OpenAI Codex} 参与扩展推导、计算检验、形式化与文稿撰写。本文为供作者复核的研究笔记。}
+\end{document}

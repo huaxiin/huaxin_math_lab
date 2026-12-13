@@ -6,24 +6,42 @@
 
 本文的有限计算可用[配套核验程序](extensions/manuscript-checks/README.md)复现。旧版归档可通过 [Zenodo](https://doi.org/10.5281/zenodo.24989557) 或 [Git 历史](https://github.com/huaxiin/huaxin_math_lab/tree/c73ec04d843e0773911908eeae6573dd16de6427/paper) 查阅。
 
-## 二十七行条带的空盘防守
+## 普通七子棋的空盘防守
 
-**普通七子棋在 $27\times\mathbb Z$ 条带上可守和。** 把列按四列一组划分。每组在第一次受到进攻时，再从 $14+13$、$15+12$、$16+11$ 中选择切口。108 个首着格归为 28 类，其中一类还要区分黑在受攻端的 54 种下一着。黑可以随时换组、换端。由限制棋盘，所有更矮的条带也可守。
+**普通七子棋在高度不超过 28 的无限条带上可守和。** [28 行证明与图解](extensions/strip28/strip28.pdf)把两个 14 行单端块相向拼接。黑可以任意换边、换列。C++ 回放有限策略，Lean 4 检验从这些局部结论到无限条带防守的推导。[复核范围与证书](extensions/strip28/README.md) · [接缝分类](extensions/strip28/interfaces.pdf)
 
-[中文证明与图解](extensions/strip27/strip27.pdf) · [首应表](extensions/strip27/openings.csv) · [独立核验步骤](extensions/strip27/README.md) · [Lean 结论](extensions/strip27/Witness.lean)
+28 行是已经达到的高度。普通 29 行及全平面在本仓库仍未解决。[中间加一行的判据](extensions/one-row/README.md)需要带额外格的端块证书。此前的[27 行证明](extensions/strip27/README.md)采用另一种按首着选择切口的策略，另给出 $d(27)\le52$。
 
-这份研究补篇单列于综合稿之后。C++ 逐分支回放 489 个有限游戏条目，Lean 4 证明这些有限结论蕴含普通无限条带上的防守。由余四格的配对论证有 $d(27)\le 52$。这给出上界，精确值仍待研究。
+## 新增研究与复核入口
+
+| 从这个问题开始 | 研究稿和材料 |
+|---|---|
+| 为什么两段棋单独都能守，合起来却会输？ | [五格例子与端点拼接](extensions/signals/端点.md) · [七行周期表及八行障碍](extensions/signals/覆盖率.md)。这里限制目标如何共享格子。 |
+| 只攻一条线，最快几手能赢？白要看到多远？ | [单线判据](extensions/signals/单线.md) · [视野半径](extensions/signals/视野.md) · [四方向应手与反例](extensions/signals/四个方向.md) · [五篇研究笔记与代码](extensions/signals/README.md) |
+| 白能否把每个黑着的应点预先限制在两格？ | [双应点研究稿](extensions/twochoices-13/twochoices-cn.pdf) · [Lean 与复算](extensions/twochoices-13/README.md)。在指定空框内，至多八轮即可迫使防守超出预报。超出预报不等于黑成七。 |
+| 怎样刻画防守所需的棋线与临场换应？ | [棋线与禁形](extensions/two-lines/README.md) · [预定应手与换向](extensions/first-replies/README.md) |
+| 四列块能否由普通棋盘的中局实现？ | [最小补边与摆法计数](extensions/frames/README.md) · [边界实验与单格反例](extensions/frontier/README.md)。实验表限于列出的高度。 |
+| 白最迟何时可以开始固定配对？ | [四列块上界到高度 22](extensions/deadlines-22/README.md) · [配对时限与母函数](extensions/pairing-supplement/README.md) |
+
+以下研究补篇和工作笔记单独列出，保留原合著稿和历史版本。各目录分别说明数学论证、有限计算及 Lean 的核验范围。
 
 ## 已证时限
 
-| 高度 $h$ | 1–6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| $e(h)$ | 0 | 2 | 2 | 3 | 3 | 3 | 4 | 5 | 6 | 6 | 6 | 7 | 7 |
-| $d(h)$ 的精确值或已证区间 | 0 | 2 | 3 | 4 | 4 | 5 | 7–14 | 7–15 | 8–17 | 8–20 | 10–22 | 10–29 | 10–34 |
+下表中的一轮是单个四列块内的一黑一白。$e(h)$ 为精确值。高度 12 起只列 $d(h)$ 的已证上界。
+
+| 高度 $h$ | 1–6 | 7 | 8 | 9 | 10 | 11 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| $e(h)$ | 0 | 2 | 2 | 3 | 3 | 3 |
+| $d(h)$ 精确值 | 0 | 2 | 3 | 4 | 4 | 5 |
+
+| 高度 $h$ | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| $e(h)$ | 4 | 5 | 6 | 6 | 6 | 7 | 7 | 8 | 9 | 9 | 10 |
+| $d(h)$ 上界 | 14 | 15 | 17 | 19 | 21 | 23 | 25 | 28 | 30 | 38 | 42 |
 
 - **高度 11。** 第三轮末恰有 38,708 个局面可配对，按黑白双方各自的占格去重。最坏保证需要五轮。双份 Hall 条件与容斥计算分别给出各白子布局的计数，独立的增广路程序复算总数。[小高度证书](lean/README.md) · [计数与母函数](extensions/earliest-asymptotics/README.md)
-- **高度 12–19。** 原归档的五套指定策略的最坏轮数为 15、16、17、20、23。表中采用改进策略后的独立上界。八行和九行单端证书分别有持续配对与封完时限 $(9,13)$、$(16,18)$。拼接给出 $d(17)\le29$、$d(18)\le34$ 及高度至 18 的无限条带防守。早期的高度 19 专项计算单独验证了 76 个首黑中的 14 个。上面的 27 行策略经限制可覆盖全部 76 个。[逐高度界与证书](extensions/deadlines-18/README.md) · [原策略与棋谱](extensions/finite-strips/README.md)
-- **时限增长。** $e(h)/h\to10/19$。对整数 $j\ge0$，$e(12+76j)=4+40j$，$e(36+76j)=17+40j$。普通母函数 $E(z)=\sum_{h\ge1}e(h)z^h$ 为有理函数。最小最终周期和起始高度待定。综合稿还核验了高度 41、43、53、56、57、64 的六个精确值。[周期、生成函数与增长](extensions/pairing-growth/README.md)
+- **高度 12–22。** 高度 12、13 沿用[早期策略与区间表](extensions/deadlines-18/README.md)。高度 14 至 22 见[时限补篇](extensions/deadlines-22/deadline.pdf)和[逐项核验说明](extensions/deadlines-22/README.md)。其中 $C_{10}$ 与 $C_{11}$ 的双时限上界为 $(12,18)$ 和 $(20,22)$。它们给出 $d(21)\le38$ 及 $d(22)\le42$。
+- **时限增长。** $e(h)/h\to10/19$。对整数 $j\ge0$，$e(12+76j)=4+40j$，$e(36+76j)=17+40j$。普通母函数 $E(z)=\sum_{h\ge1}e(h)z^h$ 为有理函数。[后续补篇](extensions/pairing-supplement/README.md)给出开放四列块从 $h=99$ 起满足 $e(h+76)=e(h)+40$，并证明 $d(h)\ge h-10$。综合稿还核验了高度 41、43、53、56、57、64 的六个精确值。[周期、生成函数与增长](extensions/pairing-growth/README.md)
 - **对抗差距。** 对每个 $h\ge8$，$d(h)>e(h)$。高度 36 有 $e(36)=17$ 和 $d(36)\ge22$。若 $T_h$ 可守且 $h\ge2$，则 $d(h)\le2h-2$。普通 $T_{36}$ 的空盘可守性仍待确定。[扫行下界与放大](extensions/pairing-growth/README.md) · [尾局证明](extensions/deadlines-18/endgames/proof-zh.txt)
 - **竖斜联合扫描。** 综合稿重建并验证了带 263,424 个状态的扫描自动机，得到 $d(h)\ge\max\{0,\lceil(275h-2745)/443\rceil\}$，从而 $\liminf d(h)/h\ge275/443$、$\liminf(d(h)-e(h))/h\ge795/8417$。精细下界序列从高度 400 起每 443 行增加 275 轮。[模型与复验](extensions/scan-diagonal/README.md)
 
@@ -54,7 +72,7 @@ python -B extensions/earliest-asymptotics/count_h11.py
 python -B extensions/scan-diagonal/verify.py
 ```
 
-本次按锁定版本通过主证明全部 28 个构建阶段及扩展目录的 9 个 Lean 模块。从仓库根目录排版中文论文需要 XeLaTeX 和 ctex。连续编译两次可解析交叉引用。
+综合稿按锁定版本通过主证明全部 28 个构建阶段及扩展目录的 9 个 Lean 模块。从仓库根目录排版中文论文需要 XeLaTeX 和 ctex。连续编译两次可解析交叉引用。
 
 ```sh
 mkdir -p paper/build
@@ -70,6 +88,6 @@ xelatex -halt-on-error -output-directory=paper/build paper/complete-paper-zh.tex
 
 ## English summary
 
-The [27-row supplement](extensions/strip27/README.md) gives a blocking defense from the empty board on the ordinary strip of height 27. Its C++ readers replay the finite component strategies. Lean 4 checks the implication from those components to a defense on all integer columns.
+The [28-row supplement](extensions/strip28/README.md) establishes a blocking draw on ordinary strips of height at most 28. The [deadline update](extensions/deadlines-22/README.md) gives upper bounds through height 22 for the four-column auxiliary game. The [research notes](extensions/signals/README.md) include a sharp height-seven threshold under an endpoint-only restriction. The unrestricted plane game is not settled here. The C++ readers replay finite component strategies. Lean 4 checks the implication from those components to a defense on all integer columns.
 
 The paper develops a single hypergraph model for the earliest attainable pairing time, the number of pairable positions, and the worst-case guaranteed time. Verified results include the asymptotic lower bound $275/443$ for $d(h)/h$ in the limit inferior, the periodic seven-row defense, and the exact two-seam hitting time of 13. [Manuscript](paper/complete-paper-zh.pdf) · [LaTeX source](paper/complete-paper-zh.tex) · [Finite checks](extensions/manuscript-checks/README.md)

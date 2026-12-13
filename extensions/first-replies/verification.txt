@@ -1,0 +1,569 @@
+Checking arrows.py
+PASS five moves, reversed-order obstruction and the two open ends.
+PASS sample 12 6 counts [12, 12, 7, 7] total sites 72
+PASS sample 28 7 counts [28, 28, 22, 22] total sites 196
+PASS periodic witness, 32 distinct tips, 144 windows, two live threats after move nine.
+PASS geometry of the two attacking wings 2880 ordered local tests.
+PASS price certificate 55 states, 175 transitions, 15 local fork exclusions, both schedules match the paper and Lean.
+PASS five-cycle distinction 112 admissible states 170 legal attacks.
+PASS finite numerical examples.
+PASS seven-site stress test (1, 0) ordered 91904 repeated 188032
+PASS seven-site stress test (1, 1) ordered 195072 repeated 84864
+PASS first replies finite checks.
+Checking directions.py
+PASS charge and surplus cases, 671 of 729 six-letter words pass the local tests.
+PASS all choices of immediate and observed directions.
+PASS crossing geometry for both 72 by 6 orientations. Boundary = 18 gap = 6.
+PASS exact limiting coefficients 145/3 24 and ratio 147/881
+PASS rectangle and strip examples.
+PASS finite inequality: 147 mn <= 881 g + 47947 (m+n).
+Checking check.py
+PASS k=9, 32 directed pairs, 64 residues, 256 types of nine.
+PASS for the k x 155 obstruction at k=3,...,8.
+PASS lower-bound geometry: 100 windows, 196 sites, 2*100-196 = 4.
+PASS P 2 rules 9 colorings 6 valid 4 legal attacks
+Initial replies T [('a', 'b'), ('b', 'a'), ('z', 'ab'), ('u', 'abz'), ('v', 'abz'), ('w', 'uv')]
+PASS T 18 rules 729 colorings 312 valid 608 legal attacks
+Initial replies F [('a', 'b'), ('b', 'a'), ('z', 'ab'), ('u', 'abz'), ('v', 'ab'), ('w', 'abv')]
+PASS F 21 rules 729 colorings 334 valid 654 legal attacks
+PASS height 7 period 5 unused residue classes [(0, 6)]
+PASS 50 classes of true sevens; 5 have two witnesses.
+PASS height 7 20 mixed-play examples (illustrative only).
+PASS height 8 period 6 unused residue classes []
+PASS 84 classes of true sevens; 0 have two witnesses.
+PASS height 8 20 mixed-play examples (illustrative only).
+Checking probes.py
+PASS both alternatives were vacant for the colour swap at (2,2).
+PASS 8 rows, 76 trials, origin 0 bins [15, 38, 19, 0, 0] multi-directional sites 19
+PASS 8 rows, 76 trials, origin 1 bins [15, 38, 19, 0, 0] multi-directional sites 19
+PASS 8 rows, 76 trials, origin 2 bins [15, 38, 19, 0, 0] multi-directional sites 19
+PASS 8 rows, 76 trials, origin 3 bins [15, 38, 19, 0, 0] multi-directional sites 19
+PASS 8 rows, 76 trials, origin 4 bins [15, 38, 19, 0, 0] multi-directional sites 19
+PASS 8 rows, 76 trials, origin 5 bins [15, 38, 19, 0, 0] multi-directional sites 19
+PASS 7 rows, 200 trials, origin 0 bins [45, 102, 49, 0, 0] multi-directional sites 49
+PASS 7 rows, 200 trials, origin 1 bins [44, 104, 48, 0, 0] multi-directional sites 48
+PASS 7 rows, 200 trials, origin 2 bins [43, 106, 47, 0, 0] multi-directional sites 47
+PASS 7 rows, 200 trials, origin 3 bins [43, 106, 47, 0, 0] multi-directional sites 47
+PASS 7 rows, 200 trials, origin 4 bins [45, 102, 49, 0, 0] multi-directional sites 49
+PASS both alternative replies were available in both positions.
+PASS all leaders 8 rows 1140 tests, origin 0 incidences 92 immediate 48 multiple 29
+PASS all leaders 8 rows 1140 tests, origin 1 incidences 93 immediate 47 multiple 31
+PASS all leaders 8 rows 1140 tests, origin 2 incidences 93 immediate 47 multiple 30
+PASS all leaders 8 rows 1140 tests, origin 3 incidences 92 immediate 48 multiple 29
+PASS all leaders 8 rows 1140 tests, origin 4 incidences 93 immediate 47 multiple 31
+PASS all leaders 8 rows 1140 tests, origin 5 incidences 93 immediate 47 multiple 30
+PASS one play 8 rows, 264 turns in 72 blocks, {2: 11, 3: 18, 4: 27, 5: 16} initial prediction still free 0
+PASS all leaders 7 rows 4200 tests, origin 0 incidences 259 immediate 139 multiple 85
+PASS all leaders 7 rows 4200 tests, origin 1 incidences 261 immediate 133 multiple 86
+PASS all leaders 7 rows 4200 tests, origin 2 incidences 254 immediate 130 multiple 84
+PASS all leaders 7 rows 4200 tests, origin 3 incidences 258 immediate 138 multiple 86
+PASS all leaders 7 rows 4200 tests, origin 4 incidences 253 immediate 135 multiple 84
+PASS one play 7 rows, 307 turns in 72 blocks, {2: 11, 3: 5, 4: 14, 5: 38, 6: 4} initial prediction still free 0
+Checking eight.py
+Initial replies T [('a', 'b'), ('b', 'a'), ('z', 'ab'), ('u', 'abz'), ('v', 'abz'), ('w', 'uv')]
+PASS T 18 rules 729 colorings 312 valid 608 legal attacks
+Initial replies F [('a', 'b'), ('b', 'a'), ('z', 'ab'), ('u', 'abz'), ('v', 'ab'), ('w', 'abv')]
+PASS F 21 rules 729 colorings 334 valid 654 legal attacks
+PASS plane k=8. All 36 residues unique. Multiplicities: {2: 6, 1: 138}
+Windows through each protected segment [((0, 'ab'), 7), ((0, 'azu'), 6), ((0, 'bzv'), 6), ((0, 'uvw'), 6), ((1, 'ab'), 7), ((1, 'azu'), 6), ((1, 'bzv'), 6), ((1, 'uvw'), 6), ((2, 'ab'), 7), ((2, 'avw'), 6), ((2, 'azu'), 6), ((2, 'bzv'), 6), ((3, 'ab'), 7), ((3, 'avw'), 6), ((3, 'azu'), 6), ((3, 'bzv'), 6), ((4, 'ab'), 7), ((4, 'avw'), 6), ((4, 'azu'), 6), ((4, 'bzv'), 6), ((5, 'ab'), 7), ((5, 'avw'), 6), ((5, 'azu'), 6), ((5, 'bzv'), 6)]
+Carrier classes 0 [(5, 'ab', 0, 1), (2, 'bzv', 2, 2), (3, 'azu', 3, 2), (4, 'azu', 0, 2), (1, 'azu', 5, 2), (6, 'ab', 3, 1)]
+Carrier classes 1 [(4, 'avw', 1, 2), (5, 'bzv', 5, 2), (2, 'azu', 5, 2), (3, 'avw', 2, 2), (6, 'bzv', 4, 2), (1, 'bzv', 4, 2)]
+Carrier classes 2 [(5, 'azu', 0, 2), (3, 'ab', 3, 1), (2, 'ab', 2, 1), (2, 'uvw', 2, 2), (6, 'azu', 2, 2), (4, 'bzv', 0, 2)]
+Carrier classes 3 [(5, 'avw', 5, 2), (3, 'bzv', 3, 2), (6, 'avw', 3, 2), (4, 'ab', 0, 1), (1, 'ab', 5, 1), (1, 'uvw', 5, 2)]
+PASS true sevens outside these specific guards 18 of 144
+Checking mix.py
+PASS four crossing triples, planar geometry.
+PASS k = 2 fixed-pair coverage 1/8 six-site coverage 1/24
+PASS k = 3 fixed-pair coverage 1/4 six-site coverage 5/24
+PASS k = 4 fixed-pair coverage 3/8 six-site coverage 3/8
+PASS k = 5 fixed-pair coverage 1/2 six-site coverage 13/24
+PASS k = 6 fixed-pair coverage 5/8 six-site coverage 17/24
+PASS k = 7 fixed-pair coverage 3/4 six-site coverage 7/8
+PASS k = 8 fixed-pair coverage 7/8 six-site coverage 1
+PASS k = 9 fixed-pair coverage 1 six-site coverage 1
+Checking colours.py
+PASS 7 counts {'pair': 210, 'core': 26760, 'sixth': 330624, 'four': 56} min slacks {'pair': 0, 'core': 65, 'sixth': 0, 'four': 0}
+  demand 948 * N - 4572 base capacity 924 * N, extra 27 per cell in a colour-sensitive group
+  at N = 191 : 176496 > 176484 so at least one such group is needed.
+PASS 8 counts {'pair': 258, 'core': 39264, 'sixth': 517896, 'four': 80} min slacks {'pair': 0, 'core': 12, 'sixth': 0, 'four': 0}
+  demand 200 * N - 984 base capacity 186 * N, extra 3 per cell in a colour-sensitive group
+  at N = 71 : 13216 > 13206 so at least one such group is needed.
+PASS 9 counts {'pair': 306, 'core': 52292, 'sixth': 721856, 'four': 104} min slacks {'pair': 0, 'core': 9, 'sixth': 0, 'four': 2}
+  demand 243 * N - 1098 base capacity 222 * N, extra 3 per cell in a colour-sensitive group
+  at N = 53 : 11781 > 11766 so at least one such group is needed.
+PASS selected checks
+
+Lean (version 4.34.0-rc2, x86_64-w64-windows-gnu, commit 6a10ac8c22beadecabdbb0919c2b50214762f91d, Release)
+lean.exe Relay.lean
+'Relay.noPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 2.2 seconds
+lean.exe StripGeometry.lean
+Elapsed 4.1 seconds
+lean.exe Patterns.lean
+'Threats.staticTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 6.6 seconds
+lean.exe Criterion.lean
+'Threats.depthExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.exactCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.certificateIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 8.8 seconds
+lean.exe Seven.lean
+'Threats.planeIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.directCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 10.9 seconds
+lean.exe Critical.lean
+'Threats.Correlation.twoCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 13.1 seconds
+lean.exe Collision.lean
+'Threats.Correlation.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 15.5 seconds
+lean.exe Counting.lean
+'Threats.Correlation.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 17.8 seconds
+lean.exe Grid.lean
+'Threats.Correlation.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.planeRectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 22.1 seconds
+lean.exe FourPairs.lean
+'Threats.Correlation.fourPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 24.8 seconds
+lean.exe Locality.lean
+'Threats.Correlation.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.ownersDisjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.separatesAvoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 26.9 seconds
+lean.exe Crossing.lean
+'Threats.Correlation.hiddenSeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.requiresCrossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.noSingleLineProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.noLineCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 29.0 seconds
+lean.exe Project.lean
+'Threats.Correlation.saturate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 31.2 seconds
+lean.exe Cut.lean
+'Threats.Intervals.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.divide' depends on axioms: [propext, Quot.sound]
+Elapsed 33.6 seconds
+lean.exe Paving.lean
+'Threats.Intervals.periodic' depends on axioms: [propext]
+'Threats.Intervals.long' depends on axioms: [propext, Quot.sound]
+Elapsed 35.9 seconds
+lean.exe Intervals.lean
+'Threats.Intervals.intervalPacking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.ownedPacking' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 38.2 seconds
+lean.exe Pairs.lean
+'Threats.Intervals.pairingSuffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.pavingSuffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 40.6 seconds
+lean.exe Equivalence.lean
+'Threats.Intervals.separationIffPaving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.intervalIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 42.8 seconds
+lean.exe InfinitePairs.lean
+'Threats.Intervals.compactPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.countableEquivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 45.0 seconds
+lean.exe Rules.lean
+'Threats.Rules.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Rules.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 47.5 seconds
+lean.exe Six.lean
+'Threats.Rules.doubleReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Rules.sixReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 59.1 seconds
+lean.exe Gadget.lean
+'Threats.Rules.hookReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 66.4 seconds
+lean.exe Period.lean
+'Threats.Band.periodicClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.observable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.guarded' depends on axioms: [propext, Quot.sound]
+Elapsed 68.9 seconds
+lean.exe Layout.lean
+'Threats.Band.placement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.resolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 72.3 seconds
+lean.exe Coverage.lean
+'Threats.Band.sevenSafe' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 75.2 seconds
+lean.exe SharpSeven.lean
+'Threats.Band.realDefense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.noPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.sharpSeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 77.3 seconds
+lean.exe Fan.lean
+'Threats.Rules.fanReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 85.1 seconds
+lean.exe LayoutEight.lean
+'Threats.Eight.placement8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Eight.resolution8' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 88.7 seconds
+lean.exe SharpEight.lean
+'Threats.Eight.eightSafe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Eight.genuine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Eight.sharpEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Eight.noPairEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 92.5 seconds
+lean.exe Lattice.lean
+'Threats.Octet.planeClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.visiblePlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.guardedPlane' depends on axioms: [propext, Quot.sound]
+Elapsed 95.2 seconds
+lean.exe Mosaic.lean
+'Threats.Octet.placed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 98.4 seconds
+lean.exe PlaneEight.lean
+'Threats.Octet.validated' depends on axioms: [propext, Quot.sound]
+'Threats.Octet.playEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.planeEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 102.6 seconds
+lean.exe OctetRows.lean
+'Threats.Octet.access' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 105.3 seconds
+lean.exe OctetSharp.lean
+'Threats.Octet.stripLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.sharpPlaneEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 110.5 seconds
+lean.exe PortLift.lean
+'Threats.PortLift.liftDefense' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 112.7 seconds
+lean.exe Switch.lean
+'Threats.Switch.localStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Switch.localSafe' depends on axioms: [propext, Quot.sound]
+Elapsed 120.4 seconds
+lean.exe Switches.lean
+'Threats.Switch.supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Switch.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 122.7 seconds
+lean.exe Prepare.lean
+'Threats.Switch.prepareFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 125.7 seconds
+lean.exe Substitution.lean
+'Threats.Switch.initialLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Switch.expansionIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 127.8 seconds
+lean.exe Group.lean
+'Threats.Group.setMatching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Group.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 130.1 seconds
+lean.exe Star.lean
+'Threats.Star.goodBook' depends on axioms: [propext, Quot.sound]
+'Threats.Star.unique' depends on axioms: [propext, Quot.sound]
+Elapsed 133.4 seconds
+lean.exe StarPlay.lean
+'Threats.Star.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Star.play' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 136.1 seconds
+lean.exe Forced.lean
+'Threats.Force.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 138.5 seconds
+lean.exe StarTrap.lean
+'Threats.Star.trap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 141.0 seconds
+lean.exe MinimalStar.lean
+'Threats.Star.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 145.5 seconds
+lean.exe OneBlack.lean
+'Threats.Lone.exactRule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Lone.localImpliesPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Lone.unaryIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 147.6 seconds
+lean.exe Pressure.lean
+'Threats.Lone.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Lone.pressure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Lone.doubled' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 150.0 seconds
+lean.exe ArrowGrid.lean
+'Threats.Arrow.lowerOfConflict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Arrow.midpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 156.8 seconds
+lean.exe ArrowEnds.lean
+'Threats.Arrow.extreme' depends on axioms: [propext, Quot.sound]
+'Threats.Arrow.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 159.3 seconds
+lean.exe ArrowOrder.lean
+'Threats.Arrow.schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Arrow.commonTip' depends on axioms: [propext, Quot.sound]
+Elapsed 161.3 seconds
+lean.exe ArrowGame.lean
+'Threats.Arrow.march' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Arrow.distinctAttack' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 163.4 seconds
+lean.exe ArrowFork.lean
+'Threats.Arrow.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Arrow.attackLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 165.5 seconds
+lean.exe ArrowSeven.lean
+'Threats.Arrow.exposed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Arrow.forceSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 167.7 seconds
+lean.exe SixGrid.lean
+'Threats.Short.hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 172.2 seconds
+lean.exe LiveSix.lean
+'Threats.Short.genuine' depends on axioms: [propext, Quot.sound]
+'Threats.Short.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 175.3 seconds
+lean.exe FiveMoves.lean
+'Threats.Short.forceFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Short.arbitrary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Short.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 177.4 seconds
+lean.exe Stretch.lean
+'Threats.Stretch.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Stretch.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Stretch.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 179.5 seconds
+lean.exe Program.lean
+'Threats.Program.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Program.collapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 181.6 seconds
+lean.exe Corridor.lean
+'Threats.Program.sortBoard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Program.fromCorridors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 183.8 seconds
+lean.exe FirstTable.lean
+'Threats.Program.segmentLegal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Program.byPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Program.segmentIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 186.1 seconds
+lean.exe Commitments.lean
+'Threats.Arrow.turnAtTip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Arrow.turnsBack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Arrow.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 188.3 seconds
+lean.exe Ray.lean
+'Threats.Density.openSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 191.8 seconds
+lean.exe Axial.lean
+'Threats.Density.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.twoSlots' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 194.0 seconds
+lean.exe Isolated.lean
+'Threats.Density.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 196.4 seconds
+lean.exe Perp.lean
+'Threats.Density.noIncoming' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 199.0 seconds
+lean.exe Tight.lean
+'Threats.Density.freeNeighbour' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 201.1 seconds
+lean.exe Contact.lean
+'Threats.Density.oneDirection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.dest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 203.5 seconds
+lean.exe Parallel.lean
+'Threats.Density.offLoaded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.remove' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 205.6 seconds
+lean.exe Restricted.lean
+'Threats.Density.loaded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.freshSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.forcedSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 208.2 seconds
+lean.exe Gaps.lean
+'Threats.Density.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.sumRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 211.1 seconds
+lean.exe Traces.lean
+'Threats.Density.clearGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.checkFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 214.0 seconds
+lean.exe GapPrice.lean
+'Threats.Density.verified' does not depend on any axioms
+'Threats.Density.priceOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 216.8 seconds
+lean.exe Telescope.lean
+'Threats.Density.valueLim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.localCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 219.3 seconds
+lean.exe Label.lean
+'Threats.Density.paidTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.paidMissing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 221.7 seconds
+lean.exe Corners.lean
+'Threats.Density.invoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 224.2 seconds
+lean.exe Combine.lean
+'Threats.Density.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.divergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 226.9 seconds
+lean.exe BoxSum.lean
+'Threats.Density.rising' depends on axioms: [propext, Quot.sound]
+'Threats.Density.falling' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 229.5 seconds
+lean.exe Flex.lean
+'Threats.Density.withIncoming' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.twoSeventeenths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.strictSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 231.8 seconds
+lean.exe AnyTable.lean
+'Threats.Density.lineLoad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.tipCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.weakOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 234.3 seconds
+lean.exe Ninth.lean
+'Threats.Density.lineNinth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.segmentNinth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 236.6 seconds
+lean.exe Bifurcate.lean
+'Threats.Density.orderedFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.priority' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 238.8 seconds
+lean.exe LockFork.lean
+'Threats.Density.clashFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 241.0 seconds
+lean.exe Oblique.lean
+'Threats.Density.forcedTip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 244.6 seconds
+lean.exe NoTight.lean
+'Threats.Density.forkBarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.noTight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 246.6 seconds
+lean.exe Slack.lean
+'Threats.Density.balanceLim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.extraLim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.extraZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 249.4 seconds
+lean.exe Four35.lean
+'Threats.Density.costly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.fourThirtyFifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 252.0 seconds
+lean.exe Race.lean
+'Threats.Speed.upper5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Speed.upper6' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 254.2 seconds
+lean.exe Running.lean
+'Threats.Speed.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 256.5 seconds
+lean.exe SevenRace.lean
+'Threats.Speed.stripLone' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 259.3 seconds
+lean.exe PinEnd.lean
+'Threats.Speed.avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 261.5 seconds
+lean.exe East.lean
+'Threats.Speed.planeFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Speed.stripFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Speed.stripSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 264.0 seconds
+lean.exe WindowTransfer.lean
+'Threats.Speed.freshFive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 266.3 seconds
+lean.exe RepeatFive.lean
+'Threats.Speed.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 268.4 seconds
+lean.exe Player.lean
+'Threats.Test.cannot' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 270.7 seconds
+lean.exe Straight.lean
+'Threats.Test.twoHits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.changed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 273.6 seconds
+lean.exe CountSix.lean
+'Threats.Test.per' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 279.7 seconds
+lean.exe Observed.lean
+'Threats.Test.twoEvery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 282.5 seconds
+lean.exe ClearBox.lean
+'Threats.Test.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.emptyRectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 284.9 seconds
+lean.exe Seats.lean
+'Threats.Test.twoBends' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 287.2 seconds
+lean.exe SmallFrame.lean
+'Threats.Test.fourteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 289.8 seconds
+lean.exe Lead.lean
+'Threats.Test.lead' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 292.9 seconds
+lean.exe SixCharge.lean
+'Threats.Test.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 296.0 seconds
+lean.exe FirstCapacity.lean
+'Threats.Test.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.genuine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 298.3 seconds
+lean.exe Widen.lean
+'Threats.Test.enough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 308.3 seconds
+lean.exe Sixth.lean
+'Threats.Test.allowance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.sixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.planeSixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 310.9 seconds
+lean.exe Paint.lean
+'Threats.Density.Strict.localFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.paint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 313.9 seconds
+lean.exe Series.lean
+'Threats.Density.Strict.byShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.regroup' depends on axioms: [propext, Quot.sound]
+Elapsed 316.6 seconds
+lean.exe Axes72.lean
+'Threats.Density.Strict.noPrimary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.sideCounts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 319.3 seconds
+lean.exe Wings72.lean
+'Threats.Density.Strict.positiveDiag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.negativeDiag' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 321.9 seconds
+lean.exe Cross72.lean
+'Threats.Density.Strict.armCap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.crossCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 324.7 seconds
+lean.exe Ends72.lean
+'Threats.Density.Strict.transversalBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.endsLe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 327.9 seconds
+lean.exe Averages.lean
+'Threats.Density.Strict.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.compose' depends on axioms: [propext, Quot.sound]
+Elapsed 330.5 seconds
+lean.exe Bundle.lean
+'Threats.Density.Strict.spanSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.quick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.sideSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 333.0 seconds
+lean.exe Global72.lean
+'Threats.Density.Strict.oneAxis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 335.8 seconds
+lean.exe ManyDirections.lean
+'Threats.Density.Strict.combined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Density.Strict.manyDirections' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 338.1 seconds
+lean.exe Forecast.lean
+'Threats.Test.Forecast.choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.Forecast.execute' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 341.4 seconds
+lean.exe OnePlay.lean
+'Threats.Test.Forecast.space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.Forecast.repeated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Test.Forecast.inOnePlay' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 343.6 seconds
+lean.exe Colours.lean
+'Threats.Colours.swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Colours.totals' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 346.0 seconds
+lean.exe ColourCost.lean
+'Threats.Colours.crossLength' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Colours.countWindow' depends on axioms: [propext, Quot.sound]
+'Threats.Colours.allGroups' depends on axioms: [propext, Quot.sound]
+Elapsed 349.2 seconds
+PASS 119 modules, including countableEquivalence, sharpSeven, sharpEight, sharpPlaneEight, expansionIff, Star.play, Star.trap, Star.critical, unaryIff, doubled, forceSix, forceFive, segmentIff, Arrow.fill, twoSeventeenths, lineNinth, segmentNinth, fourThirtyFifths, withIncoming, planeFive, stripFive, stripSix, freshFive, many, Test.twoHits, changed, Test.plane, emptyRectangle, fourteen, lead, total, genuine, sixth, half, planeSixth, transversalBound, manyDirections, Forecast.execute, Forecast.repeated, Forecast.inOnePlay, Colours.swap, Colours.crossLength and Colours.allGroups.

@@ -1,0 +1,255 @@
+Checking check.py
+PASS k=9, 32 directed pairs, 64 residues, 256 types of nine.
+PASS for the k x 155 obstruction at k=3,...,8.
+PASS lower-bound geometry: 100 windows, 196 sites, 2*100-196 = 4.
+PASS P 2 rules 9 colorings 6 valid 4 legal attacks
+Initial replies T [('a', 'b'), ('b', 'a'), ('z', 'ab'), ('u', 'abz'), ('v', 'abz'), ('w', 'uv')]
+PASS T 18 rules 729 colorings 312 valid 608 legal attacks
+Initial replies F [('a', 'b'), ('b', 'a'), ('z', 'ab'), ('u', 'abz'), ('v', 'ab'), ('w', 'abv')]
+PASS F 21 rules 729 colorings 334 valid 654 legal attacks
+PASS height 7 period 5 unused residue classes [(0, 6)]
+PASS 50 classes of true sevens; 5 have two witnesses.
+PASS height 7 20 mixed-play examples (illustrative only).
+PASS height 8 period 6 unused residue classes []
+PASS 84 classes of true sevens; 0 have two witnesses.
+PASS height 8 20 mixed-play examples (illustrative only).
+Checking eight.py
+Initial replies T [('a', 'b'), ('b', 'a'), ('z', 'ab'), ('u', 'abz'), ('v', 'abz'), ('w', 'uv')]
+PASS T 18 rules 729 colorings 312 valid 608 legal attacks
+Initial replies F [('a', 'b'), ('b', 'a'), ('z', 'ab'), ('u', 'abz'), ('v', 'ab'), ('w', 'abv')]
+PASS F 21 rules 729 colorings 334 valid 654 legal attacks
+PASS plane k=8. All 36 residues unique. Multiplicities: {2: 6, 1: 138}
+Windows through each protected segment [((0, 'ab'), 7), ((0, 'azu'), 6), ((0, 'bzv'), 6), ((0, 'uvw'), 6), ((1, 'ab'), 7), ((1, 'azu'), 6), ((1, 'bzv'), 6), ((1, 'uvw'), 6), ((2, 'ab'), 7), ((2, 'avw'), 6), ((2, 'azu'), 6), ((2, 'bzv'), 6), ((3, 'ab'), 7), ((3, 'avw'), 6), ((3, 'azu'), 6), ((3, 'bzv'), 6), ((4, 'ab'), 7), ((4, 'avw'), 6), ((4, 'azu'), 6), ((4, 'bzv'), 6), ((5, 'ab'), 7), ((5, 'avw'), 6), ((5, 'azu'), 6), ((5, 'bzv'), 6)]
+Carrier classes 0 [(5, 'ab', 0, 1), (2, 'bzv', 2, 2), (3, 'azu', 3, 2), (4, 'azu', 0, 2), (1, 'azu', 5, 2), (6, 'ab', 3, 1)]
+Carrier classes 1 [(4, 'avw', 1, 2), (5, 'bzv', 5, 2), (2, 'azu', 5, 2), (3, 'avw', 2, 2), (6, 'bzv', 4, 2), (1, 'bzv', 4, 2)]
+Carrier classes 2 [(5, 'azu', 0, 2), (3, 'ab', 3, 1), (2, 'ab', 2, 1), (2, 'uvw', 2, 2), (6, 'azu', 2, 2), (4, 'bzv', 0, 2)]
+Carrier classes 3 [(5, 'avw', 5, 2), (3, 'bzv', 3, 2), (6, 'avw', 3, 2), (4, 'ab', 0, 1), (1, 'ab', 5, 1), (1, 'uvw', 5, 2)]
+PASS true sevens outside these specific guards 18 of 144
+Checking weights.py
+PASS 7 counts {'pair': 210, 'core': 26760} min slacks {'pair': 4, 'core': 0}
+  demand 120 * N - 570 capacity 119 * N
+  at N = 571 : 67950 > 67949
+PASS 10 counts {'pair': 354, 'core': 65648, 'sixth': 936448, 'four': 128} min slacks {'pair': 0, 'core': 0, 'sixth': 0, 'four': 80}
+  demand 732 * N - 3456 capacity 730 * N
+  at N = 1729 : 1262172 > 1262170
+Checking links.py
+PASS one seven-site part: 26 windows and all seven opening replies.
+PASS F: valid 304 legal moves 577 port completions 68
+Carrier classes 0 [(5, 'ab', 0, 1), (2, 'bzv', 2, 2), (3, 'azu', 3, 2), (4, 'azu', 0, 2), (1, 'azu', 5, 2), (6, 'ab', 3, 1)]
+Carrier classes 1 [(4, 'avw', 1, 2), (5, 'bzv', 5, 2), (2, 'azu', 5, 2), (3, 'avw', 2, 2), (6, 'bzv', 4, 2), (1, 'bzv', 4, 2)]
+Carrier classes 2 [(5, 'azu', 0, 2), (3, 'ab', 3, 1), (2, 'ab', 2, 1), (2, 'uvw', 2, 2), (6, 'azu', 2, 2), (4, 'bzv', 0, 2)]
+Carrier classes 3 [(5, 'avw', 5, 2), (3, 'bzv', 3, 2), (6, 'avw', 3, 2), (4, 'ab', 0, 1), (1, 'ab', 5, 1), (1, 'uvw', 5, 2)]
+PASS true sevens outside these specific guards 18 of 144
+PASS matching of translated ports for [(1, 3, 0), (4, 2, 0)]
+ATTACK (0, 0, 3) segments Fav Fu Fuw Faw max steps on surviving branches 8
+ATTACK (0, 2, 1) segments Faw Taw Fa Fvw max steps on surviving branches 7
+ATTACK (0, 4, 0) segments Tau Fuv Fv Taz max steps on surviving branches 8
+ATTACK (0, 5, 3) segments Tuw Fz Fa Tv Tvw max steps on surviving branches 7
+ATTACK (1, 0, 1) segments Fbz Tu Fbv Fbu max steps on surviving branches 7
+ATTACK (1, 1, 2) segments Fw Fv Tb Faz Fzu max steps on surviving branches 7
+ATTACK (1, 2, 2) segments Fbz Fv Fb Tv Fbv max steps on surviving branches 7
+ATTACK (2, 0, 1) segments Taz Fu Fz Fu Tau max steps on surviving branches 7
+ATTACK (3, 0, 2) segments Tvw Fz Fa Tu Tuw max steps on surviving branches 7
+ATTACK (3, 1, 0) segments Tbv Fzw Fv Tbz max steps on surviving branches 8
+ATTACK (3, 3, 1) segments Fa Tbw Faw Fvw max steps on surviving branches 7
+ATTACK (3, 5, 2) segments Faz Fw Fuw Fau max steps on surviving branches 8
+ATTACK (4, 3, 3) segments Fbz Fv Fb Tu Fbv max steps on surviving branches 7
+ATTACK (4, 4, 3) segments Fw Fz Ta Fav Fvw max steps on surviving branches 7
+ATTACK (4, 5, 1) segments Fbz Tv Fbv Fbu max steps on surviving branches 7
+ATTACK (5, 5, 1) segments Tbv Fw Fz Fw Tbz max steps on surviving branches 7
+PASS preserving ALL local goals: added 2 together, other 16 impossible even separately.
+Conditional optimum for this specific placement: 128/144 = 8/9.
+Checking star.py
+PASS eight openings {'a': ('b', 'gd', 'ce', 'fh'), 'b': ('g', 'ac', 'df', 'eh'), 'c': ('b', 'ad', 'ge', 'fh'), 'd': ('b', 'ag', 'ce', 'fh'), 'e': ('b', 'ad', 'cg', 'fh'), 'f': ('b', 'ad', 'ce', 'gh'), 'g': ('b', 'ad', 'ce', 'fh'), 'h': ('b', 'ad', 'ce', 'fg')}
+minimum lengths in direction (1, 0) [3, 6, 6, 5, 5, 4, 4, 3]
+minimum lengths in direction (0, 1) [3, 7, 5, 4, 4, 3, 6, 5]
+minimum lengths in direction (1, 1) [2, 3, 8, 9, 6, 7, 4, 5]
+minimum lengths in direction (1, -1) [5, 5, 4, 7, 6, 4, 3, 3]
+PASS 30 of 32. Missing sevens [(2, 1, 0), (2, 1, 1)]
+PASS: every missed intersection is locally forcible under the seven obligations.
+PASS 5505 local covers, including unextendible boundary choices.
+PASS explicit black forks for all four exceptions.
+PASS 32 slab words x 174 matchings, at most 18 unmarked per tile.
+Sharp bound for independent groups of this shape: (12+18)/32 = 15/16.
+Checking fork.py
+PASS critical family False 16 forced replies, 2 genuine sevens. All 18 deletions paired.
+PASS critical family True 16 forced replies, 2 genuine sevens. All 18 deletions paired.
+PASS disjoint forbidden pairs of classes [(2, 1, 0), (3, 2, 0)] [(2, 1, 1), (3, 2, 1)]
+PASS selected checks
+
+Lean (version 4.34.0-rc2, x86_64-w64-windows-gnu, commit 6a10ac8c22beadecabdbb0919c2b50214762f91d, Release)
+lean.exe Relay.lean
+'Relay.noPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 2.5 seconds
+lean.exe StripGeometry.lean
+Elapsed 4.7 seconds
+lean.exe Patterns.lean
+'Threats.staticTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 7.5 seconds
+lean.exe Criterion.lean
+'Threats.depthExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.exactCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.certificateIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 10.0 seconds
+lean.exe Seven.lean
+'Threats.planeIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.directCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 12.3 seconds
+lean.exe Critical.lean
+'Threats.Correlation.twoCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 15.0 seconds
+lean.exe Collision.lean
+'Threats.Correlation.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 17.6 seconds
+lean.exe Counting.lean
+'Threats.Correlation.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 20.2 seconds
+lean.exe Grid.lean
+'Threats.Correlation.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.planeRectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 25.4 seconds
+lean.exe FourPairs.lean
+'Threats.Correlation.fourPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 28.4 seconds
+lean.exe Locality.lean
+'Threats.Correlation.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.ownersDisjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.separatesAvoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 30.8 seconds
+lean.exe Crossing.lean
+'Threats.Correlation.hiddenSeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.requiresCrossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.noSingleLineProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.noLineCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 33.2 seconds
+lean.exe Project.lean
+'Threats.Correlation.saturate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Correlation.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 35.6 seconds
+lean.exe Cut.lean
+'Threats.Intervals.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.divide' depends on axioms: [propext, Quot.sound]
+Elapsed 38.2 seconds
+lean.exe Paving.lean
+'Threats.Intervals.periodic' depends on axioms: [propext]
+'Threats.Intervals.long' depends on axioms: [propext, Quot.sound]
+Elapsed 41.0 seconds
+lean.exe Intervals.lean
+'Threats.Intervals.intervalPacking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.ownedPacking' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 43.5 seconds
+lean.exe Pairs.lean
+'Threats.Intervals.pairingSuffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.pavingSuffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 46.1 seconds
+lean.exe Equivalence.lean
+'Threats.Intervals.separationIffPaving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.intervalIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 48.6 seconds
+lean.exe InfinitePairs.lean
+'Threats.Intervals.compactPairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Intervals.countableEquivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 51.3 seconds
+lean.exe Rules.lean
+'Threats.Rules.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Rules.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 54.2 seconds
+lean.exe Six.lean
+'Threats.Rules.doubleReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Rules.sixReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 68.2 seconds
+lean.exe Gadget.lean
+'Threats.Rules.hookReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 76.7 seconds
+lean.exe Period.lean
+'Threats.Band.periodicClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.observable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.guarded' depends on axioms: [propext, Quot.sound]
+Elapsed 79.5 seconds
+lean.exe Layout.lean
+'Threats.Band.placement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.resolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 83.4 seconds
+lean.exe Coverage.lean
+'Threats.Band.sevenSafe' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 86.8 seconds
+lean.exe SharpSeven.lean
+'Threats.Band.realDefense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.noPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Band.sharpSeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 89.3 seconds
+lean.exe Fan.lean
+'Threats.Rules.fanReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 98.4 seconds
+lean.exe LayoutEight.lean
+'Threats.Eight.placement8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Eight.resolution8' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 102.7 seconds
+lean.exe SharpEight.lean
+'Threats.Eight.eightSafe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Eight.genuine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Eight.sharpEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Eight.noPairEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 107.1 seconds
+lean.exe Lattice.lean
+'Threats.Octet.planeClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.visiblePlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.guardedPlane' depends on axioms: [propext, Quot.sound]
+Elapsed 110.2 seconds
+lean.exe Mosaic.lean
+'Threats.Octet.placed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 113.9 seconds
+lean.exe PlaneEight.lean
+'Threats.Octet.validated' depends on axioms: [propext, Quot.sound]
+'Threats.Octet.playEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.planeEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 118.9 seconds
+lean.exe OctetRows.lean
+'Threats.Octet.access' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 122.0 seconds
+lean.exe OctetSharp.lean
+'Threats.Octet.stripLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Octet.sharpPlaneEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 128.4 seconds
+lean.exe PortLift.lean
+'Threats.PortLift.liftDefense' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 131.1 seconds
+lean.exe Switch.lean
+'Threats.Switch.localStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Switch.localSafe' depends on axioms: [propext, Quot.sound]
+Elapsed 140.6 seconds
+lean.exe Switches.lean
+'Threats.Switch.supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Switch.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 143.3 seconds
+lean.exe Prepare.lean
+'Threats.Switch.prepareFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 145.8 seconds
+lean.exe Substitution.lean
+'Threats.Switch.initialLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Switch.expansionIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 148.3 seconds
+lean.exe Group.lean
+'Threats.Group.setMatching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Group.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 150.9 seconds
+lean.exe Star.lean
+'Threats.Star.goodBook' depends on axioms: [propext, Quot.sound]
+'Threats.Star.unique' depends on axioms: [propext, Quot.sound]
+Elapsed 154.9 seconds
+lean.exe StarPlay.lean
+'Threats.Star.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Threats.Star.play' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 158.0 seconds
+lean.exe Forced.lean
+'Threats.Force.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 160.7 seconds
+lean.exe StarTrap.lean
+'Threats.Star.trap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 163.7 seconds
+lean.exe MinimalStar.lean
+'Threats.Star.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 169.0 seconds
+PASS 45 modules, including countableEquivalence, sharpSeven, sharpEight, sharpPlaneEight, expansionIff, Star.play, Star.trap and Star.critical.

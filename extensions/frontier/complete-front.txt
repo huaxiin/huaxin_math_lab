@@ -1,0 +1,21 @@
+PASS 4 to 5 from XX.O/XXOX/XXOO/XOOO or XX.O/XXOX/XX.O/XOXO/OOOO
+PASS 5 to 6 from XXOX/XXOX/.XOX/XXOX/XOOO or XXOX/XXOX/.XOX/XXOX/XO.O/OXOO/OOOO
+PASS 6 to 7 from XXXO/X.O./XXOO or XXXO/X.O./XXXO/OOOO
+PASS 7 to 8 from XO.X/XXOX/XOOX/XOOO or XO.X/XXOX/X.OX/XXOO/OOOO
+PASS 2481 fixed, 23434 one-site, 11717 up to reflection
+Fixed 4 [578, 1106, 797] 1039 queries, 155342 expanded nodes, 1396999 positions
+Live 4 [3425, 5574, 2718] 8281 queries, 160445 expanded nodes, 1442193 positions
+Fixed 5 [578, 1106, 797] 9998 queries, 164021 expanded nodes, 1476673 positions
+Live 5 [3407, 5588, 2722] 22903 queries, 195001 expanded nodes, 1773425 positions
+Changes 4 5 Counter({(1, 0): 18, (0, -1): 4})
+Fixed 6 [578, 1106, 797] 25107 queries, 217715 expanded nodes, 1977924 positions
+Live 6 [3406, 5589, 2722] 42853 queries, 394504 expanded nodes, 3744947 positions
+Changes 5 6 Counter({(1, 0): 1})
+Fixed 7 [578, 1106, 797] 45463 queries, 622827 expanded nodes, 5673913 positions
+Live 7 [3406, 5589, 2722] 67289 queries, 2941037 expanded nodes, 27102775 positions
+Changes 6 7 Counter()
+Frozen 8 [578, 1106, 797] 67398 queries, 3948182 expanded nodes, 36184747 positions
+change 8 (6553, 6589) 1 0 67454 queries, 7918500 expanded nodes, 74566811 positions
+One 8 [3405, 5590, 2722] 373 68436 queries, 14875448 expanded nodes, 138663314 positions
+Frozen 9 [578, 1106, 797] 56 68553 queries, 39031667 expanded nodes, 357616375 positions
+PASS 68553 queries, 39031667 expanded nodes, 357616375 positions seconds 623.68

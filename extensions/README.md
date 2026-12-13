@@ -4,7 +4,15 @@ The ordinary four-column boards of heights 12–16 and their Lean and computatio
 
 The December 10 supplements give [updated finite deadlines, endgames and reproducible strategy trees](deadlines-18/README.md), and [asymptotic results for earliest and guaranteed pairing times](pairing-growth/README.md). The [seam supplement](seams/README.md) covers shared pairs at a horizontal cut and four-row bridges in the restricted game. The archived manuscript and its original height 12–16 certificates are cited above.
 
-## A defense from the empty board on the ordinary 27-row strip
+## Current results and working notes
+
+- [Ordinary strips through height 28](strip28/README.md) and [the one-row gluing criterion](one-row/README.md). The general 29-row problem remains open in this work.
+- [Four-column pairing deadlines through height 22](deadlines-22/README.md). Keep [the C10 parts](cap10/README.md) in their original directory.
+- [Interval games, endpoint gluing and local response rules](signals/README.md). The upper bound of seven rows applies only to the specified endpoint model.
+- [Single-line and two-line rules](two-lines/README.md), [predetermined replies](first-replies/README.md) and [the two-choice obstruction](twochoices-13/README.md).
+- [Minimal frames and counting](frames/README.md) and [finite boundary experiments](frontier/README.md).
+
+## Earlier 27-row defense
 
 [Proof with diagrams (Chinese)](strip27/strip27.pdf) · [Replay instructions](strip27/README.md) · [Opening table](strip27/openings.csv) · [Lean theorem](strip27/Witness.lean)
 

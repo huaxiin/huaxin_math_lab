@@ -1,0 +1,102 @@
+PASS 0 0 tested 16 grades [((0, 0), 4), ((0, 1), 2), ((0, 3), 2), ((1, 0), 2), ((1, 1), 1), ((1, 3), 1), ((3, 0), 2), ((3, 1), 1), ((3, 3), 1)]
+PASS 1 1 tested 81 grades [((0, 0), 36), ((0, 1), 6), ((0, 2), 6), ((0, 3), 6), ((1, 0), 6), ((1, 1), 1), ((1, 2), 1), ((1, 3), 1), ((2, 0), 6), ((2, 1), 1), ((2, 2), 1), ((2, 3), 1), ((3, 0), 6), ((3, 1), 1), ((3, 2), 1), ((3, 3), 1)]
+PASS 2 2 tested 1296 grades [((0, 0), 576), ((0, 1), 144), ((0, 2), 48), ((0, 3), 96), ((1, 0), 144), ((1, 1), 36), ((1, 2), 12), ((1, 3), 24), ((2, 0), 48), ((2, 1), 12), ((2, 2), 4), ((2, 3), 8), ((3, 0), 96), ((3, 1), 24), ((3, 2), 8), ((3, 3), 16)]
+PASS 3 3 tested 160000 grades [((0, 0), 90000), ((0, 1), 11100), ((0, 2), 13200), ((0, 3), 5700), ((1, 0), 11100), ((1, 1), 1369), ((1, 2), 1628), ((1, 3), 703), ((2, 0), 13200), ((2, 1), 1628), ((2, 2), 1936), ((2, 3), 836), ((3, 0), 5700), ((3, 1), 703), ((3, 2), 836), ((3, 3), 361)]
+PASS 4 4 tested 9025 grades [((0, 0), 868), ((0, 1), 589), ((0, 2), 589), ((0, 3), 899), ((1, 0), 448), ((1, 1), 304), ((1, 2), 304), ((1, 3), 464), ((2, 0), 336), ((2, 1), 228), ((2, 2), 228), ((2, 3), 348), ((3, 0), 1008), ((3, 1), 684), ((3, 2), 684), ((3, 3), 1044)]
+PASS 5 5 tested 1296 grades [((0, 0), 99), ((0, 1), 110), ((0, 2), 88), ((0, 3), 99), ((1, 0), 63), ((1, 1), 70), ((1, 2), 56), ((1, 3), 63), ((2, 0), 81), ((2, 1), 90), ((2, 2), 72), ((2, 3), 81), ((3, 0), 81), ((3, 1), 90), ((3, 2), 72), ((3, 3), 81)]
+PASS: empty target families, empty targets, both compositions.
+PASS 12 internal goals plus 4 marked rows CacheInfo(hits=9334, misses=6377, maxsize=450000, currsize=6377)
+row 0 strong fails, three-cell weak grades [1, 2, 1, 1] CacheInfo(hits=13101, misses=8033, maxsize=450000, currsize=8033)
+row 1 strong fails, three-cell weak grades [1, 2, 2, 1] CacheInfo(hits=16812, misses=10163, maxsize=450000, currsize=10163)
+row 2 strong fails, three-cell weak grades [1, 2, 2, 1] CacheInfo(hits=19371, misses=11790, maxsize=450000, currsize=11790)
+row 3 strong fails, three-cell weak grades [1, 2, 1, 1] CacheInfo(hits=22860, misses=13579, maxsize=450000, currsize=13579)
+PASS forcing preparation (1, 0, 2) states 28 distinct safe terminal positions 20
+PASS forcing preparation (1, 6, 13, 2, 3) states 16 distinct safe terminal positions 9
+PASS forcing preparation (4, 8, 5, 6) states 9 distinct safe terminal positions 5
+PASS forcing preparation (8, 4, 9, 10) states 9 distinct safe terminal positions 5
+PASS forcing preparation (13, 12, 14) states 28 distinct safe terminal positions 20
+PASS: local hypotheses and integer geometry
+explicit union of paired families [1, 4, 12, 40, 120, 384, 1168, 3680, 11296]
+k 1 single row [1, 4, 12, 40, 120] Hankel determinant mod 1000003 44710
+four rows, numerator [1, 164, -8576, -236544, 5787392, 6790144, 3419570176, -9060745216, -855742873600, -3092527448064, -8973797294080, 494556894199808, -177571127885824, -2744381022928896, 4503599627370496]
+four rows, denominator [1, -92, -5760, 585728, 3440384, -940155904, 6963494912, 505920094208, -6206399709184, -83976156872704, 1235359832735744, 3314804219445248, -71346759770570752, 84935074222440448, 707065141497167872, -1152921504606846976]
+k 15 single row [1, 256, 7936, 1110016, 34410496] Hankel determinant mod 1000003 525663
+four rows, numerator [1, 4277088000, -73400567037296640, -1016332388700728485478400, 17675329533827115366192513024000, -44090480540357047804025779267829760000, 708236443142687172269701619221908160512000000, 92921474717115514182954751474504144131194880000000, -13779598861167385508849896084146631929033356476416000000000, 9705681899731658298804433924035335363305939946585456640000000000, -8826273018644090322328976009425315842218856558963147669504000000000000, 9329945416965943601004620176798943257497429789009826536436531200000000000000, 419076300090729823171432349387309065951731861345166768824888852480000000000000000, 103916409358251043820692901371965928816628971967375736290105050005504000000000000000000, 136793127590226926190683721789757991520482926144466358406821288345600000000000000000000]
+four rows, denominator [1, -17879296, -576067933962240, 10620701014127322071040, 86279602389064876776908390400, -1734772363945487779270230502539264000, -880055810082165697820203615058437079040000, 47218125520308191828890579397950407891222528000000, -25369164993924893850509969927695051857680903700480000000, -371653539879571075768819690595290540900802197532442624000000000, 333383078101035101164032275179464464491865255646161597890560000000000, 282449955819422912362478155744172080137812357721879423309840384000000000000, -278822098252813185541441048731479647490226545814155376300513243955200000000000000, 1019020685509590105097156469852357752253406066061230809741269055569920000000000000000, 12219019371340958093161701715164538151004351150082233657934778691974332416000000000000000000, -587522009317579937207592444966573161335119481916866380729512096760937945497600000000000000000000]
+516 distinct white decision nodes
+port-white.dat 30960 bytes
+[1, 1558, 1767, 1891, 3075] 3278 distinct black decision nodes
+port-black.dat 177027 bytes
+Lean (version 4.34.0-rc2, x86_64-w64-windows-gnu, commit 6a10ac8c22beadecabdbb0919c2b50214762f91d, Release)
+lean.exe StripGeometry.lean
+'StripGeometry.joined_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 3.9 seconds
+lean.exe SeamModel.lean
+Elapsed 28.9 seconds
+leanc.exe SeamModel.dll
+Elapsed 32.5 seconds
+lean.exe SeamProof.lean
+'Seam.short_window' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ short_window._native.native_decide.ax_1_1]
+'Seam.deny_seven' depends on axioms: [propext, Classical.choice, Quot.sound, deny_seven._native.native_decide.ax_1_1]
+'Seam.hours' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 36.1 seconds
+lean.exe PortModel.lean
+Elapsed 41.1 seconds
+leanc.exe PortModel.dll
+Elapsed 43.2 seconds
+lean.exe PortProof.lean
+'Twelve.exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ lower5._native.native_decide.ax_1_1,
+ upper6._native.native_decide.ax_1_1]
+'Twelve.preparations' depends on axioms: [propext, Quot.sound, preparations._native.native_decide.ax_1_1]
+Elapsed 47.0 seconds
+PASS: selected Lean modules
+PASS selected checks small height filter None Lean True in 57.7 s
+PASS transversals: [(4, 2), (5, 16), (6, 374), (7, 2732)] two and three: 10 470
+PASS generating series through n = 8
+50 classes, 2925809 ordinary, 51 flexible
+100 classes, 4251956 ordinary, 101 flexible
+150 classes, 5132410 ordinary, 151 flexible
+200 classes, 6358100 ordinary, 201 flexible
+250 classes, 7527189 ordinary, 251 flexible
+300 classes, 56224637 ordinary, 105750 flexible
+PASS trimmed lower 6 and clipped upper (flexible, 6)
+PASS 0: cost 6, 2: cost 7, both flexible. 1128 starts, 300 classes. allBlack=1 calls=116469209 evaluated=56467513 flexible=109746
+PASS selected checks seam height filter None Lean False in 34.6 s
+PASS reject C7 (5,14) records=331 states=567 replies=566 forced=156 references=44 leaves=346 pair-tests=632
+PASS reject C7 (10,10) records=2802 states=7120 replies=7119 forced=2487 references=1001 leaves=3317 pair-tests=0
+PASS reject C8 (8,16) records=27482 states=75441 replies=75440 forced=13278 references=6174 leaves=52641 pair-tests=55394
+PASS reject C8 (12,12) records=9946 states=24141 replies=24140 forced=8909 references=3514 leaves=10681 pair-tests=0
+PASS reject C9 (9,18) records=347242 states=1161959 replies=1161958 forced=145997 references=77732 leaves=886120 pair-tests=743681
+PASS reject C9 (14,14) records=388538 states=1059193 replies=1059192 forced=343157 references=157352 leaves=513303 pair-tests=0
+PASS selected checks opponents height filter None Lean False in 8.5 s
+Restricted to 16 prescribed opening replies. PASS C8 k=8 q=13 nodes=192409 black=2166687 forced=236094 references=295328 leaves=1678966 bytes=5208515
+Restricted to 2 prescribed opening replies. PASS C9 k=9 q=14 nodes=377921 black=4131434 forced=392322 references=768635 leaves=2984880 bytes=9914860
+PASS selected checks openings height filter None Lean False in 21.8 s
+PASS C7 k=6 q=11 nodes=11050 black=102491 forced=11718 references=15373 leaves=76069 bytes=191382
+PASS selected checks caps height filter 7 Lean False in 4.5 s
+PASS C8 k=9 q=13 nodes=300022 black=3310573 forced=365946 references=525889 leaves=2484663 bytes=6213825
+PASS selected checks caps height filter 8 Lean False in 12.7 s
+PASS C9 k=10 q=15 nodes=2582943 black=32146720 forced=3737752 references=5240972 leaves=24322806 bytes=73761763
+PASS selected checks caps height filter 9 Lean False in 100.4 s
+PASS T14: 56 openings, worst bound 17
+PASS T15: 60 openings, worst bound 19
+PASS T16: 64 openings, worst bound 21
+PASS T17: 68 openings, worst bound 23
+PASS T18: 72 openings, worst bound 25
+PASS T19: 76 openings, worst bound 28
+PASS T20: 80 openings, worst bound 30
+PASS T21: 84 openings, worst bound 38
+PASS T22: 88 openings, worst bound 42
+PASS selected checks geometry height filter None Lean False in 0.3 s
+
+PASS C10 k=12 q=18 nodes=40156546 black=588720972 forced=71634202 references=80540337 leaves=468024090 bytes=1361989990
+PASS selected checks caps height filter 10 Lean False in 2044.2 s
+
+PASS C11 k=20 q=22 nodes=117442843 black=2047066281 forced=169412398 references=539892304 leaves=1389731135 bytes=2534989031
+PASS selected checks caps height filter 11 Lean False in 7423.6 s

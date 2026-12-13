@@ -1,0 +1,121 @@
+Lean (version 4.34.0-rc2, x86_64-w64-windows-gnu, commit 6a10ac8c22beadecabdbb0919c2b50214762f91d, Release)
+lean.exe Circuit.lean
+'Flex.Board.minRing' depends on axioms: [propext, choice, Quot.sound]
+'Flex.Board.separate' depends on axioms: [propext]
+Elapsed 2.3 seconds
+lean.exe Dynamics.lean
+'Flex.Board.survives' depends on axioms: [propext, choice, Quot.sound]
+'Flex.Board.disjointCore' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 4.4 seconds
+lean.exe Loans.lean
+'Flex.Board.removeTwo' depends on axioms: [propext, choice, Quot.sound]
+'Flex.Board.three' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 6.3 seconds
+lean.exe Interference.lean
+'Flex.Board.noTransversal' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 8.3 seconds
+lean.exe Prices.lean
+'Flex.Board.exactV' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 10.4 seconds
+lean.exe Shapes.lean
+'Flex.Board.noAlone' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 12.6 seconds
+lean.exe Hexagon.lean
+'Flex.Board.uncovered' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 15.3 seconds
+lean.exe Light.lean
+'Flex.Board.light' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 17.4 seconds
+lean.exe Owners.lean
+'Flex.Board.Block.need' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 19.3 seconds
+lean.exe Pencil.lean
+'Flex.Board.forceCut' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 21.1 seconds
+lean.exe ToolsThin.lean
+Elapsed 22.9 seconds
+lean.exe Cross.lean
+'Flex.Board.doubleCut' depends on axioms: [propext, choice, Quot.sound]
+'Flex.Board.noContact' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 24.6 seconds
+lean.exe Price9.lean
+'Flex.Board.supply9' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 26.5 seconds
+lean.exe Bound14.lean
+'Flex.Board.linearBound' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 28.5 seconds
+lean.exe Side.lean
+'Flex.Board.Side.off' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 30.3 seconds
+lean.exe Relay.lean
+'Flex.Board.Side.cut' depends on axioms: [propext, choice, Quot.sound]
+'Flex.Board.Side.swap' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 32.2 seconds
+lean.exe Spokes.lean
+'Flex.Board.Side.unshared' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 34.1 seconds
+lean.exe Mass.lean
+'Flex.Board.massPure' depends on axioms: [propext, choice, Quot.sound]
+'Flex.Board.massDuo' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 36.2 seconds
+lean.exe Seven.lean
+'Flex.Board.findSide' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 38.3 seconds
+lean.exe Price10.lean
+'Flex.Board.supply10' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 40.2 seconds
+lean.exe Bound16.lean
+'Flex.Board.planeBound' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 42.4 seconds
+lean.exe FanGrid.lean
+'Flex.Grid.Window.intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 46.3 seconds
+lean.exe Windows.lean
+Elapsed 48.3 seconds
+lean.exe Lattice.lean
+'Flex.Grid.Patch.grid4' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 50.2 seconds
+lean.exe BoxGrid.lean
+Elapsed 52.5 seconds
+lean.exe Ordinary.lean
+'Flex.Grid.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 54.3 seconds
+lean.exe Aligned.lean
+Elapsed 56.8 seconds
+lean.exe Sixteen.lean
+'Flex.Grid.Patch.sixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Flex.Grid.Patch.adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Flex.Grid.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Flex.Grid.no13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Flex.Grid.no67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 59.2 seconds
+lean.exe Footprint.lean
+'Flex.Grid.Patch.countHit' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 61.7 seconds
+lean.exe PlayTree.lean
+'Flex.Grid.Patch.Plan.predict' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 63.7 seconds
+lean.exe Forecast8.lean
+'Flex.Grid.Patch.Plan.simulation' depends on axioms: [propext, choice, Quot.sound]
+'Flex.Grid.Patch.Plan.select' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 65.7 seconds
+lean.exe Score.lean
+'Flex.Grid.Patch.Plan.many' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 67.9 seconds
+lean.exe Breach.lean
+'Flex.Grid.eight13' depends on axioms: [propext, choice, Quot.sound]
+'Flex.Grid.eight67' depends on axioms: [propext, choice, Quot.sound]
+'Flex.Grid.Patch.Plan.deviations' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 71.8 seconds
+lean.exe Density.lean
+'Flex.Grid.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Flex.Grid.genuine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Flex.Grid.manyChoices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Flex.Grid.repeatedErrors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Elapsed 75.1 seconds
+lean.exe Border.lean
+Elapsed 77.5 seconds
+lean.exe Barrier.lean
+'Flex.Grid.Boundary.barrier' depends on axioms: [propext, choice, Quot.sound]
+Elapsed 80.8 seconds
+PASS 36 modules. Clean build, no mathlib.

@@ -1,0 +1,444 @@
+% !TeX program = xelatex
+\documentclass[UTF8,12pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[left=25mm,right=25mm,top=23mm,bottom=24mm,headheight=16pt,headsep=6mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,fancyhdr,needspace}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[unicode,colorlinks=true,linkcolor=teal!45!black,urlcolor=teal!55!black,citecolor=black]{hyperref}
+\definecolor{sea}{RGB}{0,104,95}
+\definecolor{ink}{RGB}{24,50,68}
+\definecolor{muted}{RGB}{77,97,110}
+\definecolor{rust}{RGB}{153,68,24}
+\ctexset{section={format=\large\bfseries\color{ink},beforeskip=2.0ex,afterskip=.65ex},
+subsection={format=\normalsize\bfseries\color{sea},beforeskip=1.5ex,afterskip=.4ex}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}七子棋的双应点限制}
+\fancyhead[R]{\small\color{muted}有限进攻与几何计数}
+\fancyfoot[L]{\footnotesize\color{muted}七子棋研究笔记\quad 2026 年 12 月}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\tagline}[1]{\par\smallskip\noindent\textbf{\color{sea}#1}\quad}
+\newcommand{\Iv}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ep}{e_{\mathrm{per}}}
+\newcommand{\dpb}{d_{\mathrm{per}}}
+\newcommand{\limin}{\liminf_{h\to\infty}}
+\newtheoremstyle{myplain}{6pt}{5pt}{\normalfont}{}{\bfseries\color{ink}}{．}{.4em}{}
+\theoremstyle{myplain}
+\newtheorem{theorem}{定理}
+\newtheorem{prop}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\renewcommand{\proofname}{证明}
+\hypersetup{pdftitle={七子棋的双应点限制与八轮进攻}}
+\urlstyle{same}
+\linespread{1.30}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\capb}[1]{C_{#1}}
+\newcommand{\secbox}[1]{\par\smallskip\noindent\colorbox{sea!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{3pt}#1\vspace{3pt}}}\par\smallskip}
+\newcommand{\darkstone}[2]{\filldraw[fill=ink,draw=ink] (#1,#2) circle (.23);}
+\newcommand{\lightstone}[2]{\filldraw[fill=white,draw=ink,line width=.95pt] (#1,#2) circle (.23);}
+\newcommand{\gotoline}[2]{\draw[very thick,sea,-{Stealth[length=1.9mm]}] (#1)--(#2);}
+\newcommand{\gridline}[4]{\draw[step=1,muted!35,thin] (#1,#2) grid (#3,#4);}
+\newcommand{\sublead}[1]{\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\myround}[1]{\textbf{\color{sea}#1}}
+\newcommand{\diagramlabel}[1]{\par\smallskip{\small\color{muted}#1}\par}
+\newcommand{\arrowcell}[1]{\textcolor{rust}{\bfseries #1}}
+\newcommand{\mode}[2]{P_{#1#2}}
+\newcommand{\lowerg}{\mathsf{F}}
+\newcommand{\upperg}{\mathsf{G}}
+\newcommand{\rowg}{\mathsf{H}}
+\newcommand{\dd}{\delta}
+
+\newcommand{\pr}[1]{\langle #1\rangle}
+
+\newcommand{\ind}{\mathcal I}
+\newcommand{\Cut}[2]{#1\!\restriction_{#2}}
+\newcommand{\nline}[1]{\par\medskip\noindent\textbf{\color{sea}#1}\par\nobreak\smallskip}
+\newcommand{\note}[1]{\par\medskip\noindent{\small\color{muted}#1}\par}
+\newcommand{\blue}[1]{{\color{sea}#1}}
+\newcommand{\coreA}{\mathcal A}
+\newcommand{\ThinSep}{\setlength{\tabcolsep}{4pt}}
+\newcommand{\tinyline}[2]{\draw[ink!40,line width=.35pt] (#1)--(#2);}
+\newcommand{\rr}{\rho}
+\setlength{\parskip}{2.7pt}
+\newcommand{\boardsite}[5]{\path[fill=#3!10,draw=white,line width=.7pt] (#1-.5,#2-.5) rectangle (#1+.5,#2+.5);\node[text=#3!66!black,font=\small] at (#1,#2) {$#4_{#5}$};}
+
+\newcommand{\EE}{\mathsf E}
+\newcommand{\WW}{\mathsf W}
+\newcommand{\SSeg}{\mathsf S}
+\newcommand{\Xdir}{\mathcal D}
+\newcommand{\Gc}{\mathcal C}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tx}[1]{\textcolor{rust}{#1}}
+\newcommand{\nc}[3]{\fill[ink] (#1,#2) circle (.29);\node[text=white,font=\scriptsize\bfseries] at (#1,#2) {#3};}
+\newcommand{\wc}[3]{\filldraw[draw=ink,line width=.7pt,fill=white] (#1,#2) circle (.29);\node[text=ink,font=\scriptsize\bfseries] at (#1,#2) {#3};}
+\newcommand{\fc}[2]{\filldraw[sea,fill=white,line width=1pt] (#1,#2) circle (.23);}
+
+\newcommand{\pv}[1]{\noindent{\bfseries\color{ink}#1}\quad}
+\newcommand{\prc}{\mathsf c}
+\newcommand{\cl}[1]{\textsf{\bfseries\color{sea}#1}}
+\newcommand{\secend}[1]{\par\vfill{\small\color{muted}#1\par}\clearpage}
+\newcommand{\rpt}[1]{\textcolor{rust}{\boldmath$#1$}}
+\newcommand{\nl}[1]{\smallskip\par\noindent{\color{sea}\bfseries #1}\qquad}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\begin{document}
+\noindent{\bfseries\color{sea}组合博弈\quad/\quad 研究稿}\hfill{\small\color{muted}2026 年 12 月 13 日\quad ·\quad Lean 4 附件}\par
+\vspace{5mm}
+{\noindent\LARGE\bfseries\color{ink}七子棋的双应点限制与八轮进攻\par}
+\vspace{2mm}
+{\noindent\large\color{muted}能守住的普通条带，为什么还需要第三种应手？\par}
+\vspace{3mm}
+\noindent 曹敦行\quad Dunxing Cao\qquad 东南大学\par
+\medskip
+\textbf{摘要}\quad 黑白轮流各占一格，黑要在横、竖或两种斜向上连成七子，白只求阻止。考虑一张应手表，每个格子事先指定至多两个白方应点。黑落子后，白可以参考全部历史，在对应的空点中任选其一，也可以停手。应点距离不限，不同表项可以共用同一个应点。
+
+\secbox{\textbf{主要结论}\quad 在 $13$ 行 $631$ 列或 $67$ 行 $67$ 列的空棋盘上，任何能始终阻止黑七连的策略，都有一条至多 \textbf{8 轮}的进攻使白实际走出预定的双应点表。于是所有至少 $13$ 行的无限条带和整个平面，都不可能靠这种表防守。}
+
+结合本项目先前的 $28$ 行防守证书，普通 $13$ 到 $28$ 行无限条带都给出同一种现象。白确实能守，且某些局部策略过一段时间可以改用配对，但无法在开局前给每个格子只留两个应点，同时照顾所有后续。
+
+证明先对任意两目标至多共一格的有限目标族给出计数界 $14E\le9V$，再用方格棋盘的四个方向把它加强为 $8E\le5V$。这里 $E$ 为目标数，$V$ 为格数。只用后一条计数判据，能排除的最小高度恰为 $13$。
+
+\nline{两个定量推论}
+\textbf{覆盖率。} 在越来越大的正方形中，一张双应点表配合一套决策，能同时保证挡住的七连比例的上极限至多为 $15/16$。这里统计的是七连窗口。
+
+\textbf{临场变化。} 对任何成功防守，黑在 $1000\times1000$ 空框内可以连续走 $10\,443$ 手，每手选的黑格，从当时的局面出发都可能引出至少三个不同的白应。比较只需看八轮以内的不同后续。另有一条实战路线能让每段开头重写一次的双应点表至少失准 $1\,306$ 次。
+
+\note{本文采用 Maker--Breaker 规则。关于任意成功防守的断言是必要条件。全平面的胜负和双应点策略真正失效的最小高度仍须另证。}
+\secend{第 2 页看短例，第 3 页看数值，第 4 至 9 页给出核心证明，第 10 页推导密度，第 11 至 12 页说明四列模型、文献和复算方法。}
+\section{先用五个格子看懂三个应点}
+\label{intro}
+用 $a,b,z,u,v$ 表示五个格子。暂时把黑方的目标改成 $ab,azu,bzv$，也就是说，黑只要占满其中任意一组就赢。单看黑下 $z$ 时的白应。
+
+\begin{center}
+\begin{tikzpicture}[x=8.5mm,y=8.5mm]
+\foreach \shiftx/\num in {0/0,6.4/1,12.8/2}{
+\begin{scope}[shift={(\shiftx,0)}]
+\gridline{0}{0}{4}{4}
+\draw[sea,line width=1.4pt](1,1)--(3,1)--(1,3);
+\draw[sea,line width=1.4pt](1,1)--(3,3);
+\foreach \x/\y/\t in {1/1/a,3/1/b,2/2/z,3/3/u,1/3/v}
+   \node[anchor=west,inner sep=.4pt,fill=white] at (\x+.30,\y){\small$\t$};
+\ifcase\num
+\nc{2}{2}{1}\fc{1}{1}\fc{3}{1}
+\node at (2,4.6) {\small 直接下 $z$};
+\node[sea] at (2,-.65){\small 白应 $a$ 或 $b$};
+\or
+\nc{1}{1}{1}\wc{3}{1}{1}\nc{2}{2}{2}\fc{3}{3}
+\node at (2,4.6){\small 先走 $a$，白应 $b$};
+\node[sea] at (2,-.65){\small 白只能应 $u$};
+\or
+\nc{3}{1}{1}\wc{1}{1}{1}\nc{2}{2}{2}\fc{1}{3}
+\node at (2,4.6){\small 先走 $b$，白应 $a$};
+\node[sea] at (2,-.65){\small 白只能应 $v$};
+\fi
+\end{scope}}
+\end{tikzpicture}
+
+\small\color{muted}图 1\quad 黑白实子中的数字表示轮数。绿色空圈标出黑下 $z$ 后白可选的应点。
+\end{center}
+黑先走 $a$ 时，白必须立刻走 $b$，否则黑占 $b$ 就赢。接着黑走 $z$，白只能走 $u$。交换 $a,b$ 的次序，白在黑走 $z$ 后只能走 $v$。
+
+如果黑第一手就走 $z$，白只守 $u$，黑就走 $b$，同时威胁 $a,v$。白只守 $v$，黑就走 $a$，同时威胁 $b,u$。白停手也不行。于是白必须应 $a$ 或 $b$。同一个 $z$ 的备选表里至少要有 $u,v$，还要有 $a,b$ 中的一格。
+
+\tagline{这个小组确实可守}
+列出黑的第一手、白的第一应和随后固定的一对。黑若触碰这对中的一个格子，白占另一个。
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+黑首着 & $a$ & $b$ & $z$ & $u$ & $v$\\
+白首应 & $b$ & $a$ & $a$ & $z$ & $z$\\
+保留一对 & $zu$ & $zv$ & $bv$ & $ab$ & $ab$\\
+\bottomrule
+\end{tabular}
+\end{center}
+逐列检查，三个目标都含有已下的白子或保留的一对。只有 $z$ 用到了三个应点。这个例子说明，后面会变成固定配对，与从一开始每格只留两个选择，是两种不同要求。
+
+\secend{图中的短目标只为解释量词。普通棋盘上的证明从下一页起使用真实的连续七格，白可以从框外调入应手，也可以把一手棋下到别处。}
+
+\section{为什么会出现 13 行}
+把七个连续格子称为一个\textbf{窗口}，即黑的一个目标。选一批窗口，让任意两个不同窗口至多共用一格，叫作\textbf{线性族}。暂且只要求白挡住选中的窗口。记窗口数为 $E$，可用格子数为 $V$。下面是第 4 至 9 页要证明的核心不等式。
+\begin{theorem}\label{fund}
+在一个空框里，若白能一直守住所选窗口，且不论黑怎样走，白前八轮在框内的每次应手都在相应的两个预定应点中，则任一线性族满足 $8E\le5V$。
+\end{theorem}
+在 $6n+1$ 行、$6m+1$ 列上，行列都从零数起。只取左端列号为 $6$ 的倍数的横七。竖七和两种斜七则只取最小行号为 $6$ 的倍数的窗口。同一条直线上的相邻窗口最多共一个端点，不同直线最多交于一点。取 $m,n\ge1$，逐向相加得到
+\[
+\begin{aligned}
+ E&=m(6n+1)+(6m+1)n+2(6m-5)n,\\
+ V&=(6m+1)(6n+1),\\
+ 8E-5V&=12mn-22m-102n-5.
+\end{aligned}
+\]
+\begin{center}
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$n$ & $m$ & 行数 $\times$ 列数 & $E$ & $V$ & $8E-5V$ \\ \midrule
+$2$ & $105$ & $13\times631$ & $5\,127$ & $8\,203$ & $\mathbf 1$\\
+$11$ & $11$ & $67\times67$ & $2\,816$ & $4\,489$ & $\mathbf{83}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+两行的最后一列都是正数。只要白能守住，对任意预填表，黑就有一条至多八轮的走法使白在框内另选一格。框外应手一律视为停手，不能回避这个矛盾。
+
+\nline{能否把选线方法改好一点，直接降到 12 行？}
+对一般的连续 $k$ 格，设 $r=k-1\ge1$，$s=\fl{(h-1)/r}$。在 $h$ 行无限条带上，从任意非空有限点集里选完整窗口组成线性族，则
+\[
+ \sup E/V=1/r+3s/(rs+1).
+\]
+同一直线选 $j>0$ 段，至少用 $rj+1$ 格。横向每格至多分摊 $1/r$ 段，另三向各有 $j\le s$。逐向求和即得上界。只用 $rs+1$ 行，按上法每隔 $r$ 格选一段，宽取 $rm+1$ 后令 $m\to\infty$，即逼近上界。
+\secend{七子棋在 $h\le12$ 时，上式至多为 $1/6+3/7=25/42<5/8$。因此 13 是这条判据的确切门槛。它没有说明 12 行能用双应点表防守，也没有说明两个反例的宽度最小。}
+\section{八轮够用的原因}
+以下证明允许从一盘棋的中途开始。先删去已经有白子的窗口，对其余窗口只保留尚空的格子。原先已经落下的黑子不算入接下来八轮。窗口依然用原来的编号，剩余的格子集合记作 $L$，为了简便称为一条线。在线性族中，即使删格，不同线仍至多相交于一点。
+
+\tagline{白应点表形成有向图}
+在每条线 $L$ 内，若 $x\ne y$ 且黑走 $x$ 的两个候选白应中有 $y$，就画箭头 $x\to y$。白可以任选可用箭头或停手。称非空格集 $A\subseteq L$ 为一个\textbf{圈}，如果其中每个点都有箭头指向集合内另一点，且没有更小的非空子集有此性质。每个圈至少有两格。若某个非空集合中每点都有内部后继，取极小子集便得到一个圈。
+
+\begin{lemma}[保留一个圈]\label{remain}
+在双应点预测尚对所有前八轮成立的假设下，每轮结束后，只要 $L$ 尚未被白命中，且新下的黑子至多两枚在 $L$ 外，那么 $L$ 中剩下的空格必含一个圈。开始时也一样。
+\end{lemma}
+\begin{proof}
+成功防守意味着每条未中白子的线至少还有两个空格。若只余一格，黑下一手就能完成该线。故此时至多有五枚新黑子在线内，加上线外两枚，已走轮数至多为七。
+
+如果剩余空格没有圈，就必有一个空格没有指向其余空格的箭头。黑占这个点，白在表内便无法碰到这条线。圈不会在删点后凭空出现，黑可以重复此举。每次需要白应时，仍至多有两枚新黑子在线外，因而下一应仍在八轮限制内。空格越来越少，终于与至少两空矛盾。
+\end{proof}
+\tagline{两个用处}
+一格若出现在本线某个圈中，称它在该线\textbf{活跃}。出现在所有圈中的格子称为本线的\textbf{核心点}。黑若走到尚无白子的线的核心点，白必须立刻命中本线，否则引理 \ref{remain} 失效。使用这条规则时，黑此前至多走了两手，或另行核对线外黑子数。
+
+两条线不能共用核心点。否则一开局黑就走这个点，白要同时命中两条线。两线唯一的交点刚被黑占，白无处可走。
+\secend{八轮限制的是首次需要超出预测的时刻。若白始终照表下，黑完成七连可能还需下一手。这里没有声称黑能在八轮内击败任意白方。}
+\section{一个格子能为几条线出力}
+一个格子在哪些线上活跃，就必须在哪些线上各有一个内部应点。由线性，两个不同目标不能共用同一支箭头。故每格最多在两条线上活跃。若正好有两条，每条各有唯一的内部后继。对活跃的点线对 $(x,L)$ 作如下分类。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}clcc@{}}
+\toprule
+类别 & 点 $x$ 在本线 $L$ 的情况 & 另一线的类别 & 初值 $q_x$\\\midrule
+$P$ & 仅在本线活跃 & 无 & 4\\
+$F$ & 两线都活跃，本线核心 & $B$ & 3\\
+$B$ & 两线都活跃，另一线核心 & $F$ & 1\\
+$U$ & 两线都活跃，两线都非核心 & $U$ & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+非活跃点线对的初值为零。对一条线置 $q(L)=\sum_x q_x(L)$。每格在全体线上合计至多贡献 $4$。本页先给出排除小 $q(L)$ 所需的进攻方法。
+
+\tagline{唯一后继}
+若 $x$ 在 $L$ 上属于 $F$，它在本线的唯一后继也在每一个圈内，故也是核心点。若一条线所有活跃点都在两条线上活跃，线上不同的圈互不相交。否则相交部分因后继唯一也自带内部后继，与圈的极小性矛盾。
+
+\tagline{怎样连续占两个 $B$ 点}
+设 $a$ 是 $L$ 的一个 $B$ 点，记它担任 $F$ 的另一条线为主线 $R_a$，在 $R_a$ 上的唯一后继为 $r_a$。只要 $R_a$ 还未被白命中，黑下 $a$ 就迫使白下 $r_a$。由线性，$r_a\notin L$。对 $L$ 上不同的 $B$ 点 $a,b$，有 $R_a\ne R_b$，且 $r_a\ne r_b$，因为不同线不能共用核心点。
+
+用 $a\leadsto b$ 表示 $r_a\in R_b$。它记录先走 $a$ 可能解除 $b$ 的强制应手。两个方向不能同时成立，否则两条不同的线 $R_a,R_b$ 共享 $r_a,r_b$。于是总能选定次序，先走的点不解除后走的强制应手。黑就能占完这两点，白两手均落在 $L$ 外。由引理 \ref{remain}，$L$ 必有一个圈同时避开这两个点。
+
+\secend{同理，三个不同 $B$ 点间若没有有向三角形，则可按逆拓扑顺序依次落子，三次都迫使白在别处应手。轮到第三点时，此前只有两手黑棋，核心点规则仍然适用。}
+\section{初值低时，活跃点只能怎样排列}
+\begin{lemma}\label{light}
+每条线 $L$ 满足 $q(L)\ge6$。若 $q(L)=6$，则活跃点恰好是下图两型之一。双向箭头表示两点成圈。
+\[
+\begin{array}{clcc}
+ & &\text{第一个圈}&\text{第二个圈}\\
+ R & \text{两格均为核心点} & F\leftrightarrow F & \text{无}\\
+ T & \text{两对分离} & U\leftrightarrow U & B\leftrightarrow B
+\end{array}
+\]
+若 $q(L)=7$ 且没有 $P,F$ 点，则有一个 $U$ 点对 $x,y$ 成圈，另有一个圈含某个 $B$ 点 $a$，再无其他圈。
+\end{lemma}
+\begin{proof}
+先设 $q(L)\le6$。如有 $F$ 点，后继也属核心，只能是 $F$ 或 $P$。初值只容许前者，得到 $R$ 型。若有 $P$ 点，则剩余初值至多二。若还有一个 $U$ 点，这两点必同在每一圈，与 $U$ 非核心矛盾。否则其余至多两个 $B$ 点，可同时避开，$P$ 独自不能成圈。
+
+现在只剩 $U,B$，一并处理 $q(L)\le7$ 的情形。此时不同圈两两不交。若每圈都有 $B$，则至少有三个圈，否则每圈各挑一个 $B$，都占掉后就没有圈了。初值只够三个圈，至少两个圈为纯 $B$ 点对，记作 $A_1,A_2$。在第三个圈中固定一个 $B$ 点 $e$。
+
+从 $A_1,A_2$ 各挑一点，与 $e$ 合起来。若三点间没有有向三角形，黑就能依次占下三点且白始终不碰 $L$，矛盾。故每种挑法均形成有向三角形。固定其中两点，第三点换成同组另一点，各箭头的方向不变。逐组替换可知 $A_1,A_2$ 之间的四支箭头同向。于是有一组的两条不同的主线同时含有另一组的两个不同强制应点，与线性矛盾。
+
+所以存在一个全由 $U$ 构成的圈。因为 $U$ 非核心，还须有另一圈。第一圈至少占四个单位，第二圈至少占两个，容不下第三圈。第一圈只能是 $U$ 点对，第二圈至多占三个单位，必含 $B$。若总值至多六，它只能是 $B$ 点对，得到 $T$ 型。
+\end{proof}
+\tagline{后两页的统一记号}
+用 $L=(xy\,;\,a)$ 表示上述结构，即 $xy$ 是一对 $U$，另一圈含 $B$ 点 $a$，再无其他圈。若另一圈是 $B$ 点对 $ab$，写 $L=(xy\,;\,ab)$。
+\secend{只用本页第一句，会得到 $6E\le4V$。四向每隔六格取一段只能逼近 $2/3$，这还不足以排除平面上的双应点表。下面要利用黑可以改变进攻次序这一点。}
+\section{把交点留到第三手}
+设 $L=(xy\,;\,a)$，$K=(xz\,;\,p)$，两线只交于 $x$。记 $a,p$ 的主线为 $R_a,Q_p$，它们的强制应点为 $r_a,r_p$。记白对黑首着 $s$ 的实际第一应为 $\pi(s)$，若停手则取 $\pi(s)=s$。
+
+\pv{破坏一对以后的义务}
+若在前两轮内黑已占 $x$ 而白还没碰 $L$，白就必须已经命中 $R_a$。否则 $a$ 仍为空格，黑走 $a$ 迫使白去线外的 $r_a$，使 $L$ 两个圈都被破坏。对 $K,Q_p$ 也一样。于是白对黑首着 $x$ 不能停手，只有 $y,z$ 两种选择。
+
+\begin{lemma}[两种次序]\label{cross}
+若 $r_a\notin K$，则 $r_a\in Q_p$。
+\end{lemma}
+\begin{proof}
+反设 $r_a\notin Q_p$。黑先走 $a$，白只能走 $r_a$，这时 $L,K,Q_p$ 都没有白子。以下按 $Q_p$ 是否经过 $y$ 分开处理。
+
+\begin{center}
+\begin{tikzpicture}[box/.style={rounded corners=2pt,draw=sea!60,fill=sea!5,inner sep=5pt,align=center,font=\small},link/.style={-Stealth,draw=muted,line width=.65pt}]
+\node[box] (a) at (0,0) {黑 $a$，白 $r_a$};
+\node[box] (b) at (-3.65,-1.57) {黑 $x$，迫使白 $y$};
+\node[box] (c) at (3.65,-1.57) {黑 $p$，迫使白 $r_p$};
+\node[box] (d) at (-3.65,-2.9) {$K$ 剩一圈，$Q_p$ 仍未中白子};
+\node[box] (e) at (3.65,-2.9) {黑 $x$，同时破坏两线的最后一圈};
+\draw[link](a)--node[above,sloped,font=\small]{$y\notin Q_p$}(b);
+\draw[link](a)--node[above,sloped,font=\small]{$y\in Q_p$}(c);
+\draw[link](b)--(d);\draw[link](c)--(e);
+\end{tikzpicture}
+\end{center}
+若 $y\notin Q_p$，黑再走 $x$，白只能以 $y$ 挡 $L$。此时 $K$ 无白子，而 $Q_p$ 也未被白命中，与上面的义务矛盾。
+
+若 $y\in Q_p$，黑改为先走 $p$，白只能下 $r_p$。因为 $Q_p$ 在 $p$ 处与 $K$ 相交且 $p\ne x$，所以 $Q_p\ne L$。它与 $L$ 唯一的交点是 $y$。$y$ 是 $U$ 点，$r_p$ 是核心点，因此 $r_p\notin L$。至此白仍未碰 $L,K$。黑第三手占 $x$，两线都要白立即进入，但唯一交点已是黑子，矛盾。
+\end{proof}
+\secend{这一步不要求任何特定的空间方向。黑第三手走完后，针对每条被检验的线都只有一手黑棋在外，引理 \ref{remain} 依然有效。}
+\section{四个方向容不下五条线}
+\pv{假如 $\pi(x)=z$}
+白没有碰 $L$，故 $z\in R_a$。这一点是 $U$ 点，和核心点 $r_a$ 不同。因为 $R_a$ 与 $K$ 只交于 $z$，有 $r_a\notin K$。由引理 \ref{cross}，
+\[
+             r_a\in Q_p,\qquad r_p\in L .
+\]
+第二式可用反证。若 $r_p\notin L$，交换两线角色再用引理，就有 $r_p\in R_a$。但 $R_a$ 与 $Q_p$ 在 $K$ 上分别经过 $z,p$，所以互异。两条主线的核心点 $r_a,r_p$ 不同，不能同时在它们的交集中。
+
+\pv{先得到一条不靠方向的结论}
+两条 $T$ 型线不能共用活跃的 $U$ 点。否则不妨设 $\pi(x)=z$，写 $L=(xy\,;\,ab)$、$K=(xz\,;\,pq)$。把上段分别用于 $a,b$ 和 $p,q$ 的四种组合，得到不同的两点 $r_a,r_b$ 都在 $Q_p\cap Q_q$，矛盾。
+
+\begin{lemma}[四向限制]\label{rays}
+若 $L=(xy\,;\,a)$，则 $x,y$ 中任意一点都不能在另一条 $T$ 型线上活跃。
+\end{lemma}
+\begin{proof}
+先看一个几何事实。两条所选窗口相交于 $u$。在它们之外取一点 $w$。经过 $w$ 且分别在 $u$ 以外与这两个窗口相交的所选窗口，至多两条。事实上，每三个两两相交且交点各异的窗口一定占三个方向。否则三个窗口共线，三个交点中居中的那个也在另两个交点所定的窗口内，违反线性。因此若有三条这样的穿线，它们与原两条合起来，任意两条都属于上述某个三角形，将需要五个方向。
+
+只证明 $x$ 的结论。反设另一条为 $K=(xz\,;\,pq)$。若 $\pi(x)=z$，则 $R_a,Q_p,Q_q$ 都通过线外点 $r_a$。它们在 $L$ 上分别经过 $a,r_p,r_q$，在 $K$ 上分别经过 $z,p,q$，都避开交点 $x$，矛盾。
+
+若 $\pi(x)=y$，则 $y\in Q_p\cap Q_q$。交换前两段中 $L,K$ 的角色，分别得到 $r_p,r_q\in R_a$ 和 $r_a\in K$。现在改看相交于 $r_a$ 的 $K,R_a$。经过线外点 $y$ 的 $L,Q_p,Q_q$ 在 $K$ 上分别经过 $x,p,q$，在 $R_a$ 上分别经过 $a,r_p,r_q$，又有三条穿线。这里 $Q_p,Q_q$ 都与 $R_a$ 不同，故它们的核心点都不同于 $r_a$。第二种情形也不可能。
+\end{proof}
+\secend{上面的交点均为原先可用的点。若从中途局面起算，检验三角形时仍使用删格前的完整窗口。}
+\section{同一次计数给出两个上界}
+只给活跃的点线对 $(x,L)$ 记分。下表中“邻线”指 $x$ 活跃的另一条线。初值 $q_x$ 在第 4 节定义。$d_x$ 用于任意线性族，$c_x$ 再用四方向的限制。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+类别 & 情况 & $q_x$ & $d_x$ & $c_x$ & $c_x-2q_x$\\\midrule
+$P$ & 仅在本线活跃 & 4 & 9 & 10 & 2\\
+$F$ & 本线核心 & 3 & 7 & 8 & 2\\
+$B$ & 邻线核心 & 1 & 2 & 2 & 0\\
+$U$ & 本线 $T$ 型 & 2 & 5 & 6 & 2\\
+$U$ & 邻线 $T$ 型 & 2 & 4 & 4 & 0\\
+$U$ & 两线均非 $T$ 型 & 2 & 4 & 5 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+\pv{每格合计}
+单独的 $P$ 得 $9,10$。两条线上分别为 $F,B$，合计也是 $9,10$。若两侧都是 $U$，则至多一侧是 $T$ 型。两项合计分别至多为 $9,10$。
+
+\pv{每线的第一种得分}
+记 $d(L)=\sum_x d_x(L)$。当 $q(L)=6$，由引理 \ref{light}，$R$ 型得到 $7+7=14$，$T$ 型得到 $5+5+2+2=14$。当 $q(L)\ge7$，由每项 $d_x\ge2q_x$，仍有 $d(L)\ge14$。交换求和顺序，得到
+\[
+              14E\le\sum_L d(L)\le9V.
+\]
+例如第 2 节的取法用 $n=4,m=92$，则 $25\times553$ 的空框内有 $8\,888$ 个目标，$14E-9V=7$。这个结论没有用到四向限制。
+
+\pv{每线的第二种得分}
+记 $c(L)=\sum_x c_x(L)$。$R$ 型、$T$ 型都恰得 $16$。当 $q(L)\ge8$，显然也够 $16$。只剩 $q(L)=7$。若出现 $P$ 或 $F$，最后一列至少多出 $2$，足够了。否则由引理 \ref{light}，存在 $L=(xy\,;\,a)$。据引理 \ref{rays}，$x,y$ 各自的邻线都不能是 $T$ 型。两格在最后一列至少各多出 $1$。故仍有 $c(L)\ge16$。
+
+\secbox{\centering $\displaystyle 16E\ \le\ \sum_L\sum_x c_x(L)\ =\ \sum_x\sum_L c_x(L)\ \le\ 10V,\qquad \boxed{8E\le5V}.$}
+\secend{这就证明了定理 \ref{fund}。全过程只考察有限个目标和有限段走法，对表是否周期、应点是否在附近、白能记住多少历史，都没有附加要求。}
+\section{从一次失准到同一盘中多次失准}
+现取任意一批不同的完整七连。中途删去已含白子的窗口，记剩余窗口数为 $W$、空格数为 $N$。横向按窗口左端列号模六分类，其他三向按最小行号模六分类。每个余数对应一个线性族。若能用两个预定应点预测前八轮的所有实应，则分六类用定理 \ref{fund}，得
+\[
+ 8W\le6\cdot5N,\qquad \Phi=4W-15N\le0.
+\]
+一个 $h\times w$ 的空框中，$h,w\ge7$ 时完整窗口有 $(w-6)h+(h-6)w+2(w-6)(h-6)$ 个。长宽同时趋向无穷时，窗口数与格数之比趋于 $4$。故同一策略在双应点限制下能同时挡住的子族比例，上极限至多为 $15/16$。
+
+\tagline{从现在的局面算起}
+固定一套始终成功的防守。当 $\Phi>0$ 时，必有一个空格 $x$，在从当前局面出发的若干不同走法中，黑走 $x$ 时白可能有至少三种不同的框内实应。这些应手都出现在随后八轮内。否则取每格所有可能实应构成表，就与 $\Phi>0$ 矛盾。
+
+每轮白在框内下一子至多命中 $4\cdot7=28$ 个窗口，同时空格少两个，故 $\Phi$ 至多减少 $4\cdot28-2\cdot15=82$。若白在框外下，$\Phi$ 只会上升。由此有两条实战推论，记 $\Phi_+=\max(0,\Phi)$。
+
+\myround{一}\quad 每次选上述 $x$ 立刻走，黑至少可连续这样下 $\ce{\Phi_+/82}$ 次。三种白应是不同分支作比较，实战每次只看到一种。这些 $x$ 各不相同。
+
+\myround{二}\quad 给定任何预测表，每格至多两应，沿一条失准路线走到首次失准立即停止本段，允许根据全部历史重写表，再开下一段。每段一到八轮，$\Phi$ 至多减少 $656$。因而一盘中可使预测实际失准至少 $\ce{\Phi_+/656}$ 次。
+
+\secbox{在 $1000\times1000$ 的空框中，$\Phi=hw-72(h+w)+288=856\,288$。两条推论分别给出 $10\,443$ 手和 $1\,306$ 次。更大的正方形中，第一条保证的不同格子占全框的比例趋于 $1/82$。}
+\secend{在至少 13 行的无限条带上，每段还可以换到一个从未落过子的 $13\times631$ 空框。任意有限历史后都有这样的框。由此可无限次重复迫使白另选应点，每次最多耗费八轮。}
+\section{回到最初的四列小棋盘}
+在 $7$ 行 $4$ 列的局部棋盘 $T_7$ 上，黑的短目标是横四、两种斜四和竖七。这些局部目标比普通条带的七连更难防。它们给出了一个能完全核对的区别。
+
+\begin{center}
+\begin{tikzpicture}[x=7.5mm,y=7.5mm]
+\foreach \d in {0,1,2,3}{
+\begin{scope}[xshift=\d*3.84cm]
+\gridline{0}{0}{3}{6}
+\ifcase\d
+\foreach \y in {0,...,6}{\draw[very thick,sea] (0,\y)--(3,\y);}
+\node at (1.5,-.78){\small 横四 $\times\,7$};
+\or
+\foreach \y in {0,...,3}{\draw[very thick,sea] (0,\y)--(3,\y+3);}
+\node at (1.5,-.78){\small 斜四 $\times\,4$};
+\or
+\foreach \y in {0,...,3}{\draw[very thick,sea] (3,\y)--(0,\y+3);}
+\node at (1.5,-.78){\small 反斜四 $\times\,4$};
+\or
+\foreach \x in {0,...,3}{\draw[very thick,sea] (\x,0)--(\x,6);}
+\node at (1.5,-.78){\small 竖七 $\times\,4$};
+\fi
+\foreach \x in {0,...,3}\foreach \y in {0,...,6}{\fill[ink] (\x,\y) circle (.064);}
+\end{scope}}
+\end{tikzpicture}
+
+\small\color{muted}图 2\quad 四张图画的是同一块棋盘。全部目标共用 28 个格子。
+\end{center}
+\pv{这个小棋盘能守}
+第一手黑有 $28$ 种选择。每种选择固定一手白应之后，第二手黑还有 $26$ 种选择。每种情况下再固定一手白应，就能在所有剩余目标中各取两个空格，使所取各对互不相交。附件的 \code{T7defence.json} 列出了全部 $28\cdot26=728$ 个分支和各自的配对，\code{small.py} 逐项检查合法性、分支完备性和覆盖性。
+
+\pv{但没有通用的双应点表}
+这 $19$ 个目标任意两个至多共一格。只用第 5 节末的粗计数就够了。若能靠两个应点守住，就有
+\[
+  114=6\cdot19\ \le\ 4\cdot28=112 ,
+\]
+矛盾。因为每个目标都不超过七格，第 3 节的八轮论证也适用。
+
+\secbox{两轮后能固定配对，说明每个分支都可以很快简化。每格事前只留两个应点，则要同时照顾所有分支。$T_7$ 证明前一个性质不能推出后一个。}
+\secend{这个例子针对短目标局部模型。第 2 节的 $13\times631$ 和 $67\times67$ 用的全是真七连，完全不依赖四列分块、接缝或某种铺法。}
+\section{复核范围与读者指南}
+\pv{Lean 4 证明}
+在附件目录用 \code{python plane/build.py} 从空的临时目录重建。版本为 \code{Lean 4.34.0-rc2}，无须 mathlib。脚本拒绝未完成证明和 \code{native_decide}，并在主要定理处输出公理依赖。下表列出可按名检索的关键结论。
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}ll@{}}
+\toprule
+源文件与定理 & 作用\\\midrule
+\code{Dynamics.survives} & 线外至多两手时保留一个圈\\
+\code{Loans.removeTwo}，\code{Light.light} & 强制应手与初值等号分类\\
+\code{Cross.doubleCut}，\code{Relay.Side.cut} & 把交点留到第三手\\
+\code{Bound14.linearBound} & 线性族 $14E\le9V$\\
+\code{Spokes.Side.unshared}，\code{Lattice.grid4} & 三条穿线需要五个方向\\
+\code{Bound16.planeBound}，\code{Sixteen.sixteen} & 四向计数与分六类求和\\
+\code{Forecast8.simulation} & 前八轮预测转化为保圈条件\\
+\code{Breach.eight13}，\code{Breach.eight67} & 两个有限框中的实应失准\\
+\code{Density.manyChoices}，\code{repeatedErrors} & 有限框的多次结论\\
+\code{Barrier.barrier} & 高度至多 12 的计数障碍\\
+\bottomrule
+\end{tabular}}
+\end{center}
+\noindent 表中首段是文件名。形式化中的状态可保存全部走棋历史。白应等于黑着坐标表示在框内停手。八轮定理对任意合法、始终安全的状态转移成立。格点部分验证按余数选出的窗口。无限条带取新空框、一般 $k$ 的上确界和渐近解释由正文推导。第 10 节的有限防守证书另用 \code{python small.py} 逐手回放。
+
+\tagline{与已有工作的关系}
+固定配对、局部成组应手、带优先顺序的应手和分块搜索已有相关研究 [1--4]。本文问的是每格预留两个白点、允许按任意历史改选时的必要条件。条带 $28$ 行可守引用本项目研究稿《普通七子棋在二十八行无限条带上可守和》及其独立附件，未在本篇重跑大型证书。\par\smallskip
+{\footnotesize\linespread{1.10}\selectfont
+\noindent [1] L. Gy\H orffy, G. Makay, A. Pluh\'ar. \href{https://doi.org/10.26493/1855-3974.1350.990}{The pairing strategies of the 9-in-a-row game}. \emph{Ars Math. Contemp.} 16 (2019), 97--109.\par
+\noindent [2] J. W. H. M. Uiterwijk. \href{https://arxiv.org/abs/1703.10678}{Set Matching: An Enhancement of the Hales--Jewett Pairing Strategy}. arXiv:1703.10678 (2017), \S\S4--5.\par
+\noindent [3] I. Norris, N. Sieben. \href{https://dmtcs.episciences.org/2098/pdf}{Biased Weak Polyform Achievement Games}. \emph{DMTCS} 16:3 (2014), 147--172, \S\S4, 8.\par
+\noindent [4] D. Czifra, E. Cs\'oka, Z. Zombori, G. Makay. \href{https://arxiv.org/abs/2107.05363}{Towards solving the 7-in-a-row game}. IEEE Conference on Games (2021).\par}
+\note{研究分工\quad 曹敦行提出项目最初的配对方法与研究方向，完成前期尝试及多轮核验。OpenAI Codex 参与扩展推导、计算检验、形式化与文稿撰写。本文为供作者复核的研究笔记。}
+\end{document}
+
