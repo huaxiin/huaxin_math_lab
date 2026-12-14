@@ -1,0 +1,4 @@
+k=9: 64 endpoints and 256 window types checked (ordinary lattice lifts).
+H,V and both diagonals: no four triples with six distinct pairwise intersections.
+k=7: L=46, windows=6880 > 6877, asymptotic fraction <= 13/16
+k=8: L=670, windows=1767558 > 7070175/4, asymptotic fraction <= 63/64

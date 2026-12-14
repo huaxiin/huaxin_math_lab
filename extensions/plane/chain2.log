@@ -1,0 +1,18 @@
+PASS 31 representatives, 61 nonempty antichains, 3721 pairs, 448 admissible
+standalone safe 19 interface classes 11
+0 0 | 11111111111
+1 01 | 11111111110
+2 0012 | 11111111100
+3 00001123 | 11111111000
+4 0000000000132233 | 11111110000
+5 1 0013 | 11111100000
+6 02 | 11111010000
+7 00021133 | 11110000000
+8 0122 0000000001222333 | 11100000000
+9 12 00001233 00111233 | 11000000000
+10 2 0023 0123 1123 00122233 | 10000000000
+longest chain 10
+Single-tile partner tests [[10], [9], [8], [7], [5, 6], [5], [6], [3], [2], [1], [0]]
+Sharp example, transition [1, 2, 3, 4, 5, 7, 5, 8, 9, 10, 11, 11]
+Starting at 0, first losing class 11 [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11]
+PASS ten-block bound is sharp

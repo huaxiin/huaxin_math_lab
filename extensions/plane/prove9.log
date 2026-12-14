@@ -1,0 +1,5 @@
+PANEL 9 4444 4554 4 37 goals
+Protected 136 of 144   Missing (x,y,d) [(0, 7, 2), (1, 5, 1), (1, 8, 2), (2, 0, 2), (2, 5, 1), (2, 7, 3), (3, 1, 2), (3, 6, 3)]
+Misses by direction [0, 2, 4, 2]
+PASS 300 direct minimax controls
+BASE 1 38030678 447965309 22323 0 time 412.8

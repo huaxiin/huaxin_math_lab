@@ -1,5 +1,13 @@
 # Seven-in-a-row results and verification
 
+## Full-plane (7,9,7,7) defense
+
+White can simultaneously prevent a horizontal seven, a vertical nine and a seven in either diagonal direction. The [construction](plane/axial.md) reduces the problem to 38 targets on a 4 × 10 rectangle. [All 40 first replies](plane/axial.csv) reduce by reflection to [20 solved cases](plane/axis9.log). Under the [independent, identical rectangle rules](plane/rectangles.md) with fixed height at most ten, vertical length nine is optimal. The unrestricted four-direction seven problem remains open here.
+
+Run `python -B extensions/plane/check.py --axial` from the repository root for the geometry and data checks. [Full replay instructions](plane/axial.md#验证步骤) · [Other plane results](plane/README.md) · [Five-row opening restrictions](five-row/README.md) · [Why boundary rows matter in eight-row strips](eight-row/README.md)
+
+## Four-column boards
+
 The [joint paper](../paper/complete-paper-zh.pdf) treats two questions on a four-column board. The earliest time $e(h)$ allows a favorable sequence of moves. The guaranteed time $d(h)$ requires a White reply to every Black move. The local targets are horizontal fours, both directions of diagonals spanning all four columns, and vertical sevens. A defense on this board gives a blocking strategy on the ordinary strip, where all winning lines have length seven.
 
 ## Results and evidence

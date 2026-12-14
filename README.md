@@ -2,6 +2,16 @@
 
 曹敦行、李治贤合著《一般连珠博弈的保护配对与防守时限》　[中文论文 PDF](paper/complete-paper-zh.pdf) · [LaTeX 源稿](paper/complete-paper-zh.tex) · [验证材料索引](extensions/README.md)
 
+## 全平面上的 (7,9,7,7) 防守
+
+**在无限整数格点平面上，白方后手用同一套策略，可以同时阻止横七、竖九和两向斜七。** 四个数字依次对应横、竖、正斜、负斜。把平面分成四列十行的矩形，每块独立守住 38 个局部目标。黑方可以随时换块。竖七和竖八仍有缺口，普通全平面七子棋的胜负尚未确定。
+
+[构造与证明](extensions/plane/axial.md) · [40 种首着应手表](extensions/plane/axial.csv) · [20 个对称代表的求解记录](extensions/plane/axis9.log) · [复验程序](extensions/plane/axial.py)
+
+当各块等高、独立执行同一套局部规则，且高度不超过十行时，守住横七与两向斜七所需的最短竖向长度恰为九。这个下界只适用于[文中规定的矩形铺法](extensions/plane/rectangles.md)。[平面研究补篇](extensions/plane/README.md)还收录另一套可覆盖普通七连 $154/160$ 个平移类的错位方案。
+
+## 普通七子棋的条带防守
+
 **普通七子棋在高度不超过 28 的无限条带上可守和。** 将整数列按四列分组，每条真实七连都包含某组内的横四、跨列斜四或竖七。将每个四列块从中间切开，两个相向的十四行单端块各自处理本地黑着。两端的短目标合起来覆盖所有跨缝胜线。黑方可以在组间、两端间任意换区。[二十八行证明与证书](extensions/strip28/README.md) · [开局应手表](extensions/strip28/responses.csv) · [Lean 结构定理](extensions/strip28/Frontier.lean)
 
 一轮包括一手黑着和一手白应。若所有尚无白子的目标都含有一整对空格，而且各对互不相交，白方即可按表防守。在普通四列棋块 $T_h$ 上，$e(h)$ 取所有合法棋谱中首次取得保护配对的最早轮数，$d(h)$ 取白方面对任意黑着能保证取得配对的最早轮数。高度 11 有 38,708 个三轮成功局面，黑方却能迫使白方等到第五轮。
@@ -58,6 +68,8 @@ $$
 
 ## 复验与排版
 
+从仓库根目录运行 `python -B extensions/plane/check.py --axial` 可快速核对 (7,9,7,7) 的坐标、十种偏移、首应表与求解记录。完整的有限博弈复算另见[两种求解方法](extensions/plane/axial.md#验证步骤)。
+
 从仓库根目录运行以下命令。主要核验使用 64 位 Python 3.10 或更高版本、支持 C++17 的 `g++` 和 Lean 4.34.0-rc2。保持 Python 断言开启。单行拼接和边界反例的 Lean 构建内存上限为 3,072 MB。另行复算早期二十行下界需要 OR-Tools CP-SAT 9.15.6755。[主证明说明](lean/README.md) · [各模块命令](extensions/README.md)
 
 ```sh
@@ -111,5 +123,7 @@ latexmk -xelatex -halt-on-error -outdir=paper/build paper/complete-paper-zh.tex
 李治贤提出统计物理配分函数、组合反演及 Möbius–Hall 路线，并提出从能谱与 Zeta 函数、区域商与策略提升、周期边界与高度因数分解研究两类时限。沿此路线，合著稿进一步推导了带荷轨道乘积、标记回边、边界相位谱、等差子列判据和补边与时限的联合母函数。论文末节说明双方贡献以及 ChatGPT、OpenAI Codex 在推导、计算、核验和编辑中的辅助角色。[早期归档](https://doi.org/10.5281/zenodo.24989557)
 
 ## English summary
+
+On the full integer lattice, one blocking strategy prevents horizontal sevens, vertical nines and sevens along both diagonals. The [**(7,9,7,7) construction**](extensions/plane/axial.md) uses independent four-column, ten-row rectangles. It does not settle ordinary seven-in-a-row on the plane. [Opening table](extensions/plane/axial.csv) · [Computation](extensions/plane/axis9.log)
 
 White can prevent a seven-in-a-row win on infinite strips of height at most 28. The earliest achievable pairing times on open and vertically periodic four-column tiles have least eventual shift 76 and increment 40, starting at heights 99 and 232 respectively. The paper derives marked path counts from an Euler product and determines the periods and reduced denominators on every arithmetic progression of heights. Against arbitrary Black play the guaranteed pairing time satisfies $d(h)\ge h-10$. The strip proof combines Lean reductions with independently replayable finite strategies. Additional results quantify restrictions on predetermined replies, characterize endpoint gluing, and count minimal exterior frames. [Paper](paper/complete-paper-zh.pdf) · [Source](paper/complete-paper-zh.tex)

@@ -1,0 +1,7 @@
+Board 4 x 7 lines 15 subfamilies 32768
+All nonempty XOR weights >= 4. Nontrivial equality cases 12 [(6, 3), (7, 6), (8, 3)]
+PASS uniqueness, boundaries, tight flat sizes and graph connectivity
+Board 4 x 8 lines 18 subfamilies 262144
+All nonempty XOR weights >= 4. Nontrivial equality cases 16 [(6, 4), (7, 8), (8, 4)]
+PASS consecutive seven-row restrictions conflict
+PASS dimensions of span and its two projections [14, 14, 14]

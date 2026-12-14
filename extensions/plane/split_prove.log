@@ -1,0 +1,8 @@
+method prove
+end alternatives 2000 surviving 286 exposed 286 minimal 38
+two cuts: compatible ordered minimal pairs 14
+inward face w 2 inward columns [] 0/840,1240,8420,22220,111110,8888880
+inward face w 2 inward columns [0, 3] 9/840,1248,8421,11111,22220,88888
+middle alternatives 2000 surviving 286 sides 286 usable sides 27 three cuts 0
+distinct end tests 2380 gap tests 1718
+results 14 0 solver counts {0: 2877, 'expansions': 1231408, 1: 1221}

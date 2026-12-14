@@ -1,0 +1,2 @@
+9 blocks, 24 targets. White wins? True CacheInfo(hits=195002, misses=16100, maxsize=160000, currsize=16100)
+10 blocks, 27 targets. White wins? False CacheInfo(hits=353756, misses=28113, maxsize=160000, currsize=28113)
