@@ -2,13 +2,13 @@
 
 曹敦行、李治贤合著《一般连珠博弈的保护配对与防守时限》　[中文论文 PDF](paper/complete-paper-zh.pdf) · [LaTeX 源稿](paper/complete-paper-zh.tex) · [验证材料索引](extensions/README.md)
 
-## 全平面上的 (7,9,7,7) 防守
+## 全平面上的 (7,8,7,7) 防守
 
-**在无限整数格点平面上，白方后手用同一套策略，可以同时阻止横七、竖九和两向斜七。** 四个数字依次对应横、竖、正斜、负斜。把平面分成四列十行的矩形，每块独立守住 38 个局部目标。黑方可以随时换块。竖七和竖八仍有缺口，普通全平面七子棋的胜负尚未确定。
+**在无限整数格点平面上，白方后手可以同时阻止横七、竖八和两向斜七。** 四个数字依次对应横、竖、正斜、负斜。与此前的 [(7,9,7,7) 构造](extensions/plane/axial.md)相比，这次把竖向长度从九缩短到八。
 
-[构造与证明](extensions/plane/axial.md) · [40 种首着应手表](extensions/plane/axial.csv) · [20 个对称代表的求解记录](extensions/plane/axis9.log) · [复验程序](extensions/plane/axial.py)
+每四列为一带，每九行为一块。相邻带错开四行，奇数带上下翻转。每块独立守住 34 个局部目标，黑方可以随时换块。两套求解程序分别验证了全部 36 种首着。对于普通七连，这套构造覆盖每周期 288 类中的 272 类，剩余 16 类全是竖七。普通全平面七子棋的胜负仍未确定。
 
-当各块等高、独立执行同一套局部规则，且高度不超过十行时，守住横七与两向斜七所需的最短竖向长度恰为九。这个下界只适用于[文中规定的矩形铺法](extensions/plane/rectangles.md)。[平面研究补篇](extensions/plane/README.md)还收录另一套可覆盖普通七连 $154/160$ 个平移类的错位方案。
+[构造与证明](extensions/plane/braid.md) · [36 种首着应手表](extensions/plane/braid.csv) · [首次求解](extensions/plane/wedge8a.log) · [独立复算](extensions/plane/braid-second.log) · [策略证书与校验](extensions/plane/braid.md#验证步骤) · [其他平面结果](extensions/plane/README.md)
 
 ## 普通七子棋的条带防守
 
@@ -68,7 +68,7 @@ $$
 
 ## 复验与排版
 
-从仓库根目录运行 `python -B extensions/plane/check.py --axial` 可快速核对 (7,9,7,7) 的坐标、十种偏移、首应表与求解记录。完整的有限博弈复算另见[两种求解方法](extensions/plane/axial.md#验证步骤)。
+在仓库根目录运行 `python -B extensions/plane/check.py --braid`，可核对 (7,8,7,7) 的 34 个目标、四个方向各 72 个起点、首应表和求解记录。运行 `python -B extensions/plane/braid_cert.py` 可直接验证含 8,120,022 个节点的策略证书，无须重新搜索。[验证步骤](extensions/plane/braid.md#验证步骤)另列出从头求解的命令。旧构造仍可用 `--axial` 核对。
 
 从仓库根目录运行以下命令。主要核验使用 64 位 Python 3.10 或更高版本、支持 C++17 的 `g++` 和 Lean 4.34.0-rc2。保持 Python 断言开启。单行拼接和边界反例的 Lean 构建内存上限为 3,072 MB。另行复算早期二十行下界需要 OR-Tools CP-SAT 9.15.6755。[主证明说明](lean/README.md) · [各模块命令](extensions/README.md)
 
@@ -124,6 +124,6 @@ latexmk -xelatex -halt-on-error -outdir=paper/build paper/complete-paper-zh.tex
 
 ## English summary
 
-On the full integer lattice, one blocking strategy prevents horizontal sevens, vertical nines and sevens along both diagonals. The [**(7,9,7,7) construction**](extensions/plane/axial.md) uses independent four-column, ten-row rectangles. It does not settle ordinary seven-in-a-row on the plane. [Opening table](extensions/plane/axial.csv) · [Computation](extensions/plane/axis9.log)
+On the full integer lattice, White can simultaneously prevent horizontal sevens, vertical eights and sevens along both diagonals. The [**(7,8,7,7) construction**](extensions/plane/braid.md) uses 4 × 9 blocks. Alternate bands are shifted by four rows and reflected vertically. Two solvers verified all [36 opening replies](extensions/plane/braid.csv). The remaining gaps for ordinary seven-in-a-row are all vertical. [First search](extensions/plane/wedge8a.log) · [Independent replay](extensions/plane/braid-second.log) · [Earlier (7,9,7,7) result](extensions/plane/axial.md)
 
 White can prevent a seven-in-a-row win on infinite strips of height at most 28. The earliest achievable pairing times on open and vertically periodic four-column tiles have least eventual shift 76 and increment 40, starting at heights 99 and 232 respectively. The paper derives marked path counts from an Euler product and determines the periods and reduced denominators on every arithmetic progression of heights. Against arbitrary Black play the guaranteed pairing time satisfies $d(h)\ge h-10$. The strip proof combines Lean reductions with independently replayable finite strategies. Additional results quantify restrictions on predetermined replies, characterize endpoint gluing, and count minimal exterior frames. [Paper](paper/complete-paper-zh.pdf) · [Source](paper/complete-paper-zh.tex)

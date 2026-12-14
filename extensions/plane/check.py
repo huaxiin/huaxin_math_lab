@@ -11,6 +11,8 @@ import subprocess
 import sys
 
 import axial
+import braid
+import braid_gap
 import openings
 import plane
 import relay8_check
@@ -32,6 +34,71 @@ def manifest():
         assert sha256((HERE / name).read_bytes()).hexdigest() == expected, name
         seen.add(name)
     print("PASS SHA-256:", len(seen), "files")
+
+
+def braid_check():
+    """Check the alternating 4 x 9 geometry, replies and solver transcripts."""
+    braid.geometry()
+    answers = [braid.response(b) for b in range(36)]
+    pairs = list(enumerate(answers))
+    assert all(0 <= w < 36 and w != b for b, w in pairs)
+    with (HERE / "braid.csv").open(encoding="ascii", newline="") as f:
+        data = list(csv.reader(f))
+    assert data[0] == "black_id black_x black_y white_id white_x white_y".split()
+    assert [list(map(int, row)) for row in data[1:]] == [
+        [b, b%4, b//4, w, w%4, w//4] for b, w in pairs
+    ]
+
+    # Both the original search and the fixed-reply replay use flex.cpp.
+    # The original includes four rejected candidates in its totals.
+    profile = "9-4455-5544"
+    for log, mode, expanded, calls in (
+        ("wedge8a.log", "first", 27151488, 132471394),
+        ("braid-replay.log", "replay", 26661621, 130153292),
+    ):
+        assert rows(log, "START") == [[profile, "20", "4", "95000000", mode,
+                                       "34", "goals", "1", "symmetries"]]
+        trials = rows(log, "TRY")
+        assert all(r[2] in ("0", "1") for r in trials)
+        assert len(trials) == (40 if mode == "first" else 36)
+        won = [(int(b), int(w)) for b, w, result, *_ in trials if result == "1"]
+        ok = [(int(b), int(w)) for key, b, w, *_ in rows(log, "OK") if key == profile]
+        assert won == ok and sorted(won) == pairs
+        assert [sum(int(r[i]) for r in trials) for i in (3, 4)] == [expanded, calls]
+        assert rows(log, "TOTAL")[0][:4] == [profile, "36", str(expanded), str(calls)]
+        assert rows(log, "TABLE") == [list(map(str, answers))]
+        assert rows(log, "PASS") == [[profile]]
+
+    log = "braid-second.log"
+    assert rows(log, "START") == [["4x9", "34", "0", "36", "19", "135000000"]]
+    checks = rows(log, "CHECK")
+    assert [tuple(map(int, r[:3])) for r in checks] == [(b, w, 1) for b, w in pairs]
+    stats = [sum(int(r[i]) for r in checks) for i in (3, 4)]
+    assert stats == [49102952, 605278626]
+    assert rows(log, "PASS") == [["36", *map(str, stats)]]
+
+    build = (HERE / "braid-build.log").read_text(encoding="ascii").splitlines()
+    assert [tuple(map(int, r.split()[:3])) for r in build[:-2]] == [(b, w, 1) for b, w in pairs]
+    assert build[-2].split()[3].rstrip(",") == "22640959"
+    assert build[-1].split()[:3] == ["DONE", "36", "1095902452"]
+    assert rows("braid-raw.log", "PASS")[0][:8] == [
+        "34", "goals,", "36", "openings,", "22640959", "nodes,", "311442593", "branches,"
+    ]
+    proof = rows("braid-cert.log", "PASS")
+    assert proof[1] == "all 36 first replies match the proof".split()
+    assert proof[2][:8] == [
+        "34", "goals,", "36", "openings,", "8120022", "nodes,", "115972514", "branches,"
+    ]
+    parts = [HERE / f"braid.dat.xz.{i:03d}" for i in range(1, 5)]
+    assert sum(part.stat().st_size for part in parts) == 154234048
+    cases = [(str(x), k, str(b), str(w), "0") for x, k, b, w, _ in braid_gap.cases()]
+    assert len(cases) == 12
+    for solver in ("flex", "prove"):
+        log = f"braid-gap-{solver}.log"
+        lines = (HERE / log).read_text(encoding="ascii").splitlines()
+        assert [tuple(r.split()[:5]) for r in lines[:-1]] == cases
+        assert lines[-1] == f"PASS {solver} 12 single-gap tests"
+    print("PASS (7,8,7,7): both solvers, 36 openings, 272/288 ordinary sevens")
 
 
 def axial_check():
@@ -129,9 +196,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     modes = p.add_mutually_exclusive_group()
     modes.add_argument("--clauses", action="store_true", help="also check the two sets of logical deductions")
+    modes.add_argument("--braid", action="store_true", help="only audit the (7,8,7,7) geometry and records")
     modes.add_argument("--axial", action="store_true", help="only audit the (7,9,7,7) geometry and reply data")
     args = p.parse_args()
     manifest()
+    if not args.axial:
+        braid_check()
+    if args.braid:
+        print("No minimax or proof replay was run. See braid.md for both procedures.")
+        return
     axial_check()
     if args.axial:
         print("No minimax search was rerun. See axial.md for both full replay commands.")

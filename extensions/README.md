@@ -1,10 +1,12 @@
 # Seven-in-a-row results and verification
 
-## Full-plane (7,9,7,7) defense
+## Full-plane (7,8,7,7) defense
 
-White can simultaneously prevent a horizontal seven, a vertical nine and a seven in either diagonal direction. The [construction](plane/axial.md) reduces the problem to 38 targets on a 4 × 10 rectangle. [All 40 first replies](plane/axial.csv) reduce by reflection to [20 solved cases](plane/axis9.log). Under the [independent, identical rectangle rules](plane/rectangles.md) with fixed height at most ten, vertical length nine is optimal. The unrestricted four-direction seven problem remains open here.
+White can simultaneously prevent a horizontal seven, a vertical eight and a seven in either diagonal direction. The [construction and proof](plane/braid.md) use 34 targets on a 4 × 9 block. Both the [initial search](plane/wedge8a.log) and the [independent replay](plane/braid-second.log) checked all [36 opening replies](plane/braid.csv). The construction leaves 16 vertical classes of ordinary sevens uncovered in each 8 × 9 period.
 
-Run `python -B extensions/plane/check.py --axial` from the repository root for the geometry and data checks. [Full replay instructions](plane/axial.md#验证步骤) · [Other plane results](plane/README.md) · [Five-row opening restrictions](five-row/README.md) · [Why boundary rows matter in eight-row strips](eight-row/README.md)
+The [earlier (7,9,7,7) defense](plane/axial.md) uses identical rules in every translated block. The [lower bound of nine](plane/rectangles.md) applies under that restriction at fixed heights up to ten. The new construction reflects the rules in every other band.
+
+Run `python -B extensions/plane/check.py --braid` from the repository root for the geometry and data checks. Run `python -B extensions/plane/braid_cert.py` to verify the 8,120,022-node strategy certificate without repeating the search. [Full replay instructions](plane/braid.md#验证步骤) · [Other plane results](plane/README.md) · [Five-row opening restrictions](five-row/README.md) · [Why boundary rows matter in eight-row strips](eight-row/README.md)
 
 ## Four-column boards
 

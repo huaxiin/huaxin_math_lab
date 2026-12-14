@@ -1,0 +1,3 @@
+PASS unpacked SHA-256 73276854313aba207efb9cf1c3788c22adc8ca4d1298d49a975aad2b35c264ab
+PASS all 36 first replies match the proof
+PASS 34 goals, 36 openings, 8120022 nodes, 115972514 branches, 39772895 private moves, 72682665 complete pairings, 659567637 disjoint pairs, 115972550 checks
