@@ -1,0 +1,6 @@
+PASS 32 rows, 32 upper profiles cover all 8135 threshold profiles
+PASS 18 impossible after 4 -> 1, even with two soft contacts
+PASS 17 secured for every physical opening
+PASS 17 designated windows plus at most one internal failure in the SAME play
+PASS one failure locally, one shared marker and all four choices of the two candidate windows
+PASS prove {'tests': 79, 'solved': 78, 'visits': 25113647}

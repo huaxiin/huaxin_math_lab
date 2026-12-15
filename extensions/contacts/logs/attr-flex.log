@@ -1,0 +1,21 @@
+PASS five maximal defendable sets / three minimal exclusions / 160 of 256, reflection
+PASS two true sevens, disjoint exteriors and 16 first moves on B: 5 up, 4 down, 7 either, 0 simultaneous
+PASS 204 rejections including both markers and passes, other openings by reflection
+PASS lower opening 0
+PASS lower opening 1
+PASS lower opening 2
+PASS lower opening 3
+PASS lower opening 4
+PASS lower opening 5
+PASS lower opening 6
+PASS lower opening 7
+PASS lower opening 8
+PASS lower opening 9
+PASS lower opening 10
+PASS lower opening 11
+PASS lower opening 12
+PASS lower opening 13
+PASS lower opening 14
+PASS lower opening 15
+PASS 28 full, four sharp exceptions, all 32 with one exterior promise
+PASS flex {'tests': 232, 'solved': 222, 'visits': 7478653}

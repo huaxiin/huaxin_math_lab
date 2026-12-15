@@ -1,0 +1,11 @@
+sign -1 originally uncovered starts after deletion [3, 4, 5, 6, 7, 8] restored all
+sign 1 originally uncovered starts after deletion [3, 4, 5, 6, 7] restored all
+PASS first 4 -> lower 14 refuted, no C tasks needed
+PASS first 8 -> upper 2 refuted under R without either pair or any V
+B capacities 0,3,T-,T+ [0, 0, 0, 1]
+B0 capacities 0,3,T-,T+ [0, 0, 1, 1]
+PASS simultaneous offers and all eight extra vertical triples
+PASS no zero/one local preparation, checked 182 ordered cases and reflection
+sign 1 prefix [(0, 1), (2, 5)] then 8 -> adjacent 2 export 13 -> B 9 remaining pairs OK
+sign -1 prefix [(12, 13), (14, 9)] then 4 -> adjacent 14 export 1 -> B 10 remaining pairs OK
+PASS

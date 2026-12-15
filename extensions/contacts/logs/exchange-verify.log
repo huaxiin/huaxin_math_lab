@@ -1,0 +1,5 @@
+PASS lower bound 2, rejected 24 alternatives including a pass. 17 -> 11 forced, 12 -> 22 works
+PASS upper bound 2, rows 44 explicit replies 856 independent stops 710 one-handoff stops 44
+PASS either or both assignments to a fresh donor, either order
+PASS three cold triggers, four disjoint pairs below, 12 safe targets above
+PASS

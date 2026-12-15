@@ -10,6 +10,12 @@
 
 [Lean 4 主定理](extensions/braid/lean/Plane.lean) · [Lean 复核说明](extensions/braid/README.md) · [构造与证明](extensions/plane/braid.md) · [36 种首着应手表](extensions/plane/braid.csv) · [首次求解](extensions/plane/wedge8a.log) · [独立复算](extensions/plane/braid-second.log) · [策略证书与校验](extensions/plane/braid.md#验证步骤) · [其他平面结果](extensions/plane/README.md)
 
+## 黑首着之后再选防线
+
+在有指定横斜任务的四列八行块里，先选定要保护的竖七窗口，最多能保证 11 个。看见黑方首着后再选，最多能保证 17 个。这里每个窗口只要求守住它在本块中的部分。多个块允许跨块应手时，另有一个精确的失守数公式，适用于继续计分的局部博弈。
+
+[中文研究笔记](extensions/contacts/note-cn.pdf) · [模型、结论与复算](extensions/contacts/README.md) · [Lean 4 定理及适用范围](extensions/contacts/lean/README.md)
+
 ## 普通七子棋的条带防守
 
 **普通七子棋在高度不超过 28 的无限条带上可守和。** 将整数列按四列分组，每条真实七连都包含某组内的横四、跨列斜四或竖七。将每个四列块从中间切开，两个相向的十四行单端块各自处理本地黑着。两端的短目标合起来覆盖所有跨缝胜线。黑方可以在组间、两端间任意换区。[二十八行证明与证书](extensions/strip28/README.md) · [开局应手表](extensions/strip28/responses.csv) · [Lean 结构定理](extensions/strip28/Frontier.lean)

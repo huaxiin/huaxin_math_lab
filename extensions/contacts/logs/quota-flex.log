@@ -1,0 +1,20 @@
+PASS 52 upper profiles cover 7875 threshold profiles after 4 -> 1
+PASS 32 real openings by reflection and one virtual opening
+PASS score 17 precludes a common marker even without a cap on local failures
+PASS opening 0 8 41042114
+PASS opening 1 4 41141114
+PASS opening 2 8 41042114
+PASS opening 3 13 14030314
+PASS opening 4 1 04033420
+PASS opening 5 8 41042114
+PASS opening 6 4 41041124
+PASS opening 7 13 04133410
+PASS opening 8 13 14300323
+PASS opening 9 4 41141114
+PASS opening 10 8 41042104
+PASS opening 11 1 14230114
+PASS opening 12 8 41042114
+PASS opening 13 8 41042114
+PASS opening 14 4 42041114
+PASS opening 15 13 34100314
+PASS flex {'tests': 68, 'solved': 68, 'visits': 10050621}

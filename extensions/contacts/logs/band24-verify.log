@@ -1,0 +1,3 @@
+PASS wing after unanswered 3, then 13 and 17, records 181 states 550 {'branches': 12, 'forced': 359, 'ends': 179} remaining black moves <= 11
+PASS two boundary diagonals, eight forced replies, Black 12, 16 classes including moves outside, then verified forks
+PASS on 24 rows, full freedom for White, <= 18 black moves. This is a loss for the strengthened C tasks ONLY.

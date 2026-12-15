@@ -1,0 +1,8 @@
+PASS baseline 128+128+128+86, true diagonal cases, exact 31-window lists
+PASS conditional 27 of 28, forced crossing on 8, 31 and two-signal 32
+PASS two cold cases before the next choice and three after 8
+PASS no extra crossing V7 with the fixed 11 template, even with far-side markers only
+PASS census 0 pairs of disjoint sets 1 immediate 0 successful []
+PASS census 1 pairs of disjoint sets 812 immediate 0 successful []
+PASS census 2 pairs of disjoint sets 142506 immediate 1053 successful [((0, 7), (4, 10))]
+PASS flex {'tests': 142372, 'solved': 142205, 'visits': 2910032}
