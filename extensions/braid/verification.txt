@@ -1,0 +1,156 @@
+Lean 4.34.0-rc2 / 2026-12-15 / simultaneous (7,8,7,7) on the integer plane
+Summary of the successful replay stages. Run python -B extensions/braid/lean/verify.py
+to reproduce the proof. The search engine is not used by the proof checker.
+
+All 36 opening modules were compiled separately. We compared each statement
+to the generator, then combined the same checked public Lean interfaces in
+a separate step to avoid loading all private witness data at once.
+The timings are wall times of individual steps, including any interruptions.
+
+Original DAG: 8120022 distinct nodes, 115972514 explicit replies.
+Replay including shared subgraphs: 24692145 nodes, 337032736 explicit replies.
+Per-opening statistics and SHA-256 digests of exported packets: openings.csv.
+Independent negative control: in the opening 11 packet, setting byte 183
+(zero-based) to 46 changed the first listed answer from 18 to 13 on
+Black 13. White.check returned false. No stored packet was changed.
+
+Shared checker and original input
+PASS Game (2.7s)
+PASS Packet (2.1s)
+PASS Guard (2.2s)
+'Contacts.White.complete_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Patch (2.4s)
+'Contacts.White.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS White (2.7s)
+PASS Tile (2.4s)
+PASS shared Lean checker (4.0s)
+PASS unpacked SHA-256 73276854313aba207efb9cf1c3788c22adc8ca4d1298d49a975aad2b35c264ab
+PASS all 36 first replies match the proof
+
+Concrete opening replays
+PASS Open0 (79.3s)
+PASS Open1 (105.6s)
+PASS Open2 (71.8s)
+PASS Open3 (120.2s)
+PASS Open4 (92.8s)
+PASS Open5 (152.8s)
+PASS Open6 (148.1s)
+PASS Open7 (134.7s)
+PASS Open8 (112.2s)
+PASS Open9 (94.0s)
+PASS Open10 (97.4s)
+PASS Open11 (54.3s)
+PASS Open12 (83.2s)
+PASS Open13 (87.7s)
+PASS Open14 (133.5s)
+PASS Open15 (217.0s)
+PASS Open16 (104.2s)
+PASS Open17 (77.3s)
+PASS Open18 (92.5s)
+PASS Open19 (121.3s)
+PASS Open20 (74.8s)
+PASS Open21 (148.0s)
+PASS Open22 (114.9s)
+PASS Open23 (60.7s)
+PASS Open24 (82.0s)
+PASS Open25 (91.0s)
+PASS Open26 (103.0s)
+PASS Open27 (71.9s)
+PASS Open28 (72.5s)
+PASS Open29 (101.5s)
+PASS Open30 (446.9s)
+PASS Open31 (115.6s)
+PASS Open32 (110.8s)
+PASS Open33 (103.3s)
+PASS Open34 (92.0s)
+PASS Open35 (116.9s)
+
+Aggregation, geometry and whole-plane theorems
+PASS Openings (3.7s)
+'Braid.all_lines' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Geometry (12.7s)
+'Braid.seven_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Sevens (4.5s)
+'Braid.lift_to_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Strategy (2.5s)
+'Braid.plane_7_8_7_7' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ _private.Open0.0.Braid.opening_0._native.native_decide.ax_1_1,
+ _private.Open1.0.Braid.opening_1._native.native_decide.ax_1_1,
+ _private.Open10.0.Braid.opening_10._native.native_decide.ax_1_1,
+ _private.Open11.0.Braid.opening_11._native.native_decide.ax_1_1,
+ _private.Open12.0.Braid.opening_12._native.native_decide.ax_1_1,
+ _private.Open13.0.Braid.opening_13._native.native_decide.ax_1_1,
+ _private.Open14.0.Braid.opening_14._native.native_decide.ax_1_1,
+ _private.Open15.0.Braid.opening_15._native.native_decide.ax_1_1,
+ _private.Open16.0.Braid.opening_16._native.native_decide.ax_1_1,
+ _private.Open17.0.Braid.opening_17._native.native_decide.ax_1_1,
+ _private.Open18.0.Braid.opening_18._native.native_decide.ax_1_1,
+ _private.Open19.0.Braid.opening_19._native.native_decide.ax_1_1,
+ _private.Open2.0.Braid.opening_2._native.native_decide.ax_1_1,
+ _private.Open20.0.Braid.opening_20._native.native_decide.ax_1_1,
+ _private.Open21.0.Braid.opening_21._native.native_decide.ax_1_1,
+ _private.Open22.0.Braid.opening_22._native.native_decide.ax_1_1,
+ _private.Open23.0.Braid.opening_23._native.native_decide.ax_1_1,
+ _private.Open24.0.Braid.opening_24._native.native_decide.ax_1_1,
+ _private.Open25.0.Braid.opening_25._native.native_decide.ax_1_1,
+ _private.Open26.0.Braid.opening_26._native.native_decide.ax_1_1,
+ _private.Open27.0.Braid.opening_27._native.native_decide.ax_1_1,
+ _private.Open28.0.Braid.opening_28._native.native_decide.ax_1_1,
+ _private.Open29.0.Braid.opening_29._native.native_decide.ax_1_1,
+ _private.Open3.0.Braid.opening_3._native.native_decide.ax_1_1,
+ _private.Open30.0.Braid.opening_30._native.native_decide.ax_1_1,
+ _private.Open31.0.Braid.opening_31._native.native_decide.ax_1_1,
+ _private.Open32.0.Braid.opening_32._native.native_decide.ax_1_1,
+ _private.Open33.0.Braid.opening_33._native.native_decide.ax_1_1,
+ _private.Open34.0.Braid.opening_34._native.native_decide.ax_1_1,
+ _private.Open35.0.Braid.opening_35._native.native_decide.ax_1_1,
+ _private.Open4.0.Braid.opening_4._native.native_decide.ax_1_1,
+ _private.Open5.0.Braid.opening_5._native.native_decide.ax_1_1,
+ _private.Open6.0.Braid.opening_6._native.native_decide.ax_1_1,
+ _private.Open7.0.Braid.opening_7._native.native_decide.ax_1_1,
+ _private.Open8.0.Braid.opening_8._native.native_decide.ax_1_1,
+ _private.Open9.0.Braid.opening_9._native.native_decide.ax_1_1]
+'Braid.additional_sevens' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ _private.Open0.0.Braid.opening_0._native.native_decide.ax_1_1,
+ _private.Open1.0.Braid.opening_1._native.native_decide.ax_1_1,
+ _private.Open10.0.Braid.opening_10._native.native_decide.ax_1_1,
+ _private.Open11.0.Braid.opening_11._native.native_decide.ax_1_1,
+ _private.Open12.0.Braid.opening_12._native.native_decide.ax_1_1,
+ _private.Open13.0.Braid.opening_13._native.native_decide.ax_1_1,
+ _private.Open14.0.Braid.opening_14._native.native_decide.ax_1_1,
+ _private.Open15.0.Braid.opening_15._native.native_decide.ax_1_1,
+ _private.Open16.0.Braid.opening_16._native.native_decide.ax_1_1,
+ _private.Open17.0.Braid.opening_17._native.native_decide.ax_1_1,
+ _private.Open18.0.Braid.opening_18._native.native_decide.ax_1_1,
+ _private.Open19.0.Braid.opening_19._native.native_decide.ax_1_1,
+ _private.Open2.0.Braid.opening_2._native.native_decide.ax_1_1,
+ _private.Open20.0.Braid.opening_20._native.native_decide.ax_1_1,
+ _private.Open21.0.Braid.opening_21._native.native_decide.ax_1_1,
+ _private.Open22.0.Braid.opening_22._native.native_decide.ax_1_1,
+ _private.Open23.0.Braid.opening_23._native.native_decide.ax_1_1,
+ _private.Open24.0.Braid.opening_24._native.native_decide.ax_1_1,
+ _private.Open25.0.Braid.opening_25._native.native_decide.ax_1_1,
+ _private.Open26.0.Braid.opening_26._native.native_decide.ax_1_1,
+ _private.Open27.0.Braid.opening_27._native.native_decide.ax_1_1,
+ _private.Open28.0.Braid.opening_28._native.native_decide.ax_1_1,
+ _private.Open29.0.Braid.opening_29._native.native_decide.ax_1_1,
+ _private.Open3.0.Braid.opening_3._native.native_decide.ax_1_1,
+ _private.Open30.0.Braid.opening_30._native.native_decide.ax_1_1,
+ _private.Open31.0.Braid.opening_31._native.native_decide.ax_1_1,
+ _private.Open32.0.Braid.opening_32._native.native_decide.ax_1_1,
+ _private.Open33.0.Braid.opening_33._native.native_decide.ax_1_1,
+ _private.Open34.0.Braid.opening_34._native.native_decide.ax_1_1,
+ _private.Open35.0.Braid.opening_35._native.native_decide.ax_1_1,
+ _private.Open4.0.Braid.opening_4._native.native_decide.ax_1_1,
+ _private.Open5.0.Braid.opening_5._native.native_decide.ax_1_1,
+ _private.Open6.0.Braid.opening_6._native.native_decide.ax_1_1,
+ _private.Open7.0.Braid.opening_7._native.native_decide.ax_1_1,
+ _private.Open8.0.Braid.opening_8._native.native_decide.ax_1_1,
+ _private.Open9.0.Braid.opening_9._native.native_decide.ax_1_1]
+PASS Plane (1.9s)
+PASS plane_7_8_7_7 36 native opening checks
+PASS additional_sevens 36 native opening checks

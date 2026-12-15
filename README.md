@@ -8,7 +8,7 @@
 
 每四列为一带，每九行为一块。相邻带错开四行，奇数带上下翻转。每块独立守住 34 个局部目标，黑方可以随时换块。两套求解程序分别验证了全部 36 种首着。对于普通七连，这套构造覆盖每周期 288 类中的 272 类，剩余 16 类全是竖七。普通全平面七子棋的胜负仍未确定。
 
-[构造与证明](extensions/plane/braid.md) · [36 种首着应手表](extensions/plane/braid.csv) · [首次求解](extensions/plane/wedge8a.log) · [独立复算](extensions/plane/braid-second.log) · [策略证书与校验](extensions/plane/braid.md#验证步骤) · [其他平面结果](extensions/plane/README.md)
+[Lean 4 主定理](extensions/braid/lean/Plane.lean) · [Lean 复核说明](extensions/braid/README.md) · [构造与证明](extensions/plane/braid.md) · [36 种首着应手表](extensions/plane/braid.csv) · [首次求解](extensions/plane/wedge8a.log) · [独立复算](extensions/plane/braid-second.log) · [策略证书与校验](extensions/plane/braid.md#验证步骤) · [其他平面结果](extensions/plane/README.md)
 
 ## 普通七子棋的条带防守
 

@@ -2,6 +2,8 @@
 
 ## Full-plane (7,8,7,7) defense
 
+The [Lean 4 theorem](braid/lean/Plane.lean) quantifies over all legal Black moves on the integer plane. The [replay guide](braid/README.md) separates the geometric reduction and policy proof from the 36 large `native_decide` evaluations. Run `python -B extensions/braid/lean/verify.py` from the repository root for both parts. The `--core` option checks just the reduction, geometry and checker soundness.
+
 White can simultaneously prevent a horizontal seven, a vertical eight and a seven in either diagonal direction. The [construction and proof](plane/braid.md) use 34 targets on a 4 × 9 block. Both the [initial search](plane/wedge8a.log) and the [independent replay](plane/braid-second.log) checked all [36 opening replies](plane/braid.csv). The construction leaves 16 vertical classes of ordinary sevens uncovered in each 8 × 9 period.
 
 The [earlier (7,9,7,7) defense](plane/axial.md) uses identical rules in every translated block. The [lower bound of nine](plane/rectangles.md) applies under that restriction at fixed heights up to ten. The new construction reflects the rules in every other band.
