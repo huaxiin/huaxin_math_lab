@@ -10,6 +10,10 @@ The [earlier (7,9,7,7) defense](plane/axial.md) uses identical rules in every tr
 
 Run `python -B extensions/plane/check.py --braid` from the repository root for the geometry and data checks. Run `python -B extensions/plane/braid_cert.py` to verify the 8,120,022-node strategy certificate without repeating the search. [Full replay instructions](plane/braid.md#验证步骤) · [Other plane results](plane/README.md) · [Five-row opening restrictions](five-row/README.md) · [Why boundary rows matter in eight-row strips](eight-row/README.md)
 
+## The 2007 auxiliary game on a 4 × 8 tile
+
+Csernenszky reported in 2010 that Maker wins the local Maker–Breaker game. This [independent strategy and explanation](plane/tile-2007/) gives a win in at most 16 Maker moves. Run `python -B extensions/plane/tile-2007/check_tile.py` to check the 128 geometric classes and replay every legal Breaker response. Completing a local target does not establish a seven on the plane.
+
 ## Local commitments after the first move
 
 With the specified local obligations on a four-column, eight-row board, White can promise 11 vertical windows before Black opens or 17 after seeing the opening. The commitment concerns the portion inside the block. The [Lean proofs](contacts/lean/README.md) include both sharp bounds, the two-block capacity criterion, and the exact number of lost internal sevens in the multi-block scoring game. [Research note in Chinese](contacts/note-cn.pdf) · [Model and independent checks](contacts/README.md)

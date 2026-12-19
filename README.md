@@ -10,6 +10,8 @@
 
 [Lean 4 主定理](extensions/braid/lean/Plane.lean) · [Lean 复核说明](extensions/braid/README.md) · [构造与证明](extensions/plane/braid.md) · [36 种首着应手表](extensions/plane/braid.csv) · [首次求解](extensions/plane/wedge8a.log) · [独立复算](extensions/plane/braid-second.log) · [策略证书与校验](extensions/plane/braid.md#验证步骤) · [其他平面结果](extensions/plane/README.md)
 
+另见 [2007 年 4×8 辅助局的黑方应手表与核验程序](extensions/plane/tile-2007/)。该分块覆盖所有七连，但黑方能在单块中迫使白方失守至少一个短目标。
+
 ## 黑首着之后再选防线
 
 在有指定横斜任务的四列八行块里，先选定要保护的竖七窗口，最多能保证 11 个。看见黑方首着后再选，最多能保证 17 个。这里每个窗口只要求守住它在本块中的部分。多个块允许跨块应手时，另有一个精确的失守数公式，适用于继续计分的局部博弈。
